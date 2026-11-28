@@ -793,7 +793,8 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
       effects: this.#diff.reconfigure(unifiedMergeView({
         original: next,
         mergeControls: false,
-        collapseUnchanged: { margin: 0, minSize: 1 },
+        // Eine Kontextzeile verhindert den Verlust angrenzender Collapse-Ranges bei der Reconfiguration.
+        collapseUnchanged: { margin: 1, minSize: 1 },
       })),
     });
     this.#diffOriginal = next;
