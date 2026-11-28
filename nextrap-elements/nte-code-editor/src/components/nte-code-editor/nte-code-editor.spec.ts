@@ -1,17 +1,18 @@
 // Prüft den Collapse-State der echten Merge-Extension nach programmatischen Zuweisungen.
-import { getOriginalDoc } from '@codemirror/merge';
+import { getChunks, getOriginalDoc, unifiedMergeView } from '@codemirror/merge';
+import { Compartment, EditorState } from '@codemirror/state';
 import { EditorView } from '@codemirror/view';
 import { describe, expect, it, vi } from 'vitest';
 import './nte-code-editor';
 
 // Die Block-Decorations erfassen auch eingeklappte Zeilen außerhalb des Viewports.
-function collapsedLines(view: EditorView): number[][] {
+function collapsedLines(state: EditorState): number[][] {
   const ranges: number[][] = [];
-  for (const decorations of view.state.facet(EditorView.decorations)) {
+  for (const decorations of state.facet(EditorView.decorations)) {
     if (typeof decorations === 'function') continue;
-    decorations.between(0, view.state.doc.length, (from, to, decoration) => {
+    decorations.between(0, state.doc.length, (from, to, decoration) => {
       if (from < to && decoration.spec.block && decoration.spec.widget) {
-        ranges.push([view.state.doc.lineAt(from).number, view.state.doc.lineAt(to).number]);
+        ranges.push([state.doc.lineAt(from).number, state.doc.lineAt(to).number]);
       }
     });
   }
@@ -25,6 +26,38 @@ function documentWithChanges(...changedLines: number[]): string {
     return `line ${line}: ${changedLines.includes(line) ? 'changed' : 'original'} text`;
   }).join('\n');
 }
+
+describe('CodeMirror Unified Diff ohne Nextrap', () => {
+  // Der Vergleich trennt die Initialisierung des StateFields von späteren Compartment-Transaktionen.
+  it.each([0, 1])('keeps all collapsed ranges with margin %i', margin => {
+    const doc = documentWithChanges(7, 22);
+    const original = documentWithChanges();
+    const extension = unifiedMergeView({
+      original, mergeControls: false, collapseUnchanged: { margin, minSize: 1 },
+    });
+    const direct = EditorState.create({ doc, extensions: extension });
+    const compartment = new Compartment();
+    const plain = EditorState.create({ doc, extensions: compartment.of([]) });
+    const configured = plain.update({ effects: compartment.reconfigure(extension) }).state;
+    const expected = [[1, 6 - margin], [8 + margin, 21 - margin], [23 + margin, 30]];
+    // Die Momentaufnahmen zeigen auch, ob eine reine Transaktion Collapse-Ranges entfernt.
+    expect({
+      directChunks: getChunks(direct)?.chunks.length,
+      configuredChunks: getChunks(configured)?.chunks.length,
+      direct: collapsedLines(direct),
+      directAfterTransaction: collapsedLines(direct.update({}).state),
+      configured: collapsedLines(configured),
+      configuredAfterTransaction: collapsedLines(configured.update({}).state),
+    }).toEqual({
+      directChunks: 2,
+      configuredChunks: 2,
+      direct: expected,
+      directAfterTransaction: expected,
+      configured: expected,
+      configuredAfterTransaction: expected,
+    });
+  });
+});
 
 describe('NteCodeEditor Unified Diff', () => {
   // Neue Dokumente müssen die Collapse-Ranges vor, zwischen und nach den Änderungen neu aufbauen.
@@ -55,7 +88,7 @@ describe('NteCodeEditor Unified Diff', () => {
       try {
         await vi.waitFor(() => expect(editor.editorView).toBeDefined(), { timeout: 5000 });
         const view = editor.editorView!;
-        expect(collapsedLines(view)).toEqual([[1, 4], [6, 30]]);
+        expect(collapsedLines(view.state)).toEqual([[1, 4], [6, 30]]);
         const input = vi.fn();
         const change = vi.fn();
         editor.addEventListener('input', input);
@@ -77,7 +110,7 @@ describe('NteCodeEditor Unified Diff', () => {
         expect(getOriginalDoc(currentView.state).toString()).toBe(
           property === 'originalValue' ? updated : baseline,
         );
-        expect(collapsedLines(currentView)).toEqual([[1, 6], [8, 21], [23, 30]]);
+        expect(collapsedLines(currentView.state)).toEqual([[1, 6], [8, 21], [23, 30]]);
         expect(input).not.toHaveBeenCalled();
         expect(change).not.toHaveBeenCalled();
       } finally {
