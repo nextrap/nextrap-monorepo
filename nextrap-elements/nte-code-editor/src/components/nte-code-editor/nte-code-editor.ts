@@ -24,8 +24,8 @@ import style from './nte-code-editor.scss?inline';
 let { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap,
   defaultKeymap, history, historyField, historyKeymap, indentWithTab,
   bracketMatching, codeFolding, foldAllCode, foldGutter, foldKeymap,
-  indentOnInput, syntaxHighlighting, unfoldAllCode, getOriginalDoc,
-  MergeView, originalDocChangeEffect, unifiedMergeView, ChangeSet,
+  indentOnInput, syntaxHighlighting, unfoldAllCode,
+  MergeView, unifiedMergeView,
   Compartment, EditorState, Transaction, drawSelection, dropCursor,
   EditorView, highlightActiveLine, highlightActiveLineGutter,
   highlightSpecialChars, keymap, lineNumbers, rectangularSelection, createLanguageSupport,
@@ -41,8 +41,8 @@ async function loadRuntime(): Promise<void> {
     ({ autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap,
       defaultKeymap, history, historyField, historyKeymap, indentWithTab,
       bracketMatching, codeFolding, foldAllCode, foldGutter, foldKeymap,
-      indentOnInput, syntaxHighlighting, unfoldAllCode, getOriginalDoc,
-      MergeView, originalDocChangeEffect, unifiedMergeView, ChangeSet,
+      indentOnInput, syntaxHighlighting, unfoldAllCode,
+      MergeView, unifiedMergeView,
       Compartment, EditorState, Transaction, drawSelection, dropCursor,
       EditorView, highlightActiveLine, highlightActiveLineGutter,
       highlightSpecialChars, keymap, lineNumbers, rectangularSelection, createLanguageSupport,
@@ -372,6 +372,9 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
     this.#committedValue = next;
     this.#internals.setFormValue(next);
     if (this.#view && this.#view.state.doc.toString() !== next) {
+      // Ein vollständig ersetztes Dokument benötigt neue Collapse-Ranges.
+      const hadDiff = this.#diffOriginal !== undefined;
+      if (hadDiff) this.#resetDiff();
       this.#view.dispatch({
         changes: { from: 0, to: this.#view.state.doc.length, insert: next },
         annotations: [
@@ -379,6 +382,7 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
           Transaction.addToHistory.of(false),
         ],
       });
+      if (hadDiff) this.#configureDiff();
     }
     this.requestUpdate('value', previous);
   }
@@ -455,9 +459,13 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
       this.#view.dom.setAttribute('part', 'modified-editor');
       this.#savedOriginalState = undefined;
     } else {
-      let state = this.#savedSplit
-        ? undefined
-        : this.#restoreState(this.#savedState, this.#value);
+      let saved = this.#savedSplit ? undefined : this.#savedState;
+      // Auch Wertzuweisungen während eines Disconnects benötigen frische Collapse-Ranges.
+      if (saved && this.#diffOriginal !== undefined && saved.doc.toString() !== this.#value) {
+        saved = saved.update({ effects: this.#diff.reconfigure([]) }).state;
+        this.#diffOriginal = undefined;
+      }
+      let state = this.#restoreState(saved, this.#value);
       if (!state) {
         this.#diffOriginal = undefined;
         state = EditorState.create(this.#stateConfig(false, this.#savedState));
@@ -700,9 +708,9 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
         canEdit: () => canEdit() && completion === this.inlineCompletion && edit === this.inlineEdit,
       }) : []));
     }
-    if (!original && !this.#merge && (all || changed.has('originalValue') || changed.has('singleVersion')))
-      this.#configureDiff(effects);
     if (effects.length) view.dispatch({ effects });
+    if (!original && !this.#merge && (all || changed.has('originalValue') || changed.has('singleVersion')))
+      this.#configureDiff();
     const role = original ? 'original' : 'modified';
     view.scrollDOM.setAttribute(
       'part',
@@ -766,32 +774,29 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
     return button;
   }
 
-  // Bei einer neuen Baseline muss auch das bestehende Original-Document-Feld aktualisiert werden.
-  #configureDiff(effects: StateEffect<unknown>[]): void {
-    const next = this.singleVersion === undefined
+  // Eine separate Transaktion entfernt die alten Merge-StateFields einschließlich Collapse-Ranges.
+  #resetDiff(): void {
+    if (this.#diffOriginal === undefined) return;
+    this.#view!.dispatch({ effects: this.#diff.reconfigure([]) });
+    this.#diffOriginal = undefined;
+  }
+
+  // Nach einer neuen Baseline oder Wertzuweisung werden alle unveränderten Bereiche neu berechnet.
+  #configureDiff(): void {
+    const next = this.singleVersion === undefined && this.diffMode === 'unified'
       ? this.originalValue?.replace(/\r\n?/g, '\n')
       : undefined;
     if (next === this.#diffOriginal) return;
-    if (next !== undefined && this.#diffOriginal !== undefined) {
-      const original = getOriginalDoc(this.#view!.state);
-      const changes = ChangeSet.of(
-        { from: 0, to: original.length, insert: next },
-        original.length,
-      );
-      effects.push(originalDocChangeEffect(this.#view!.state, changes));
-    } else {
-      effects.push(
-        this.#diff.reconfigure(
-          next === undefined
-            ? []
-            : unifiedMergeView({
-                original: next,
-                mergeControls: false,
-                collapseUnchanged: { margin: 0, minSize: 1 },
-              }),
-        ),
-      );
-    }
+    this.#resetDiff();
+    if (next === undefined) return;
+    this.#view!.dispatch({
+      effects: this.#diff.reconfigure(unifiedMergeView({
+        original: next,
+        mergeControls: false,
+        // Eine Kontextzeile verhindert den Verlust angrenzender Collapse-Ranges bei der Reconfiguration.
+        collapseUnchanged: { margin: 1, minSize: 1 },
+      })),
+    });
     this.#diffOriginal = next;
   }
 
