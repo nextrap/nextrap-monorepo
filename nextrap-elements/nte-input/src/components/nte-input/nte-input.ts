@@ -30,6 +30,9 @@ export class NteInput extends nextrap_element({
   @property({ type: String, attribute: 'on-text' }) accessor onText = '';
   @property({ type: String, attribute: 'off-text' }) accessor offText = '';
   @property({ type: String }) accessor placeholder = '';
+  // Native Längenattribute lösen auch beim nachträglichen Setzen oder Entfernen ein Plugin-Rendern aus.
+  @property({ type: String, attribute: 'minlength' }) protected accessor _minLength: string | null = null;
+  @property({ type: String, attribute: 'maxlength' }) protected accessor _maxLength: string | null = null;
   @property({
     attribute: 'data-options',
     converter: {
@@ -54,6 +57,9 @@ export class NteInput extends nextrap_element({
 
   @state()
   protected accessor _labelFor: string = NTE_INPUT_CONTROL_ID;
+
+  @state()
+  protected accessor _lengthIndicators: { length: number; min: number; max: number } | null = null;
 
   #plugin?: NteInputPluginInterface;
   #pluginStyleElement?: HTMLStyleElement;
@@ -138,6 +144,7 @@ export class NteInput extends nextrap_element({
     super.updated(changedProperties);
     this.#plugin?.updated(changedProperties);
     this.syncPluginState();
+    this.#syncLengthIndicators();
 
     // Entfernt veraltete Fehler beim Sperren und prüft entsperrte Pflichtfelder erneut.
     if (changedProperties.has('disabled') || changedProperties.has('readOnly')) {
@@ -203,6 +210,8 @@ export class NteInput extends nextrap_element({
           </div>
         </div>
 
+        ${this.#renderLengthIndicators()}
+
         <div id="validation" part="validation" aria-live="polite">
           <div id="validation-inner" part="validation-inner">
             <div id="validation-bubble" part="validation-bubble">
@@ -224,6 +233,53 @@ export class NteInput extends nextrap_element({
             </div>
           </div>
         </div>
+      </div>
+    `;
+  }
+
+  // Liest die tatsächlichen nativen Grenzen und den normalisierten Eingabewert.
+  // Der Browser zählt UTF-16-Codeeinheiten und begrenzt Benutzereingaben selbst.
+  #syncLengthIndicators() {
+    if (this._minLength === null && this._maxLength === null) {
+      this._lengthIndicators = null;
+      return;
+    }
+
+    const control = this.#plugin?.getFormElement();
+    if (!(control instanceof HTMLTextAreaElement ||
+      (control instanceof HTMLInputElement && ['text', 'search', 'url', 'tel', 'email', 'password'].includes(control.type)))) {
+      this._lengthIndicators = null;
+      return;
+    }
+
+    const min = control.hasAttribute('minlength') ? control.minLength : -1;
+    const max = control.hasAttribute('maxlength') ? control.maxLength : -1;
+    if (min < 0 && max < 0) {
+      this._lengthIndicators = null;
+      return;
+    }
+
+    const length = control.value.length;
+    const previous = this._lengthIndicators;
+    if (previous?.length !== length || previous.min !== min || previous.max !== max) {
+      this._lengthIndicators = { length, min, max };
+    }
+  }
+
+  // Die Zeile bleibt im normalen Layoutfluss, damit eine feste Host-Höhe eingehalten wird.
+  #renderLengthIndicators() {
+    const limits = this._lengthIndicators;
+    if (!limits) return nothing;
+
+    const { length, min, max } = limits;
+    return html`
+      <div id="length-indicators" part="length-indicators">
+        ${min >= 0 ? html`
+          <small id="length-min" part=${length >= min ? 'length-min length-min-met' : 'length-min'}>Min ${min}</small>
+        ` : nothing}
+        ${max >= 0 ? html`
+          <small id="length-max" part=${length >= max ? 'length-max length-max-reached' : 'length-max'}>${length}/${max}</small>
+        ` : nothing}
       </div>
     `;
   }

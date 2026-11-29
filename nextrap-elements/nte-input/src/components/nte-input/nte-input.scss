@@ -83,6 +83,18 @@
   border-color: #0d6efd;
 }
 
+// Die Längenanzeige belegt eine eigene Zeile; bei fester Höhe schrumpft nur das Eingabefeld.
+:where(#length-indicators) {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+}
+
+:where(#length-max) {
+  margin-inline-start: auto;
+}
+
 :where(#validation) {
   display: none;
   grid-template-rows: 1fr;

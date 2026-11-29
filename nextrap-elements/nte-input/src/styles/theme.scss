@@ -164,6 +164,31 @@ $themeCarbon: map.merge(
     gap: calc(#{map.get($theme, gap)} * #{$spacing-scale});
   }
 
+  // Längenhinweise bleiben klein und verwenden dieselben Zustandsfarben wie das aktive Theme.
+  &::part(length-indicators) {
+    gap: calc(#{map.get($theme, gap)} * #{$spacing-scale});
+  }
+
+  &::part(length-min),
+  &::part(length-max) {
+    font-size: 0.8em;
+    color: map.get($theme, label-color);
+  }
+
+  &::part(length-max) {
+    padding: 0.0625rem 0.3rem;
+    border: 1px solid currentColor;
+    border-radius: map.get($theme, border-radius);
+  }
+
+  &::part(length-min-met) {
+    color: map.get($theme, border-color-valid);
+  }
+
+  &::part(length-max-reached) {
+    color: map.get($theme, border-color-invalid);
+  }
+
   &::part(label) {
     margin: 0;
     color: map.get($theme, label-color);
