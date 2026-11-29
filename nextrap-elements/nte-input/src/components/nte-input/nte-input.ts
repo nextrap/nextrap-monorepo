@@ -299,7 +299,7 @@ export class NteInput extends nextrap_element({
     return html`
       <div id="length-indicators" part="length-indicators">
         ${min >= 0 ? html`
-          <small id="length-min" part=${length >= min ? 'length-min length-min-met' : 'length-min'}>Min ${min}</small>
+          <small id="length-min" part=${length >= min ? 'length-min length-min-met' : 'length-min'}>min. ${min}</small>
         ` : nothing}
         ${max >= 0 ? html`
           <small id="length-max" part=${length >= max ? 'length-max length-max-reached' : 'length-max'}>${length}/${max}</small>
