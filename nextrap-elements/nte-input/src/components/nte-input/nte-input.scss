@@ -90,6 +90,12 @@
   flex-wrap: wrap;
   align-items: baseline;
   justify-content: flex-end;
+  font-weight: normal;
+}
+
+// Die gesamte Anzeige wird hervorgehoben, wenn eine gesetzte Grenze noch nicht erfüllt oder das Maximum erreicht ist.
+:where(#length-indicators:has(> #length-min:not([part~='length-min-met']), > #length-max[part~='length-max-reached'])) {
+  font-weight: bold;
 }
 
 // Der dekorative Trennpunkt erscheint nur zwischen zwei tatsächlich gerenderten Längenanzeigen.
