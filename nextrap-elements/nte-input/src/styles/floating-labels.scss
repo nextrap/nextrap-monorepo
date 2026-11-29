@@ -39,6 +39,22 @@
       opacity 0.18s ease;
   }
 
+  // Mehrzeilige Eingaben zeigen das ruhende Label an der ersten Textzeile statt in der Feldmitte.
+  &[type='textarea']::part(label) {
+    inset-block-start: calc(var(--nte-input-control-padding-y, 0.625rem) + 0.6em);
+  }
+
+  // Text-Controls bleiben auch unter dem noch nicht hochgefahrenen Label direkt editierbar.
+  &:is(:not([type]), [type='text'], [type='email'], [type='password'], [type='textarea']) {
+    &::part(label) {
+      pointer-events: none;
+    }
+
+    &:not([disabled])::part(control-inner) {
+      cursor: text;
+    }
+  }
+
   // Hebt das Label auf die obere Control-Kante, ohne den eigentlichen Input vertikal zu verschieben.
   &:focus-within::part(label),
   &[has-value]::part(label),

@@ -59,21 +59,51 @@ export class DefaultTextareaPlugin extends AbstractNteInputPlugin {
     return this.textarea?.checkValidity() ?? null;
   }
 
+  // Nur Browser ohne native intrinsische Größenberechnung benötigen eine bevorzugte Höhe aus JavaScript.
   protected clampHeight() {
     const textarea = this.textarea;
     if (!textarea) {
       return;
     }
 
-    textarea.style.height = 'auto';
+    const supportsFieldSizing = globalThis.CSS?.supports?.('field-sizing', 'content');
+    if (supportsFieldSizing && globalThis.CSS.supports('flex-basis', 'calc-size(auto, size)')) {
+      return;
+    }
 
     const styles = getComputedStyle(textarea);
-    const minHeight = this.parsePixelValue(textarea.style.minHeight || styles.minHeight) ?? 0;
-    const maxHeight = this.parsePixelValue(textarea.style.maxHeight || styles.maxHeight) ?? Number.POSITIVE_INFINITY;
-    const targetHeight = Math.min(Math.max(textarea.scrollHeight, minHeight), maxHeight);
+    // Ein explizit deaktiviertes Auto-Grow bleibt auch ohne calc-size() respektiert.
+    if (supportsFieldSizing && styles.getPropertyValue('field-sizing') === 'fixed') {
+      textarea.style.removeProperty('height');
+      return;
+    }
 
+    // Die Theme-Werte nur während der Messung als echte Größenlimits auswerten.
+    // Danach bleibt die Textarea im Flex-Layout frei, kleiner oder größer zu werden.
+    const { flex, minHeight, maxHeight } = textarea.style;
+    if (!minHeight && (!styles.minHeight || styles.minHeight === '0px')) {
+      textarea.style.minHeight = 'var(--_nte-input-textarea-min-height, 3lh)';
+    }
+    if (!maxHeight && (!styles.maxHeight || styles.maxHeight === 'none')) {
+      textarea.style.maxHeight = 'var(--_nte-input-textarea-max-height, none)';
+    }
+
+    // Ohne Flex-Stretch messen, damit eine feste Host-Höhe nicht zur natürlichen Inhaltshöhe wird.
+    textarea.style.flex = '0 0 auto';
+    textarea.style.height = '0px';
+    textarea.style.overflowY = 'hidden';
+
+    const measuredStyles = getComputedStyle(textarea);
+    const preferredMin = this.parsePixelValue(measuredStyles.minHeight || minHeight) ?? 0;
+    const preferredMax = this.parsePixelValue(measuredStyles.maxHeight || maxHeight) ?? Number.POSITIVE_INFINITY;
+    const targetHeight = Math.max(preferredMin, Math.min(textarea.scrollHeight, preferredMax));
+
+    textarea.style.minHeight = minHeight;
+    textarea.style.maxHeight = maxHeight;
+    textarea.style.flex = flex;
     textarea.style.height = `${targetHeight}px`;
-    textarea.style.overflowY = textarea.scrollHeight > maxHeight ? 'auto' : 'hidden';
+    // Auch nach einer späteren Änderung der Host-Höhe soll der Inhalt scrollbar bleiben.
+    textarea.style.overflowY = 'auto';
   }
 
   protected parsePixelValue(value: string) {

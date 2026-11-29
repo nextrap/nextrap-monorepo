@@ -83,6 +83,31 @@
   border-color: #0d6efd;
 }
 
+// Die Längenanzeige belegt eine eigene Zeile; bei fester Höhe schrumpft nur das Eingabefeld.
+:where(#length-indicators) {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: flex-end;
+  font-weight: normal;
+}
+
+// Die gesamte Anzeige wird hervorgehoben, wenn eine gesetzte Grenze noch nicht erfüllt oder das Maximum erreicht ist.
+:where(#length-indicators:has(> #length-min:not([part~='length-min-met']), > #length-max[part~='length-max-reached'])) {
+  font-weight: bold;
+}
+
+// Der dekorative Trennpunkt erscheint nur zwischen zwei tatsächlich gerenderten Längenanzeigen.
+:where(#length-indicators:has(> #length-min + #length-max))::after {
+  content: '·';
+  font-size: 0.8em;
+}
+
+:where(#length-max) {
+  order: 1;
+}
+
 :where(#validation) {
   display: none;
   grid-template-rows: 1fr;

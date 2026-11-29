@@ -1,11 +1,74 @@
+// Die Textarea nutzt die verfügbare Host-Höhe, ohne bei automatischer Höhe ihr Inhaltswachstum zu verlieren.
+:host {
+  display: flex;
+  flex-direction: column;
+  height: auto;
+  min-height: 0;
+  max-height: none;
+}
+
+:host(.inline) {
+  display: inline-flex;
+}
+
+// Der Wrapper übernimmt die Höhenvorgaben des Hosts direkt; Prozentwerte würden erneut relativ aufgelöst.
+:where(#wrapper) {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  box-sizing: border-box;
+  height: inherit;
+  min-height: inherit;
+  max-height: inherit;
+}
+
+:where(#field) {
+  flex: 1 1 auto;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+
+// Ein darüber angeordnetes Label beansprucht nur seine eigene Höhe.
+// Das Theme setzt bei einer seitlichen Label-Spalte wieder eine gemeinsame Zeile.
+:where(#field:has(> #label-area:not([hidden]))) {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+:host(.compact[label='']) :where(#field) {
+  grid-template-rows: minmax(0, 1fr);
+}
+
+// Das Grid-Feld darf bis zur verfügbaren Höhe schrumpfen.
+:where(#control-shell) {
+  min-height: 0;
+  align-self: stretch;
+}
+
+// Überbrückt die vertikale Zentrierung des Themes; die Basis-Regel setzt bereits flex: 1 1 auto.
+:where(#control-input) {
+  align-self: stretch;
+  flex-direction: column;
+}
+
+// Die Textarea darf unabhängig von ihrer bevorzugten Größe schrumpfen oder wachsen.
 textarea {
+  box-sizing: border-box;
   width: 100%;
   min-width: 0;
+  min-height: 0;
+  field-sizing: content;
   color: inherit;
   font: inherit;
   background: transparent;
   border: 0;
   outline: 0;
-  overflow-y: hidden;
+  overflow-y: auto;
   resize: none;
+}
+
+// Theme-Grenzen bestimmen nur die natürliche Größe, nicht den verfügbaren Platz.
+@supports (field-sizing: content) and (flex-basis: calc-size(auto, size)) {
+  textarea {
+    flex-basis: calc-size(auto, max(var(--_nte-input-textarea-min-height, 3lh), min(size, var(--_nte-input-textarea-max-height, size))));
+  }
 }
