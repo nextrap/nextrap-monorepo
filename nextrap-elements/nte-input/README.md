@@ -176,11 +176,17 @@ The website/theme provides `tj-responsive`; the input does not register it.
 
 ## Textarea auto grow
 
-The built-in `textarea` plugin grows with its content.
-The height is clamped between the configured theme min and max height.
-It also syncs the host `value` property with the internal `<textarea>`.
+The built-in `textarea` plugin grows with its content and uses the theme's
+minimum and maximum heights as its natural sizing range. It also syncs the
+host `value` property with the internal `<textarea>`.
 
-Those values are configured through the theme map passed to `theme()`:
+Set `height`, `min-height` or `max-height` directly on `nte-input` to control
+the available height. By default these are `auto`, `0` and `none`. The internal
+wrapper inherits all three values, and overflowing text scrolls inside the
+textarea. Use non-percentage lengths such as `px`, `rem` or `vh`; percentage
+heights are resolved again against the host and should not be used.
+
+The natural sizing range is configured through the theme map passed to `theme()`:
 
 ```scss
 @use 'sass:map';

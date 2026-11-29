@@ -2,19 +2,24 @@
 :host {
   display: flex;
   flex-direction: column;
+  height: auto;
   min-height: 0;
+  max-height: none;
 }
 
 :host(.inline) {
   display: inline-flex;
 }
 
-// Das Feld erhält den Platz neben den optionalen Validierungs- und Hilfe-Bereichen.
+// Der Wrapper übernimmt die Höhenvorgaben des Hosts direkt; Prozentwerte würden erneut relativ aufgelöst.
 :where(#wrapper) {
   display: flex;
   flex-direction: column;
   flex: 1 1 auto;
-  min-height: 0;
+  box-sizing: border-box;
+  height: inherit;
+  min-height: inherit;
+  max-height: inherit;
 }
 
 :where(#field) {
@@ -33,15 +38,15 @@
   grid-template-rows: minmax(0, 1fr);
 }
 
-// Reicht die tatsächlich verfügbare Höhe bis zur editierbaren Fläche durch.
-:where(#control-shell),
-:where(#control),
-:where(#control-input) {
+// Das Grid-Feld darf bis zur verfügbaren Höhe schrumpfen.
+:where(#control-shell) {
   min-height: 0;
   align-self: stretch;
 }
 
+// Überbrückt die vertikale Zentrierung des Themes; die Basis-Regel setzt bereits flex: 1 1 auto.
 :where(#control-input) {
+  align-self: stretch;
   flex-direction: column;
 }
 
@@ -51,8 +56,6 @@ textarea {
   width: 100%;
   min-width: 0;
   min-height: 0;
-  height: auto;
-  flex: 1 1 auto;
   field-sizing: content;
   color: inherit;
   font: inherit;
