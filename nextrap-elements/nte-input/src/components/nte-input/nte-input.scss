@@ -89,10 +89,7 @@
   flex: 0 0 auto;
   flex-wrap: wrap;
   align-items: baseline;
-}
-
-:where(#length-max) {
-  margin-inline-start: auto;
+  justify-content: flex-end;
 }
 
 :where(#validation) {

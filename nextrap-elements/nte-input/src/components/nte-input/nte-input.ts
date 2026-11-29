@@ -126,13 +126,13 @@ export class NteInput extends nextrap_element({
   // Exposes the form-associated validity contract so tj-form can validate this custom control before submit.
   checkValidity(): boolean {
     if (this.disabled || this.readOnly) return true;
-    return this.#internals?.checkValidity() ?? this.#plugin?.isValid() ?? true;
+    return this.#internals?.checkValidity() ?? (this.#getLengthError() === null && (this.#plugin?.isValid() ?? true));
   }
 
   // Reports the native validation state and lets the browser display the control's validation feedback.
   reportValidity(): boolean {
     if (this.disabled || this.readOnly) return true;
-    return this.#internals?.reportValidity() ?? this.#plugin?.isValid() ?? true;
+    return this.#internals?.reportValidity() ?? (this.#getLengthError() === null && (this.#plugin?.isValid() ?? true));
   }
 
   override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
@@ -146,7 +146,7 @@ export class NteInput extends nextrap_element({
     this.syncPluginState();
     this.#syncLengthIndicators();
 
-    // Entfernt veraltete Fehler beim Sperren und prüft entsperrte Pflichtfelder erneut.
+    // Entfernt veraltete Fehler beim Sperren und prüft entsperrte Pflichtfelder und Längengrenzen erneut.
     if (changedProperties.has('disabled') || changedProperties.has('readOnly')) {
       if (this.disabled || this.readOnly) {
         this.#internals?.setValidity?.({});
@@ -239,31 +239,55 @@ export class NteInput extends nextrap_element({
 
   // Liest die tatsächlichen nativen Grenzen und den normalisierten Eingabewert.
   // Der Browser zählt UTF-16-Codeeinheiten und begrenzt Benutzereingaben selbst.
-  #syncLengthIndicators() {
-    if (this._minLength === null && this._maxLength === null) {
-      this._lengthIndicators = null;
-      return;
-    }
+  #readLengthIndicators() {
+    if (this._minLength === null && this._maxLength === null) return null;
 
     const control = this.#plugin?.getFormElement();
     if (!(control instanceof HTMLTextAreaElement ||
       (control instanceof HTMLInputElement && ['text', 'search', 'url', 'tel', 'email', 'password'].includes(control.type)))) {
-      this._lengthIndicators = null;
-      return;
+      return null;
     }
 
     const min = control.hasAttribute('minlength') ? control.minLength : -1;
     const max = control.hasAttribute('maxlength') ? control.maxLength : -1;
-    if (min < 0 && max < 0) {
-      this._lengthIndicators = null;
-      return;
-    }
+    if (min < 0 && max < 0) return null;
 
-    const length = control.value.length;
+    return { length: control.value.length, min, max };
+  }
+
+  // Aktualisiert Anzeige und Formularvalidierung auch nach programmatischen Änderungen.
+  #syncLengthIndicators() {
     const previous = this._lengthIndicators;
-    if (previous?.length !== length || previous.min !== min || previous.max !== max) {
-      this._lengthIndicators = { length, min, max };
+    const next = this.#readLengthIndicators();
+    if (previous?.length === next?.length && previous?.min === next?.min && previous?.max === next?.max) return;
+
+    this._lengthIndicators = next;
+    if (this.disabled || this.readOnly) return;
+
+    if (next !== null) {
+      this.onMustRevalidateInternal();
+    } else if (previous !== null) {
+      if (this.#willValidate(next)) {
+        this.onMustRevalidateInternal();
+      } else {
+        this.#internals?.setValidity?.({});
+        this.invalid = false;
+        this.valid = false;
+      }
     }
+  }
+
+  // Beide Längengrenzen gelten auch bei leeren und programmatisch gesetzten Werten.
+  // Genau die Maximallänge zu erreichen ist gültig; nur Überschreiten ist ein Fehler.
+  #getLengthError(limits = this.#readLengthIndicators()): { flags: ValidityStateFlags; message: string } | null {
+    if (!limits) return null;
+    if (limits.min >= 0 && limits.length < limits.min) {
+      return { flags: { tooShort: true }, message: `Minimum length: ${limits.min} characters.` };
+    }
+    if (limits.max >= 0 && limits.length > limits.max) {
+      return { flags: { tooLong: true }, message: `Maximum length: ${limits.max} characters.` };
+    }
+    return null;
   }
 
   // Die Zeile bleibt im normalen Layoutfluss, damit eine feste Host-Höhe eingehalten wird.
@@ -360,7 +384,15 @@ export class NteInput extends nextrap_element({
   @Listen('input', { target: 'host' })
   @Listen('invalid', { target: 'host' })
   onMustRevalidateInternal() {
-    if (!this.#willValidate()) {
+    const limits = this.#readLengthIndicators();
+    if (!this.#willValidate(limits)) {
+      return;
+    }
+    const lengthError = this.#getLengthError(limits);
+    if (lengthError) {
+      this.#internals?.setValidity?.(lengthError.flags, lengthError.message);
+      this.setAttribute('invalid', '');
+      this.removeAttribute('valid');
       return;
     }
     if (this.#plugin?.isValid() === true) {
@@ -426,11 +458,10 @@ export class NteInput extends nextrap_element({
     this.#plugin?.onInput(e);
   }
 
-  #willValidate() {
-    if (this.hasAttribute('required') && !this.hasAttribute('disabled') && !this.hasAttribute('readonly')) {
-      return true;
-    }
-    return false;
+  #willValidate(limits = this.#readLengthIndicators()) {
+    return !this.disabled && !this.readOnly &&
+      !this.hasAttribute('disabled') && !this.hasAttribute('readonly') &&
+      (this.hasAttribute('required') || limits !== null);
   }
 
   #applyPluginStyleSheet(styleSheet: NteInputPluginStyleSheet | null) {

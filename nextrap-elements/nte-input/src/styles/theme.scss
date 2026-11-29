@@ -175,13 +175,13 @@ $themeCarbon: map.merge(
     color: map.get($theme, label-color);
   }
 
-  &::part(length-max) {
-    padding: 0.0625rem 0.3rem;
-    border: 1px solid currentColor;
-    border-radius: map.get($theme, border-radius);
+  // Min bleibt bis zum Erreichen rot, Max bis zum Erreichen grün.
+  &::part(length-min) {
+    color: map.get($theme, border-color-invalid);
   }
 
-  &::part(length-min-met) {
+  &::part(length-min-met),
+  &::part(length-max) {
     color: map.get($theme, border-color-valid);
   }
 
