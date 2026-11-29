@@ -92,6 +92,16 @@
   justify-content: flex-end;
 }
 
+// Der dekorative Trennpunkt erscheint nur zwischen zwei tatsächlich gerenderten Längenanzeigen.
+:where(#length-indicators:has(> #length-min + #length-max))::after {
+  content: '·';
+  font-size: 0.8em;
+}
+
+:where(#length-max) {
+  order: 1;
+}
+
 :where(#validation) {
   display: none;
   grid-template-rows: 1fr;
