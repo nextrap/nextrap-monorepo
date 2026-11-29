@@ -112,6 +112,7 @@ $themeCarbon: map.merge(
   --nte-input-scale-label: 1;
   --nte-input-scale-input: 1;
   --nte-input-control-padding-x: #{map.get($theme, control-padding-x)};
+  --nte-input-control-padding-y: calc(#{map.get($theme, control-padding-y)} * #{$padding-scale});
   --nte-input-hoverlabel-background: #{map.get($theme, hoverlabel-background)};
 
   // Die normale Feldanordnung verwendet ein konfigurierbares Zwölfer-Raster ohne eigene Breakpoints.
@@ -252,9 +253,21 @@ $themeCarbon: map.merge(
     font-size: calc(1em * #{$input-scale});
   }
 
-  &::part(textarea) {
-    min-height: calc(#{map.get($theme, textarea-min-height)} * #{$input-scale});
-    max-height: calc(#{map.get($theme, textarea-max-height)} * #{$input-scale});
+  // Die bisherigen Theme-Grenzen bleiben als natürliche Größenpräferenz erhalten.
+  // Eine explizite Höhe am Host darf diese Grenzen über- oder unterschreiten.
+  &[type='textarea'] {
+    --_nte-input-textarea-min-height: calc(#{map.get($theme, textarea-min-height)} * #{$input-scale});
+    --_nte-input-textarea-max-height: calc(#{map.get($theme, textarea-max-height)} * #{$input-scale});
+  }
+
+  // Bei seitlicher Label-Spalte teilen Label und Textarea die verfügbare Höhe.
+  &[type='textarea'][label]:not(.compact):not(.hoverlabel)::part(field) {
+    grid-template-rows: minmax(0, 1fr);
+  }
+
+  // Die Theme-Mindesthöhe darf eine explizit kleinere Textarea-Box nicht sprengen.
+  &[type='textarea']::part(control) {
+    min-height: 0;
   }
 
   &::part(input-aid) {

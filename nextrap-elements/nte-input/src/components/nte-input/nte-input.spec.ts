@@ -607,7 +607,7 @@ describe('NteInput', () => {
       textarea.dispatchEvent(new Event('input', { bubbles: true, composed: true }));
 
       expect(textarea.style.height).toBe('48px');
-      expect(textarea.style.overflowY).toBe('hidden');
+      expect(textarea.style.overflowY).toBe('auto');
     }
 
     element.remove();
