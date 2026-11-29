@@ -7,8 +7,8 @@ import { NTE_INPUT_CONTROL_ID, NTE_INPUT_VALIDATION_ID, type NteInputRenderConte
 import style from './default-text.scss?inline';
 
 export class DefaultTextPlugin extends AbstractNteInputPlugin {
-  // Datumsfelder verwenden denselben nativen Control- und Value-Vertrag wie Textfelder.
-  static readonly types = ['text', 'email', 'password', 'date'];
+  // Datums- und Telefonfelder verwenden wie Textfelder ein natives Input mit String-Wert.
+  static readonly types = ['text', 'email', 'password', 'date', 'tel'];
 
   override getStyleSheet() {
     return style;

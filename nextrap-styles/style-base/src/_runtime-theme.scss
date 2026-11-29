@@ -84,7 +84,8 @@
     5vw,
     var(--nt-space-9)
   ); // Page composition: vertical separation between major sections; intentionally fluid.
-  --nt-container-gutter: var(--nt-space-5); // Horizontal page/container inset from the viewport edge.
+  // Ein kleiner fester Seitenrand lässt auch auf schmalen Displays Platz für Inhalte.
+  --nt-container-gutter: 16px;
 
   // === DERIVED BRAND / STATE COLORS ===
   --nt-primary-hover: color-mix(in oklch, var(--nt-primary) 90%, light-dark(black, white) 10%);

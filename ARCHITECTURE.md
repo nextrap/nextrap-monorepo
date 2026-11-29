@@ -2,6 +2,14 @@
 
 Dieser interne Vertrag gilt repo-weit für die Entwicklung von Nextrap-Komponenten und deren Generator-Templates.
 
+## § 0 Feste Layoutwerte in der Style-Basis
+
+`@nextrap/style-base` verwendet feste Vorgabewerte für Breiten und Abstände.
+Kleine Abstände lassen auch mobil Platz für den Inhalt; der gemeinsame
+Standard-Gutter beträgt 16 px. Die Maximalbreite bleibt fest, Container dürfen
+sich aber auf den verfügbaren Platz beschränken. Beispiele beginnen mit festen
+Werten; optionale responsive Designwerte ergänzt das Theme.
+
 ## § 1 Light-DOM-Styling und Entrypoints
 
 Komponenten (`nte-*` und `ntl-*`) dürfen niemals Light-DOM-SCSS/-CSS über ihre `index.ts` importieren, exportieren oder re-exportieren; das gilt auch für Side-Effect-Imports, dynamische Imports und indirekte Einbindung über Runtime-Module. Der Import oder die Registrierung einer Komponente darf keine Light-DOM-Styles ausgeben oder injizieren. Light-DOM-Styling wird ausschließlich über die öffentlichen Sass-Mixins bereitgestellt und vom Theme beziehungsweise der Anwendung explizit per `@include` eingebunden. Der Sass-Entrypoint `index.scss` exportiert nur die Mixin-API und erzeugt beim Laden keine CSS-Ausgabe. Internes Shadow-DOM-SCSS bleibt auf den bestehenden Shadow-DOM-Vertrag beschränkt; es ist kein Weg zur Ausgabe von Light-DOM-Styles.

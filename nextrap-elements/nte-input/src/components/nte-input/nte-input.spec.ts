@@ -40,6 +40,26 @@ describe('NteInput', () => {
     }
   });
 
+  // Telefonnummern bleiben String-Werte und nutzen den nativen Telefonfeldtyp.
+  it('renders a native telephone input and synchronizes its value', async () => {
+    const element = document.createElement('nte-input') as NteInput;
+    element.type = 'tel';
+    element.value = '+49 30 1234';
+    document.body.append(element);
+    try {
+      await element.updateComplete;
+      await element.updateComplete;
+      const input = element.shadowRoot!.querySelector('input')!;
+      expect(input.type).toBe('tel');
+      expect(input.value).toBe('+49 30 1234');
+      input.value = '030 5678';
+      input.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+      expect(element.value).toBe('030 5678');
+    } finally {
+      element.remove();
+    }
+  });
+
   it('should create an element', () => {
     const element = new NteInput();
 
