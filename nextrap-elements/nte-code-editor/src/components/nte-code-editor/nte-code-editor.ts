@@ -18,6 +18,7 @@ import type {
   CodeEditorInlineEditCallback,
   CodeEditorRevertControls,
 } from '../../lib/types';
+import { TextDB } from './TextDB-lib';
 import style from './nte-code-editor.scss?inline';
 
 // Geteilte Bindungen werden erst nach dem dynamischen Import verwendet.
@@ -41,71 +42,8 @@ type EditorPosition = {
   originalLeft: number;
 };
 
-// Alle Editor-Instanzen teilen eine lazy geöffnete Datenbank pro Origin.
-const positionStore = 'positions';
-let positionDatabase: Promise<IDBDatabase> | undefined;
-
-function openPositionDatabase(): Promise<IDBDatabase> {
-  if (!positionDatabase) {
-    const opening = new Promise<IDBDatabase>((resolve, reject) => {
-      const request = indexedDB.open('nextrap-code-editor', 1);
-      let blocked = false;
-      request.onupgradeneeded = () => {
-        if (!request.result.objectStoreNames.contains(positionStore))
-          request.result.createObjectStore(positionStore);
-      };
-      request.onerror = () => reject(request.error);
-      request.onblocked = () => {
-        blocked = true;
-        reject(new Error('IndexedDB nextrap-code-editor: opening blocked'));
-      };
-      request.onsuccess = () => {
-        const db = request.result;
-        if (blocked) {
-          db.close();
-          return;
-        }
-        // Andere Tabs dürfen die Datenbank aktualisieren; danach wird neu geöffnet.
-        db.onversionchange = () => {
-          db.close();
-          if (positionDatabase === opening) positionDatabase = undefined;
-        };
-        db.onclose = () => {
-          if (positionDatabase === opening) positionDatabase = undefined;
-        };
-        resolve(db);
-      };
-    });
-    positionDatabase = opening;
-    void opening.catch(() => {
-      if (positionDatabase === opening) positionDatabase = undefined;
-    });
-  }
-  return positionDatabase;
-}
-
-// Ein Dokument-Key adressiert genau einen Datensatz; keine JSON-Serialisierung nötig.
-async function readPosition(key: string): Promise<EditorPosition | undefined> {
-  const db = await openPositionDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(positionStore, 'readonly');
-    const request = transaction.objectStore(positionStore).get(key);
-    transaction.onabort = () => reject(transaction.error);
-    request.onerror = () => reject(request.error);
-    request.onsuccess = () => resolve(request.result as EditorPosition | undefined);
-  });
-}
-
-// Schreibtransaktionen aktualisieren den Datensatz atomar, auch über mehrere Instanzen hinweg.
-async function writePosition(key: string, position: EditorPosition): Promise<void> {
-  const db = await openPositionDatabase();
-  return new Promise((resolve, reject) => {
-    const transaction = db.transaction(positionStore, 'readwrite');
-    transaction.oncomplete = () => resolve();
-    transaction.onabort = () => reject(transaction.error);
-    transaction.objectStore(positionStore).put(position, key);
-  });
-}
+// Eine gemeinsame Datenbankinstanz speichert die Editorpositionen pro Origin.
+const positionDB = new TextDB<EditorPosition>('nextrap-code-editor', 'positions');
 
 // Gleichzeitige Instanzen teilen den Import; fehlgeschlagene Imports bleiben wiederholbar.
 async function loadRuntime(): Promise<void> {
@@ -615,7 +553,7 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
         view.state.selection.eq(EditorSelection.fromJSON(previous.selection))) return;
     this.#sessionPosition = position;
     const key = this.stateKey;
-    void writePosition(key, position).catch(error => {
+    void positionDB.set(key, position).catch(error => {
       // Gesperrte Datenbank oder überschrittene Quota dürfen die Bearbeitung nicht unterbrechen.
       console.warn('nte-code-editor: could not write IndexedDB position', key, error);
     });
@@ -646,7 +584,7 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
     if (!this.#sessionPosition) {
       let position: EditorPosition | undefined;
       try {
-        const stored = await readPosition(key);
+        const stored = await positionDB.get(key);
         if (stored && [stored.top, stored.left, stored.originalLeft].every(Number.isFinite) &&
             Array.isArray(stored.selection?.ranges) && stored.selection.ranges.length > 0 &&
             Number.isInteger(stored.selection.main) && stored.selection.main >= 0 &&
