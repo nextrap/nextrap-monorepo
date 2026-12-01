@@ -138,8 +138,55 @@ describe('NteCodeEditor Unified Diff', () => {
 });
 
 
-describe('NteCodeEditor session positions', () => {
+// jsdom besitzt keine IndexedDB; der Test simuliert asynchrone Requests und Commit-Events.
+function mockPositionDatabase() {
+  const records = new Map<string, unknown>();
+  const database = {
+    objectStoreNames: { contains: () => false },
+    createObjectStore: vi.fn(),
+    close: vi.fn(),
+    transaction: () => {
+      const transaction = {
+        oncomplete: undefined as (() => void) | undefined,
+        objectStore: () => ({
+          get: (key: string) => {
+            const request = { result: undefined as unknown, onsuccess: undefined as (() => void) | undefined };
+            setTimeout(() => {
+              request.result = records.get(key);
+              request.onsuccess?.();
+            }, 0);
+            return request;
+          },
+          put: (position: unknown, key: string) => {
+            setTimeout(() => {
+              records.set(key, position);
+              transaction.oncomplete?.();
+            }, 0);
+          },
+        }),
+      };
+      return transaction;
+    },
+  };
+  const open = vi.fn(() => {
+    const request = {
+      result: database,
+      onupgradeneeded: undefined as (() => void) | undefined,
+      onsuccess: undefined as (() => void) | undefined,
+    };
+    setTimeout(() => {
+      request.onupgradeneeded?.();
+      request.onsuccess?.();
+    }, 0);
+    return request;
+  });
+  vi.stubGlobal('indexedDB', { open });
+  return { records, open };
+}
+
+describe('NteCodeEditor IndexedDB positions', () => {
   it('restores independent keys, multiple ranges, scroll and new instances', async () => {
+    const { records, open } = mockPositionDatabase();
     const internals = vi.spyOn(HTMLElement.prototype, 'attachInternals').mockReturnValue({
       setFormValue: vi.fn(),
     } as unknown as ElementInternals);
@@ -147,21 +194,21 @@ describe('NteCodeEditor session positions', () => {
     if (typeof document.execCommand !== 'function') {
       Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false });
     }
-    const a = 'nte-code-editor:position:spec-a';
-    const b = 'nte-code-editor:position:spec-b';
-    sessionStorage.removeItem(a);
-    sessionStorage.removeItem(b);
+    const a = 'spec-a';
+    const b = 'spec-b';
     const editor = document.createElement('nte-code-editor');
     const reopened = document.createElement('nte-code-editor');
     const settle = async () => {
       await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
     };
     try {
-      editor.sessionKey = 'spec-a';
+      editor.stateKey = 'spec-a';
       editor.language = 'text';
       editor.value = '0123456789';
       document.body.append(editor);
       await vi.waitFor(() => expect(editor.editorView).toBeDefined(), { timeout: 5000 });
+      await vi.waitFor(() => expect(open).toHaveBeenCalledWith('nextrap-code-editor', 1));
+      await settle();
       await settle();
       const { EditorSelection } = await import('@codemirror/state');
       const view = editor.editorView!;
@@ -170,44 +217,46 @@ describe('NteCodeEditor session positions', () => {
       view.scrollDOM.scrollTop = 42;
       view.scrollDOM.scrollLeft = 12;
       view.scrollDOM.dispatchEvent(new Event('scroll'));
-      expect(JSON.parse(sessionStorage.getItem(a)!).selection).toEqual(selection.toJSON());
+      await vi.waitFor(() => expect(records.get(a)).toMatchObject({ selection: selection.toJSON(), top: 42, left: 12 }));
 
       editor.value = 'another file';
-      editor.sessionKey = 'spec-b';
+      editor.stateKey = 'spec-b';
       await editor.updateComplete;
       await settle();
       expect(view.state.selection.main.head).toBe(0);
       view.dispatch({ selection: { anchor: 4 } });
-      expect(JSON.parse(sessionStorage.getItem(b)!).selection.ranges[0].head).toBe(4);
+      await vi.waitFor(() => expect(records.get(b)).toMatchObject({ selection: { ranges: [{ head: 4 }] } }));
 
-      editor.sessionKey = 'spec-a';
+      editor.stateKey = 'spec-a';
       editor.value = '0123456789';
       await editor.updateComplete;
       await settle();
-      expect(view.state.selection.eq(selection)).toBe(true);
-      expect(view.scrollDOM.scrollTop).toBe(42);
+      await vi.waitFor(() => expect(view.state.selection.eq(selection)).toBe(true));
+      await vi.waitFor(() => expect(view.scrollDOM.scrollTop).toBe(42));
       expect(view.scrollDOM.scrollLeft).toBe(12);
       editor.remove();
 
-      reopened.sessionKey = 'spec-a';
+      reopened.stateKey = 'spec-a';
       reopened.value = '0123456789';
       document.body.append(reopened);
       await vi.waitFor(() => expect(reopened.editorView?.state.selection.eq(selection)).toBe(true), { timeout: 5000 });
       await settle();
       reopened.value = '01';
       await reopened.updateComplete;
+      await settle();
       expect(reopened.editorView!.state.selection.main.head).toBeLessThanOrEqual(2);
-      reopened.sessionKey = '';
+      reopened.stateKey = '';
       await reopened.updateComplete;
       await settle();
-      const stored = sessionStorage.getItem(a);
+      const stored = records.get(a);
       reopened.editorView!.dispatch({ selection: { anchor: 0 } });
-      expect(sessionStorage.getItem(a)).toBe(stored);
+      await settle();
+      expect(records.get(a)).toBe(stored);
+      expect(open).toHaveBeenCalledTimes(1);
     } finally {
       editor.remove();
       reopened.remove();
-      sessionStorage.removeItem(a);
-      sessionStorage.removeItem(b);
+      vi.unstubAllGlobals();
       internals.mockRestore();
       if (originalExecCommand) Object.defineProperty(document, 'execCommand', originalExecCommand);
       else Reflect.deleteProperty(document, 'execCommand');
