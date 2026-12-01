@@ -32,12 +32,21 @@ let { autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap,
   assignedValue, tokenHighlighting, aiExtensions, triggerEdit,
 } = {} as typeof import('../../lib/codemirror-runtime');
 let runtimeRequest: Promise<void> | undefined;
+let EditorSelection: typeof import('@codemirror/state').EditorSelection;
+
+type SessionPosition = {
+  selection: { ranges: { anchor: number; head: number }[]; main: number };
+  top: number;
+  left: number;
+  originalLeft: number;
+};
 
 // Gleichzeitige Instanzen teilen den Import; fehlgeschlagene Imports bleiben wiederholbar.
 async function loadRuntime(): Promise<void> {
   runtimeRequest ??= (async () => {
     try {
       const runtime = await import('../../lib/codemirror-runtime');
+      ({ EditorSelection } = await import('@codemirror/state'));
     ({ autocompletion, closeBrackets, closeBracketsKeymap, completionKeymap,
       defaultKeymap, history, historyField, historyKeymap, indentWithTab,
       bracketMatching, codeFolding, foldAllCode, foldGutter, foldKeymap,
@@ -65,6 +74,7 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
   static override styles = unsafeCSS(style);
   static override properties = {
     value: { attribute: false, noAccessor: true },
+    sessionKey: { type: String, attribute: 'session-key' },
     language: { type: String },
     folding: {
       converter: {
@@ -109,6 +119,8 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
     return [...super.observedAttributes, 'value'];
   }
 
+  // Ohne Key bleibt die bisherige, instanzgebundene Positionsverwaltung aktiv.
+  sessionKey = '';
   language: CodeEditorLanguage = 'html';
   folding = true;
   disabled = false;
@@ -148,6 +160,11 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
   #savedOriginalState?: EditorState;
   #savedSplit = false;
   #savedScroll = { top: 0, left: 0, originalLeft: 0 };
+  #activeSessionKey = '';
+  #sessionPosition?: SessionPosition;
+  #sessionNeedsRestore = false;
+  #sessionRestoring = false;
+  #sessionRestoreVersion = 0;
   #value = '';
   #dirtyValue = false;
   #committedValue = '';
@@ -291,6 +308,16 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
     if (created) this.#createEditor(split);
     this.#configure(changed, created);
     this.#configurePreview(changed);
+    if (!this.sessionKey) {
+      this.#activeSessionKey = '';
+      this.#sessionPosition = undefined;
+      this.#sessionNeedsRestore = false;
+      this.#sessionRestoring = false;
+      this.#sessionRestoreVersion++;
+    } else if (created || this.#activeSessionKey !== this.sessionKey || this.#sessionNeedsRestore ||
+        changed.has('singleVersion') || changed.has('diffMode') || changed.has('errorMessage')) {
+      this.#restoreSession();
+    }
     if (changed.has('singleVersion')) this.#view?.requestMeasure();
   }
 
@@ -372,6 +399,12 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
     this.#committedValue = next;
     this.#internals.setFormValue(next);
     if (this.#view && this.#view.state.doc.toString() !== next) {
+      // Den alten Dateizustand sichern, bevor die synchrone Wertzuweisung ihn verändert.
+      if (this.#activeSessionKey || this.sessionKey) {
+        this.#saveSession();
+        this.#sessionNeedsRestore = true;
+        this.#sessionRestoreVersion++;
+      }
       // Ein vollständig ersetztes Dokument benötigt neue Collapse-Ranges.
       const hadDiff = this.#diffOriginal !== undefined;
       if (hadDiff) this.#resetDiff();
@@ -392,6 +425,9 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
     this.#preview?.destroy();
     this.#preview = undefined;
     if (!this.#view) return;
+    if (this.isConnected) this.#saveSession();
+    this.#sessionRestoreVersion++;
+    this.#sessionRestoring = false;
     // KI-Vorschau und laufende Requests gehören nicht zum gespeicherten EditorState.
     this.#view.dispatch({ effects: this.#ai.reconfigure([]) });
     this.#savedState = this.#view.state;
@@ -476,13 +512,87 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
     this.#savedState = undefined;
     const view = this.#view;
     const scroll = this.#savedScroll;
+    view.scrollDOM.addEventListener('scroll', this.#saveSession);
+    this.#merge?.dom.addEventListener('scroll', this.#saveSession);
+    this.#merge?.a.scrollDOM.addEventListener('scroll', this.#saveSession);
+    if (this.sessionKey) return;
     view.requestMeasure({
       read: () => null,
       write: () => {
-        if (this.#view !== view) return;
+        if (this.#view !== view || this.sessionKey) return;
         (this.#merge?.dom ?? view.scrollDOM).scrollTop = scroll.top;
         view.scrollDOM.scrollLeft = scroll.left;
         if (this.#merge) this.#merge.a.scrollDOM.scrollLeft = scroll.originalLeft;
+      },
+    });
+  }
+
+  // Nur Positionen der Arbeitsfassung speichern, niemals Dokumentinhalt oder Undo-History.
+  #saveSession = (): void => {
+    const view = this.#view;
+    if (!view || !this.sessionKey || this.sessionKey !== this.#activeSessionKey ||
+        this.#sessionNeedsRestore || this.#sessionRestoring || this.errorMessage ||
+        this.singleVersion === 'original' || !this.isConnected) return;
+    const position: SessionPosition = {
+      selection: view.state.selection.toJSON(),
+      top: (this.#merge?.dom ?? view.scrollDOM).scrollTop,
+      left: view.scrollDOM.scrollLeft,
+      originalLeft: this.#merge?.a.scrollDOM.scrollLeft ?? this.#sessionPosition?.originalLeft ?? 0,
+    };
+    this.#sessionPosition = position;
+    try {
+      sessionStorage.setItem(`nte-code-editor:position:${this.sessionKey}`, JSON.stringify(position));
+    } catch (error) {
+      // Gesperrter oder voller Session Storage darf die Bearbeitung nicht unterbrechen.
+      console.warn('nte-code-editor: could not save session position', this.sessionKey, error);
+    }
+  };
+
+  // Ein neuer Key lädt seine eigene Auswahl; veraltete Offsets werden auf die Dokumentlänge begrenzt.
+  #restoreSession(): void {
+    const view = this.#view!;
+    const key = this.sessionKey;
+    if (this.errorMessage || this.singleVersion === 'original') {
+      this.#sessionNeedsRestore = true;
+      return;
+    }
+    const version = ++this.#sessionRestoreVersion;
+    this.#sessionNeedsRestore = false;
+    this.#sessionRestoring = true;
+    if (key !== this.#activeSessionKey) {
+      this.#activeSessionKey = key;
+      this.#sessionPosition = undefined;
+      try {
+        const stored = sessionStorage.getItem(`nte-code-editor:position:${key}`);
+        if (stored) {
+          const position = JSON.parse(stored) as SessionPosition;
+          if ([position.top, position.left, position.originalLeft].every(Number.isFinite)) {
+            EditorSelection.fromJSON(position.selection);
+            this.#sessionPosition = position;
+          }
+        }
+      } catch (error) {
+        console.warn('nte-code-editor: could not restore session position', key, error);
+      }
+    }
+    const position = this.#sessionPosition;
+    const clamp = (offset: number) => Math.max(0, Math.min(view.state.doc.length, offset));
+    let selection = EditorSelection.single(0);
+    if (position) {
+      const saved = EditorSelection.fromJSON(position.selection);
+      selection = EditorSelection.create(saved.ranges.map(range =>
+        EditorSelection.range(clamp(range.anchor), clamp(range.head))), saved.mainIndex);
+    }
+    view.dispatch({ selection, annotations: Transaction.addToHistory.of(false) });
+    // CodeMirror muss zuerst die neue Ansicht vermessen; ein neuer Key entwertet alte Messungen.
+    view.requestMeasure({
+      read: () => null,
+      write: () => {
+        if (this.#view !== view || this.sessionKey !== key || this.#sessionRestoreVersion !== version) return;
+        (this.#merge?.dom ?? view.scrollDOM).scrollTop = position?.top ?? 0;
+        view.scrollDOM.scrollLeft = position?.left ?? 0;
+        if (this.#merge) this.#merge.a.scrollDOM.scrollLeft = position?.originalLeft ?? 0;
+        this.#sessionRestoring = false;
       },
     });
   }
@@ -802,6 +912,7 @@ export class NteCodeEditor extends nextrap_element({ logging: false }) {
 
   // Formularwert und Property sind bereits aktuell, wenn ein input-Handler aufgerufen wird.
   #onEditorUpdate(update: ViewUpdate): void {
+    if (update.selectionSet || update.docChanged) this.#saveSession();
     if (!update.docChanged) return;
     const previous = this.#value;
     this.#value = update.state.doc.toString();

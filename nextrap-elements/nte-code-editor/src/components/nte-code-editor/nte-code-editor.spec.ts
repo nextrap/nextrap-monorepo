@@ -136,3 +136,81 @@ describe('NteCodeEditor Unified Diff', () => {
     10000,
   );
 });
+
+
+describe('NteCodeEditor session positions', () => {
+  it('restores independent keys, multiple ranges, scroll and new instances', async () => {
+    const internals = vi.spyOn(HTMLElement.prototype, 'attachInternals').mockReturnValue({
+      setFormValue: vi.fn(),
+    } as unknown as ElementInternals);
+    const originalExecCommand = Object.getOwnPropertyDescriptor(document, 'execCommand');
+    if (typeof document.execCommand !== 'function') {
+      Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false });
+    }
+    const a = 'nte-code-editor:position:spec-a';
+    const b = 'nte-code-editor:position:spec-b';
+    sessionStorage.removeItem(a);
+    sessionStorage.removeItem(b);
+    const editor = document.createElement('nte-code-editor');
+    const reopened = document.createElement('nte-code-editor');
+    const settle = async () => {
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    };
+    try {
+      editor.sessionKey = 'spec-a';
+      editor.language = 'text';
+      editor.value = '0123456789';
+      document.body.append(editor);
+      await vi.waitFor(() => expect(editor.editorView).toBeDefined(), { timeout: 5000 });
+      await settle();
+      const { EditorSelection } = await import('@codemirror/state');
+      const view = editor.editorView!;
+      const selection = EditorSelection.create([EditorSelection.range(1, 3), EditorSelection.cursor(7)], 1);
+      view.dispatch({ selection });
+      view.scrollDOM.scrollTop = 42;
+      view.scrollDOM.scrollLeft = 12;
+      view.scrollDOM.dispatchEvent(new Event('scroll'));
+      expect(JSON.parse(sessionStorage.getItem(a)!).selection).toEqual(selection.toJSON());
+
+      editor.value = 'another file';
+      editor.sessionKey = 'spec-b';
+      await editor.updateComplete;
+      await settle();
+      expect(view.state.selection.main.head).toBe(0);
+      view.dispatch({ selection: { anchor: 4 } });
+      expect(JSON.parse(sessionStorage.getItem(b)!).selection.ranges[0].head).toBe(4);
+
+      editor.sessionKey = 'spec-a';
+      editor.value = '0123456789';
+      await editor.updateComplete;
+      await settle();
+      expect(view.state.selection.eq(selection)).toBe(true);
+      expect(view.scrollDOM.scrollTop).toBe(42);
+      expect(view.scrollDOM.scrollLeft).toBe(12);
+      editor.remove();
+
+      reopened.sessionKey = 'spec-a';
+      reopened.value = '0123456789';
+      document.body.append(reopened);
+      await vi.waitFor(() => expect(reopened.editorView?.state.selection.eq(selection)).toBe(true), { timeout: 5000 });
+      await settle();
+      reopened.value = '01';
+      await reopened.updateComplete;
+      expect(reopened.editorView!.state.selection.main.head).toBeLessThanOrEqual(2);
+      reopened.sessionKey = '';
+      await reopened.updateComplete;
+      await settle();
+      const stored = sessionStorage.getItem(a);
+      reopened.editorView!.dispatch({ selection: { anchor: 0 } });
+      expect(sessionStorage.getItem(a)).toBe(stored);
+    } finally {
+      editor.remove();
+      reopened.remove();
+      sessionStorage.removeItem(a);
+      sessionStorage.removeItem(b);
+      internals.mockRestore();
+      if (originalExecCommand) Object.defineProperty(document, 'execCommand', originalExecCommand);
+      else Reflect.deleteProperty(document, 'execCommand');
+    }
+  }, 10000);
+});

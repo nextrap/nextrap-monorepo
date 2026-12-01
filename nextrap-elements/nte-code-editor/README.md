@@ -69,6 +69,24 @@ Der Nextrap-Default-Style wird automatisch als Klasse gesetzt. Der JavaScript-
 Import injiziert keine Light-DOM-Styles. CodeMirror verwaltet seine internen
 Styles im Shadow Root; Syntaxfarben und öffentliche Parts bleiben anpassbar.
 
+## Position innerhalb einer Browser-Session merken
+
+Setze `sessionKey` (Attribut `session-key`) auf einen stabilen, eindeutigen
+Dokument-Key. Ohne Key ist die Session-Persistenz deaktiviert.
+
+```ts
+editor.sessionKey = 'docs/index.md';
+editor.value = '<h1>Willkommen</h1>';
+```
+
+Der Editor speichert vertikale und horizontale Scrollposition sowie Cursor und
+Mehrfachauswahl der Arbeitsfassung im `sessionStorage` des Browser-Tabs. Beim
+erneuten Öffnen und bei Ansichtswechseln wird die Position wiederhergestellt.
+Ein neuer Key ohne gespeicherten Zustand beginnt am Dokumentanfang. Wechsle Key
+und Wert zusammen, sobald das neue Dokument geladen ist; Positionen in einem
+verkürzten Dokument werden begrenzt. Es werden keine Quelltexte gespeichert.
+Ein leerer Key deaktiviert die Speicherung wieder.
+
 ## 2. Sprache wählen
 
 Die folgenden Ausschnitte verwenden `editor` aus dem ersten Beispiel.
