@@ -59,15 +59,12 @@ slot[name='header'] {
   z-index: 1;
 }
 
-// Freier Platz bleibt oberhalb des sticky Footers; dieser bleibt am Spaltenende auf Inhaltshöhe.
+// Der Footer bleibt unter dem Inhalt im normalen Fluss; freier Platz liegt oberhalb.
 slot[name='footer'] {
-  position: sticky;
-  inset-block-end: 0;
   flex: 0 0 auto;
   margin-block-start: auto;
   height: auto;
   min-height: 48px;
-  z-index: 1;
 }
 
 // Ein Header allein öffnet keine Sidebar; unbesetzte feste Slots belegen keinen Platz.
