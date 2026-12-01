@@ -136,3 +136,130 @@ describe('NteCodeEditor Unified Diff', () => {
     10000,
   );
 });
+
+
+// jsdom besitzt keine IndexedDB; der Test simuliert asynchrone Requests und Commit-Events.
+function mockPositionDatabase() {
+  const records = new Map<string, unknown>();
+  const database = {
+    objectStoreNames: { contains: () => false },
+    createObjectStore: vi.fn(),
+    close: vi.fn(),
+    transaction: () => {
+      const transaction = {
+        oncomplete: undefined as (() => void) | undefined,
+        objectStore: () => ({
+          get: (key: string) => {
+            const request = { result: undefined as unknown, onsuccess: undefined as (() => void) | undefined };
+            setTimeout(() => {
+              request.result = records.get(key);
+              request.onsuccess?.();
+            }, 0);
+            return request;
+          },
+          put: (position: unknown, key: string) => {
+            setTimeout(() => {
+              records.set(key, position);
+              transaction.oncomplete?.();
+            }, 0);
+          },
+        }),
+      };
+      return transaction;
+    },
+  };
+  const open = vi.fn(() => {
+    const request = {
+      result: database,
+      onupgradeneeded: undefined as (() => void) | undefined,
+      onsuccess: undefined as (() => void) | undefined,
+    };
+    setTimeout(() => {
+      request.onupgradeneeded?.();
+      request.onsuccess?.();
+    }, 0);
+    return request;
+  });
+  vi.stubGlobal('indexedDB', { open });
+  return { records, open };
+}
+
+describe('NteCodeEditor IndexedDB positions', () => {
+  it('restores independent keys, multiple ranges, scroll and new instances', async () => {
+    const { records, open } = mockPositionDatabase();
+    const internals = vi.spyOn(HTMLElement.prototype, 'attachInternals').mockReturnValue({
+      setFormValue: vi.fn(),
+    } as unknown as ElementInternals);
+    const originalExecCommand = Object.getOwnPropertyDescriptor(document, 'execCommand');
+    if (typeof document.execCommand !== 'function') {
+      Object.defineProperty(document, 'execCommand', { configurable: true, value: () => false });
+    }
+    const a = 'spec-a';
+    const b = 'spec-b';
+    const editor = document.createElement('nte-code-editor');
+    const reopened = document.createElement('nte-code-editor');
+    const settle = async () => {
+      await new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve())));
+    };
+    try {
+      editor.stateKey = 'spec-a';
+      editor.language = 'text';
+      editor.value = '0123456789';
+      document.body.append(editor);
+      await vi.waitFor(() => expect(editor.editorView).toBeDefined(), { timeout: 5000 });
+      await vi.waitFor(() => expect(open).toHaveBeenCalledWith('nextrap-code-editor', 1));
+      await settle();
+      await settle();
+      const { EditorSelection } = await import('@codemirror/state');
+      const view = editor.editorView!;
+      const selection = EditorSelection.create([EditorSelection.range(1, 3), EditorSelection.cursor(7)], 1);
+      view.dispatch({ selection });
+      view.scrollDOM.scrollTop = 42;
+      view.scrollDOM.scrollLeft = 12;
+      view.scrollDOM.dispatchEvent(new Event('scroll'));
+      await vi.waitFor(() => expect(records.get(a)).toMatchObject({ selection: selection.toJSON(), top: 42, left: 12 }));
+
+      editor.value = 'another file';
+      editor.stateKey = 'spec-b';
+      await editor.updateComplete;
+      await settle();
+      expect(view.state.selection.main.head).toBe(0);
+      view.dispatch({ selection: { anchor: 4 } });
+      await vi.waitFor(() => expect(records.get(b)).toMatchObject({ selection: { ranges: [{ head: 4 }] } }));
+
+      editor.stateKey = 'spec-a';
+      editor.value = '0123456789';
+      await editor.updateComplete;
+      await settle();
+      await vi.waitFor(() => expect(view.state.selection.eq(selection)).toBe(true));
+      await vi.waitFor(() => expect(view.scrollDOM.scrollTop).toBe(42));
+      expect(view.scrollDOM.scrollLeft).toBe(12);
+      editor.remove();
+
+      reopened.stateKey = 'spec-a';
+      reopened.value = '0123456789';
+      document.body.append(reopened);
+      await vi.waitFor(() => expect(reopened.editorView?.state.selection.eq(selection)).toBe(true), { timeout: 5000 });
+      await settle();
+      reopened.value = '01';
+      await reopened.updateComplete;
+      await settle();
+      expect(reopened.editorView!.state.selection.main.head).toBeLessThanOrEqual(2);
+      reopened.stateKey = '';
+      await reopened.updateComplete;
+      await settle();
+      const stored = records.get(a);
+      reopened.editorView!.dispatch({ selection: { anchor: 0 } });
+      await settle();
+      expect(records.get(a)).toBe(stored);
+      expect(open).toHaveBeenCalledTimes(1);
+    } finally {
+      editor.remove();
+      reopened.remove();
+      vi.unstubAllGlobals();
+      internals.mockRestore();
+      if (originalExecCommand) Object.defineProperty(document, 'execCommand', originalExecCommand);
+      else Reflect.deleteProperty(document, 'execCommand');
+    }
+  }, 10000);
+});

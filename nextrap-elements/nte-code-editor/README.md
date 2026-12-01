@@ -69,6 +69,28 @@ Der Nextrap-Default-Style wird automatisch als Klasse gesetzt. Der JavaScript-
 Import injiziert keine Light-DOM-Styles. CodeMirror verwaltet seine internen
 Styles im Shadow Root; Syntaxfarben und öffentliche Parts bleiben anpassbar.
 
+## Editor-Position dauerhaft merken
+
+Setze `stateKey` (Attribut `state-key`) auf einen stabilen, eindeutigen
+Dokument-Key. Ohne Key ist die Persistenz deaktiviert.
+
+```ts
+editor.stateKey = 'docs/index.md';
+editor.value = '<h1>Willkommen</h1>';
+```
+
+Der Editor speichert vertikale und horizontale Scrollposition sowie Cursor und
+Mehrfachauswahl der Arbeitsfassung in IndexedDB (`nextrap-code-editor`, Object
+Store `positions`). Die Daten sind pro Origin und Browser-Profil gespeichert
+und bleiben in der Regel auch nach dem Schließen des Browsers erhalten. Beim
+erneuten Öffnen und bei Ansichtswechseln wird die Position wiederhergestellt.
+Ein neuer Key ohne gespeicherten Zustand beginnt am Dokumentanfang. Wechsle Key
+und Wert zusammen, sobald das neue Dokument geladen ist; Positionen in einem
+verkürzten Dokument werden begrenzt. Der Read erfolgt asynchron; neuere
+Eingaben haben Vorrang. Es werden keine Quelltexte gespeichert. Ein leerer
+Key deaktiviert die Speicherung wieder. Bei gesperrtem oder vollem
+Browserspeicher bleibt der Editor benutzbar.
+
 ## 2. Sprache wählen
 
 Die folgenden Ausschnitte verwenden `editor` aus dem ersten Beispiel.

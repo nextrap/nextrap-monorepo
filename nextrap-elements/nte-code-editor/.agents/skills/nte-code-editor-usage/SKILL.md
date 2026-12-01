@@ -42,6 +42,7 @@ macht falsch zugeordneten Inhalt sichtbar; Code gehört ausschließlich in
 |---|---|
 | `value: string` | Aktueller Wert, synchron setzen/lesen; Zuweisungen ohne Events |
 | `defaultValue` / `value`-Attribut | Ausgangswert und Ziel für `form.reset()` |
+| `stateKey` / `state-key` | Optionaler Dokument-Key für Scrollposition und Auswahl in IndexedDB; leer deaktiviert |
 | `name`, `form`-Attribut | Native Zuordnung zum Formular und zu `FormData` |
 | `disabled` | Eingabe und Chunk-Kopien gesperrt, kein erfolgreicher Formularwert |
 | `readOnly` / `readonly` | Eingabe und Chunk-Kopien gesperrt; Auswahl und Formularübertragung bleiben möglich |
@@ -60,6 +61,17 @@ macht falsch zugeordneten Inhalt sichtbar; Code gehört ausschließlich in
 | `input` | Bubbling/Composed-Event nach Texteingabe oder Chunk-Kopie in `value` |
 | `change` | Bubbling/Composed-Event beim Blur eines geänderten Editors; nach Chunk-Kopie in `value` unmittelbar |
 | `original-change` | Nach Chunk-Kopie ins Original: `CustomEvent<{ value: string }>` mit `detail.value`; Formularwert unverändert |
+
+## Persistente Editor-Position
+
+Setze `editor.stateKey = 'docs/index.md'` zusammen mit `editor.value`, sobald
+das Dokument geladen ist. Derselbe Key stellt Scrollposition und Cursor bzw.
+Mehrfachauswahl der Arbeitsfassung beim erneuten Öffnen oder Ansichtswechsel
+wieder her, auch nach einem Browser-Neustart. Die Position wird asynchron
+pro Origin aus IndexedDB geladen. Ein unbekannter Key beginnt am
+Dokumentanfang. Ohne Key wird nichts dauerhaft abgelegt; Quelltext wird nie
+gespeichert. Verwende bei verschiedenen Projekten oder Dokumentdarstellungen
+getrennte Keys.
 
 ## Zweispaltiger Vergleich
 
