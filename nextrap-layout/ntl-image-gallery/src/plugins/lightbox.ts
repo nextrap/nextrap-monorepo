@@ -1,4 +1,5 @@
-const imageSelector = ':scope > img, :scope > p > img';
+// Nur Autorenbilder erfassen, keine intern erzeugten Lightbox-Images.
+const imageSelector = ':scope > img:not([slot^="lightbox-"]), :scope > p > img';
 
 function control(part: string, label: string, text: string): HTMLButtonElement {
   const button = document.createElement('button');
@@ -18,8 +19,16 @@ export function attachLightbox(gallery: HTMLElement, root: ShadowRoot): () => vo
   const previous = control('lightbox-prev', 'Previous image', '‹');
   const next = control('lightbox-next', 'Next image', '›');
   close.autofocus = true;
-  dialog.append(close, previous, next);
-  let preview: HTMLImageElement | undefined;
+  // Beide Slots teilen dieselbe Vollbildfläche. Die Images bleiben im Light DOM.
+  const stage = document.createElement('div');
+  stage.setAttribute('part', 'lightbox-image');
+  const preloadSlot = document.createElement('slot');
+  preloadSlot.name = 'lightbox-preload';
+  const activeSlot = document.createElement('slot');
+  activeSlot.name = 'lightbox-active';
+  stage.append(preloadSlot, activeSlot);
+  dialog.append(close, previous, stage, next);
+  const previews = new Map<number, HTMLImageElement>();
   root.append(dialog);
 
   const listeners = new AbortController();
@@ -59,17 +68,49 @@ export function attachLightbox(gallery: HTMLElement, root: ShadowRoot): () => vo
     }
   }
 
+  // Bei zyklischer Navigation maximal die beiden direkten Nachbarn vorladen.
+  function wrapIndex(index: number): number {
+    return (index + images.length) % images.length;
+  }
+
+  // Original-URL verwenden, damit der CDN-Loader die Vollbildgröße bestimmen kann.
+  function prepareImage(index: number, active: boolean) {
+    let preview = previews.get(index);
+    if (!preview) {
+      const source = images[index];
+      preview = document.createElement('img');
+      preview.alt = source.alt;
+      preview.loading = 'eager';
+      preview.decoding = 'async';
+      preview.src = source.getAttribute('data-src') || source.src || source.currentSrc;
+      previews.set(index, preview);
+    }
+
+    preview.slot = active ? 'lightbox-active' : 'lightbox-preload';
+    if (active) preview.removeAttribute('aria-hidden');
+    else preview.setAttribute('aria-hidden', 'true');
+    if (preview.parentElement !== gallery) gallery.append(preview);
+  }
+
+  // Bereits vorgeladene Images beim Wechsel nur umslotten, nicht neu erzeugen.
   function showImage(index: number) {
-    activeIndex = (index + images.length) % images.length;
-    const source = images[activeIndex];
-    // Neues IMG mit Original-URL einfügen, damit der Image-Resizer es neu erfassen kann.
-    preview?.remove();
-    preview = document.createElement('img');
-    preview.setAttribute('part', 'lightbox-image');
-    preview.alt = source.alt;
-    preview.src = source.getAttribute('data-src') || source.src || source.currentSrc;
-    dialog.insertBefore(preview, next);
+    activeIndex = wrapIndex(index);
+    const needed = new Set([activeIndex, wrapIndex(activeIndex - 1), wrapIndex(activeIndex + 1)]);
+    for (const [imageIndex, preview] of previews) {
+      if (!needed.has(imageIndex)) {
+        preview.remove();
+        previews.delete(imageIndex);
+      }
+    }
+
+    for (const imageIndex of needed) prepareImage(imageIndex, imageIndex === activeIndex);
     previous.hidden = next.hidden = images.length < 2;
+  }
+
+  // Nach dem Schließen keine Vollbild-Images im Light DOM zurücklassen.
+  function clearPreviews() {
+    for (const preview of previews.values()) preview.remove();
+    previews.clear();
   }
 
   function openImage(image: HTMLImageElement) {
@@ -109,8 +150,8 @@ export function attachLightbox(gallery: HTMLElement, root: ShadowRoot): () => vo
   }, options);
   // Escape uses native dialog cancellation; restore focus to the thumbnail.
   dialog.addEventListener('close', () => {
-    preview?.remove();
-    preview = undefined;
+    if (dialog.open) return;
+    clearPreviews();
     trigger?.focus();
     trigger = undefined;
   }, options);
@@ -122,6 +163,7 @@ export function attachLightbox(gallery: HTMLElement, root: ShadowRoot): () => vo
   return () => {
     observer.disconnect();
     listeners.abort();
+    clearPreviews();
     for (const [image, attributes] of enhanced) restoreImage(image, attributes);
     if (dialog.open) dialog.close();
     dialog.remove();
