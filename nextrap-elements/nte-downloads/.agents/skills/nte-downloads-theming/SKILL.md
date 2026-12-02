@@ -50,13 +50,14 @@ Farbe und Größe werden im Theme gesetzt.
 | CSS-Variable | Default |
 |---|---|
 | `--breakpoint` | md |
-| `--gap` | `var(--nt-space-3, 1rem)` |
+| `--gap` | `var(--nt-space-3, 1rem)` (Cards, Preview, Featured) |
 | `--min-card-width` | 15rem |
 | `--aspect-ratio` | 210/297 |
 | `--thumbnail-width` | 5rem |
 | `--object-fit` | contain |
 | `--object-position` | center |
 
+Default: bündige Liste ohne Gap, einfache Trennlinien, nur äußere Rundungen.
 Mobile: einspaltige Gruppe, Featured-Vorschau oberhalb des Textes.
 Desktop: Cards/Preview mit automatischer Spaltenanzahl.
 Keine Section-Abstände setzen; sie gehören zum umgebenden Layout.

@@ -1,11 +1,40 @@
 @use './group-base' as base;
 @use './download-default-style' as download;
 
-// Vollständige Baseline der Gruppe und ihrer style-parent Downloads.
+// Bündige Downloadliste mit gemeinsamen Trennlinien und äußeren Rundungen.
 @mixin default-style() {
   @include base.group-base();
 
+  &::part(wrapper) {
+    gap: 0;
+  }
+
   > nte-download.style-parent {
     @include download.download-default-style();
+
+    // Der Fokus bleibt innerhalb der bündigen Zeile sichtbar.
+    > a.download-link:focus-visible,
+    > p > a.download-link:focus-visible {
+      outline-offset: -2px;
+    }
+
+    // Nur das Ende einer zusammenhängenden Gruppe bleibt unten gerundet.
+    &:has(+ nte-download.style-parent) {
+      > a.download-link,
+      > p > a.download-link {
+        border-end-start-radius: 0;
+        border-end-end-radius: 0;
+      }
+    }
+
+    // Folgezeilen teilen die Trennlinie mit dem vorherigen Download.
+    & + nte-download.style-parent {
+      > a.download-link,
+      > p > a.download-link {
+        border-block-start: 0;
+        border-start-start-radius: 0;
+        border-start-end-radius: 0;
+      }
+    }
   }
 }
