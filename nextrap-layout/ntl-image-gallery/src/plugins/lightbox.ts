@@ -63,7 +63,8 @@ export function attachLightbox(gallery: HTMLElement, root: ShadowRoot): () => vo
   function showImage(index: number) {
     activeIndex = (index + images.length) % images.length;
     const source = images[activeIndex];
-    preview.src = source.src || source.currentSrc;
+    // Original-URL statt des vom Image-Resizer erzeugten Thumbnails laden.
+    preview.src = source.getAttribute('data-src') || source.src || source.currentSrc;
     preview.alt = source.alt;
     previous.hidden = next.hidden = images.length < 2;
   }
