@@ -22,7 +22,7 @@ export class NteDownloads extends nextrap_element({
     `;
   }
 
-  protected override firstUpdated(changedProperties: PropertyValues): void {
+  override firstUpdated(changedProperties: PropertyValues): void {
     super.firstUpdated(changedProperties);
 
     // Content Pane ersetzt den Absatz oder die Liste, nicht die darin enthaltenen Links.

@@ -22,7 +22,7 @@ export class NteDownload extends nextrap_element({
     `;
   }
 
-  protected override firstUpdated(changedProperties: PropertyValues): void {
+  override firstUpdated(changedProperties: PropertyValues): void {
     super.firstUpdated(changedProperties);
 
     // Den ursprünglichen Anchor behalten: href, download, target, ARIA und native Interaktion.
