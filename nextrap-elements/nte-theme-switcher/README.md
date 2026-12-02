@@ -1,6 +1,6 @@
 # nte-theme-switcher
 
-A lightweight Lit Web Component for switching themes via CSS classes on the `<body>` element.
+Lit Web Component zum Kombinieren von CSS-Klassengruppen auf einem Target.
 
 ## Installation
 
@@ -10,39 +10,30 @@ npm install @nextrap/nte-theme-switcher
 
 ## Usage
 
+```ts
+import '@nextrap/nte-theme-switcher';
+```
+
 ```html
-<nte-theme-switcher themes="light, dark, high-contrast" target="html"></nte-theme-switcher>
+<nte-theme-switcher
+  data-variant="variant-default variant-modern"
+  data-color="color-blue color-green"
+  data-font="font-sans font-serif"
+></nte-theme-switcher>
 ```
 
-The component adds a `{name}` class to the `<body>` element when a theme is selected.
+- Jedes nicht leere `data-<gruppe>` erzeugt ein Dropdown. Werte sind
+  vollständige, durch Leerzeichen oder Kommas getrennte CSS-Klassen.
+- `target` ist ein CSS-Selector, standardmäßig `body`.
+- Ohne gültigen Session-Wert bleibt das Target unverändert. Eine vorhandene
+  Klassenoption bzw. unbekannte Klasse mit Gruppenpräfix wird angezeigt.
+- Auswahl bzw. Session-Restore entfernt alle konfigurierten Klassen und
+  alle Klassen mit `<gruppe>-`-Präfix dieser Gruppe. Andere Gruppen bleiben
+  unverändert. Default entfernt die Gruppe, ohne eine Klasse zu setzen.
+- `sessionStorage` speichert pro Target und Gruppe; kein URL-Parameter.
+- Legacy: `themes="light dark"` erzeugt ohne data-Gruppen ein einzelnes
+  Dropdown; entfernt nur die explizit konfigurierten Klassen.
+- Die CSS-Klassen müssen vom konsumierenden Theme definiert sein.
 
-## Properties
-
-| Property | Type   | Default  | Description                     |
-| -------- | ------ |----------|---------------------------------|
-| themes   | string | `""`     | Space-separated list of classes |
-| target   | string | `"html"` | CSS selector for theme target    |
-
-Default theme is the first theme in the list.
-
-## Styling
-
-Use the theme classes in your CSS:
-
-```css
-/* Default styles */
-.my-element { background: white; color: black; }
-
-/* Dark theme */
-.theme-dark .my-element { background: #1a1a1a; color: white; }
-
-/* High contrast theme */
-.theme-high-contrast .my-element { background: black; color: yellow; }
-```
-
-## Features
-
-- **CSS Class Based** — Sets `{name}` class on `<body>` for easy CSS styling
-- **URL Sync** — Theme persists via `?theme=...` URL parameter
-- **Default Option** — "Default / System" removes the class and cleans the URL
-- **Shadow DOM** — Component styles are encapsulated
+Das Entfernen des Switchers aus dem DOM ändert die Target-Klassen nicht.
+Öffentliche Shadow Parts: `switcher`, `label`, `select`.
