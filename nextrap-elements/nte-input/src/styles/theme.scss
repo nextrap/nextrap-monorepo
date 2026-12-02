@@ -51,8 +51,8 @@ $themeDefaults: (
   token-border: 0,
   token-radius: 999px,
   token-input-min-width: 8rem,
-  // Schwebende Labels decken die weiße Eingabefläche im selben Farbton ab.
-  hoverlabel-background: #fff,
+  // Schwebende Labels folgen der erhöhten Theme-Fläche für lesbaren Kontrast in beiden Farbschemata.
+  hoverlabel-background: var(--nt-surface-raised, var(--nt-body, #fff)),
 );
 
 // Stellt die normale Theme-Variante unverändert aus der semantischen Basis bereit.
@@ -96,8 +96,6 @@ $themeCarbon: map.merge(
     token-background: color-mix(in srgb, var(--nt-text, #161616) 12%, var(--nt-body, #fff)),
     token-border: 1px solid color-mix(in srgb, var(--nt-text, #161616) 22%, transparent),
     token-radius: 0,
-    // Schwebende Labels erhalten denselben unveränderlich weißen Hintergrund.
-    hoverlabel-background: #fff,
   )
 );
 
