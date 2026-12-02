@@ -93,9 +93,50 @@
   font-weight: normal;
 }
 
-// Die gesamte Anzeige wird hervorgehoben, wenn eine gesetzte Grenze noch nicht erfüllt oder das Maximum erreicht ist.
-:where(#length-indicators:has(> #length-min:not([part~='length-min-met']), > #length-max[part~='length-max-reached'])) {
+// Bei anderen Textfeldern bleibt die bisherige Hervorhebung erhalten; bei Textareas nur echte Fehler.
+:where(#wrapper > #length-indicators:has(> #length-min:not([part~='length-min-met']), > #length-max[part~='length-max-reached'])),
+:where(#length-disclosure[data-length-error] > #length-indicators) {
   font-weight: bold;
+}
+
+// Die Textarea-Hinweise beanspruchen außerhalb von Fokus und Längenfehlern keinen Platz.
+:where(#length-disclosure) {
+  display: none;
+  flex: 0 0 auto;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  overflow: hidden;
+  transition: grid-template-rows 0.2s ease, opacity 0.2s ease;
+  transition: grid-template-rows 0.2s ease, opacity 0.2s ease, display 0.2s allow-discrete;
+}
+
+:where(#length-disclosure > #length-indicators) {
+  min-height: 0;
+  overflow: hidden;
+}
+
+// Die Zeile fährt im normalen Layoutfluss auf und bleibt bei einem geprüften Längenfehler offen.
+:where(#wrapper:has(#control-input textarea:focus:not([readonly])) > #length-disclosure),
+:where(#length-disclosure[data-length-error]) {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+// Ermöglicht die Einblendanimation auch beim Wechsel von display: none.
+@starting-style {
+  :where(#wrapper:has(#control-input textarea:focus:not([readonly])) > #length-disclosure),
+  :where(#length-disclosure[data-length-error]) {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+}
+
+// Respektiert die systemweite Einstellung für reduzierte Animationen.
+@media (prefers-reduced-motion: reduce) {
+  :where(#length-disclosure) {
+    transition: none;
+  }
 }
 
 // Der dekorative Trennpunkt erscheint nur zwischen zwei tatsächlich gerenderten Längenanzeigen.
