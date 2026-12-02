@@ -622,7 +622,8 @@ describe('NteInput', () => {
         expect(element.hasAttribute('valid')).toBe(false);
         expect(disclosure.hasAttribute('data-length-error')).toBe(false);
         expect(min.getAttribute('part')).not.toContain('length-min-error');
-        expect(min.textContent).toContain('3 left');
+        expect(min.textContent).toBe('min. 3');
+        expect(max.textContent).toBe('0/5');
 
         control.focus();
         expect(root.activeElement).toBe(control);
@@ -643,8 +644,7 @@ describe('NteInput', () => {
         expect(element.hasAttribute('invalid')).toBe(false);
         expect(element.hasAttribute('valid')).toBe(true);
         expect(disclosure.hasAttribute('data-length-error')).toBe(false);
-        expect(max.textContent).toContain('5/5');
-        expect(max.textContent).toContain('0 left');
+        expect(max.textContent).toBe('5/5');
         expect(max.getAttribute('part')).not.toContain('length-max-error');
 
         element.value = 'longer';
@@ -652,7 +652,7 @@ describe('NteInput', () => {
         expect(setValidity).toHaveBeenLastCalledWith({ tooLong: true }, 'Maximum length: 5 characters.');
         expect(disclosure.hasAttribute('data-length-error')).toBe(true);
         expect(max.getAttribute('part')).toContain('length-max-error');
-        expect(max.textContent).toContain('1 over');
+        expect(max.textContent).toBe('6/5');
       } finally {
         element.remove();
         internals.mockRestore();
@@ -679,7 +679,7 @@ describe('NteInput', () => {
       await element.updateComplete;
       expect(element.hasAttribute('invalid')).toBe(true);
       expect(root.querySelector('#length-disclosure')?.hasAttribute('data-length-error')).toBe(true);
-      expect(root.querySelector('#length-min')?.textContent).toContain('2 left');
+      expect(root.querySelector('#length-min')?.textContent).toBe('min. 4');
 
       element.formResetCallback();
       await element.updateComplete;
