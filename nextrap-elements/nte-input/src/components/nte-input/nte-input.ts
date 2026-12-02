@@ -301,7 +301,8 @@ export class NteInput extends nextrap_element({
     return null;
   }
 
-  // Die Zeile bleibt im normalen Layoutfluss, damit eine feste Host-Höhe eingehalten wird.
+  // Sprachneutrale Längenanzeige: min. N · Ist/Max; keine Rest- oder Überschreitungstexte,
+  // damit keine Übersetzung nötig ist. Die Zeile bleibt im normalen Layoutfluss.
   #renderLengthIndicators() {
     const limits = this._lengthIndicators;
     if (!limits) return nothing;
@@ -316,14 +317,12 @@ export class NteInput extends nextrap_element({
         ${min >= 0 ? html`
           <small id="length-min" part=${minMissing
             ? (showError ? 'length-min length-min-error' : 'length-min')
-            : 'length-min length-min-met'}>min. ${min}${isTextarea && minMissing
-            ? html` (${min - length} left)` : nothing}</small>
+            : 'length-min length-min-met'}>min. ${min}</small>
         ` : nothing}
         ${max >= 0 ? html`
           <small id="length-max" part=${showError && maxExceeded
             ? 'length-max length-max-reached length-max-error'
-            : (length >= max ? 'length-max length-max-reached' : 'length-max')}>${length}/${max}${isTextarea
-            ? html` (${maxExceeded ? `${length - max} over` : `${max - length} left`})` : nothing}</small>
+            : (length >= max ? 'length-max length-max-reached' : 'length-max')}>${length}/${max}</small>
         ` : nothing}
       </div>
     `;

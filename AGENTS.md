@@ -18,6 +18,14 @@ Diese Datei bleibt absichtlich kurz. Detaillierter Repository-Kontext steht in `
 - Abhängigkeiten zwischen veröffentlichten `@nextrap/*`-Packages ausschließlich als `peerDependencies` deklarieren; keine internen Laufzeitabhängigkeiten in `dependencies`. Reine Demo-/Test-Abhängigkeiten bleiben `devDependencies`. Details und Generator-Vorgaben: Nextrap-Skill, Abschnitt „Libraries, interne Packages und Test-Abhängigkeiten“.
 - Externe npm-Abhängigkeiten nur im Root-`package.json` pflegen.
 
+## Zeichenlängen in `nte-input`
+
+- Längenanzeigen für Textfelder und Textareas bleiben sprachneutral:
+  `min. 50 · 30/250`. Mindest- und Maximallänge nur bei gesetzter Grenze
+  ausgeben, den Trennpunkt nur bei beiden Grenzen. Keine Restzeichen-,
+  Überschreitungs- oder sonstigen Zusatztexte (`left`, `over` usw.),
+  damit keine Übersetzung erforderlich ist.
+
 ## Grundlage für deklarative Layout-Komponenten
 
 - `ntl-*`-Layouts bestehen nach Möglichkeit ausschließlich aus einem
