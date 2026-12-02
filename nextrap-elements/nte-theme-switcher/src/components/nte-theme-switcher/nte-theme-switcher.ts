@@ -8,6 +8,13 @@ interface ThemeGroup {
   prefix: string;
   options: string[];
   active: string;
+  initialClasses: string[] | null;
+}
+
+/** Speichert den Override und seinen unveränderten Ausgangszustand atomar. */
+interface ThemeSelection {
+  value: string;
+  initialClasses: string[];
 }
 
 /** Kombiniert unabhängige CSS-Klassengruppen auf einem gemeinsamen Target. */
@@ -31,15 +38,14 @@ export class NteThemeSwitcherElement extends LitElement {
     super.connectedCallback();
     const target = document.querySelector(this.target);
     this._groups = this._readGroups().map((group) => {
-      const stored = sessionStorage.getItem(this._storageKey(group));
-      if (stored !== null && (stored === '' || group.options.includes(stored))) {
-        this._applyGroup(group, stored);
-        return { ...group, active: stored };
+      const classes = this._readGroupClasses(group, target);
+      const stored = this._readSelection(group, classes);
+      if (stored) {
+        this._applyGroup(group, [stored.value]);
+        return { ...group, active: stored.value, initialClasses: stored.initialClasses };
       }
-      const active = group.options.find((option) => target?.classList.contains(option))
-        ?? Array.from(target?.classList ?? []).find((name) =>
-          group.prefix !== '' && name.startsWith(group.prefix))
-        ?? '';
+      const active = group.options.find((option) => classes.includes(option))
+        ?? classes[0] ?? '';
       return { ...group, active };
     });
   }
@@ -53,11 +59,12 @@ export class NteThemeSwitcherElement extends LitElement {
         prefix: attribute.slice(5) + '-',
         options: this._parseOptions(this.getAttribute(attribute) ?? ''),
         active: '',
+        initialClasses: null,
       }))
       .filter((group) => group.options.length > 0);
     if (groups.length > 0) return groups;
     const options = this._parseOptions(this.themes);
-    return options.length > 0 ? [{ name: 'theme', prefix: '', options, active: '' }] : [];
+    return options.length > 0 ? [{ name: 'theme', prefix: '', options, active: '', initialClasses: null }] : [];
   }
 
   /** Akzeptiert Leerzeichen und Kommas als Trennzeichen. */
@@ -70,24 +77,68 @@ export class NteThemeSwitcherElement extends LitElement {
     return 'nte-theme-switcher:' + this.target + ':' + group.name;
   }
 
-  /** Entfernt ausschließlich Klassen der betreffenden Gruppe, inklusive unbekannter Präfixe. */
-  private _applyGroup(group: ThemeGroup, value: string) {
-    const target = document.querySelector(this.target);
-    if (!target) return;
-    const classes = Array.from(target.classList).filter((name) =>
-      group.options.includes(name) || (group.prefix !== '' && name.startsWith(group.prefix)));
-    target.classList.remove(...classes);
-    if (value) target.classList.add(value);
+  /** Dieselbe Gruppenzuordnung gilt für Auswahl, Snapshot und Wiederherstellung. */
+  private _belongsToGroup(group: ThemeGroup, name: string): boolean {
+    return group.options.includes(name) || (group.prefix !== '' && name.startsWith(group.prefix));
   }
 
-  /** Eine Benutzerauswahl ersetzt nur ihre eigene Gruppe und bleibt in der Tab-Session erhalten. */
+  /** Erfasst alle vorhandenen Gruppenklassen, auch unbekannte Präfixe und mehrere Klassen. */
+  private _readGroupClasses(group: ThemeGroup, target: Element | null): string[] {
+    return Array.from(target?.classList ?? []).filter((name) => this._belongsToGroup(group, name));
+  }
+
+  /** Stellt nur gültige Overrides wieder her; ältere Einzelwerte verwenden den aktuellen DOM-Default. */
+  private _readSelection(group: ThemeGroup, classes: string[]): ThemeSelection | null {
+    const key = this._storageKey(group);
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    if (group.options.includes(raw)) {
+      const selection = { value: raw, initialClasses: classes };
+      sessionStorage.setItem(key, JSON.stringify(selection));
+      return selection;
+    }
+    try {
+      const stored: unknown = JSON.parse(raw);
+      if (stored && typeof stored === 'object'
+        && 'value' in stored && typeof stored.value === 'string'
+        && group.options.includes(stored.value)
+        && 'initialClasses' in stored && Array.isArray(stored.initialClasses)
+        && stored.initialClasses.every((name) =>
+          typeof name === 'string' && name.length > 0 && !/\s/.test(name)
+          && this._belongsToGroup(group, name))) {
+        return { value: stored.value, initialClasses: stored.initialClasses };
+      }
+    } catch {
+      // Ein ungültiger Session-Eintrag darf die DOM-Defaults nicht verändern.
+    }
+    return null;
+  }
+
+  /** Ersetzt ausschließlich die Klassen der betreffenden Gruppe. */
+  private _applyGroup(group: ThemeGroup, values: string[]) {
+    const target = document.querySelector(this.target);
+    if (!target) return;
+    target.classList.remove(...this._readGroupClasses(group, target));
+    target.classList.add(...values);
+  }
+
+  /** Speichert den Ausgangszustand vor dem ersten Override; Inaktiv stellt ihn wieder her. */
   private _onGroupChange(group: ThemeGroup, event: Event) {
     const value = (event.target as HTMLSelectElement).value;
     if (value !== '' && !group.options.includes(value)) return;
-    this._applyGroup(group, value);
-    sessionStorage.setItem(this._storageKey(group), value);
+    const key = this._storageKey(group);
+    let initialClasses = group.initialClasses;
+    if (value === '') {
+      if (initialClasses !== null) this._applyGroup(group, initialClasses);
+      sessionStorage.removeItem(key);
+      initialClasses = null;
+    } else {
+      initialClasses ??= this._readGroupClasses(group, document.querySelector(this.target));
+      sessionStorage.setItem(key, JSON.stringify({ value, initialClasses }));
+      this._applyGroup(group, [value]);
+    }
     this._groups = this._groups.map((item) =>
-      item.name === group.name ? { ...item, active: value } : item);
+      item.name === group.name ? { ...item, active: value, initialClasses } : item);
   }
 
   /** Zeigt vorhandene unbekannte Klassen an, bis eine konfigurierte Option gewählt wird. */
@@ -100,7 +151,7 @@ export class NteThemeSwitcherElement extends LitElement {
           <span class="label" part="label">${group.name}:</span>
           <select part="select" aria-label="${group.name}"
             @change=${(event: Event) => this._onGroupChange(group, event)}>
-            <option value="" ?selected=${group.active === ''}>Default</option>
+            <option value="" ?selected=${group.active === ''}>- Inaktiv -</option>
             ${group.active && !group.options.includes(group.active)
               ? html`<option value="${group.active}" selected disabled>${group.active}</option>`
               : nothing}
