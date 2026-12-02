@@ -311,6 +311,7 @@
 .text-center { @include u.text-center(); }
 .text-wrap { @include u.text-wrap(); }
 .text-nowrap { @include u.text-nowrap(); }
+.text-pre-line { @include u.text-pre-line(); }
 .text-break { @include u.text-break(); }
 .text-truncate { @include u.text-truncate(); }
 .text-lowercase { @include u.text-lowercase(); }

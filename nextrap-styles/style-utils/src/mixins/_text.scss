@@ -7,6 +7,7 @@
 
 @mixin text-wrap() { white-space: normal !important; }
 @mixin text-nowrap() { white-space: nowrap !important; }
+@mixin text-pre-line() { white-space: pre-line; }
 
 @mixin text-break() {
   overflow-wrap: break-word !important;

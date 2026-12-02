@@ -1695,6 +1695,10 @@
                     "description": "Prevent text wrapping"
                 },
                 {
+                    "name": "text-pre-line",
+                    "description": "Preserve line breaks while collapsing spaces"
+                },
+                {
                     "name": "text-break",
                     "description": "Allow long words to break"
                 },
