@@ -17,10 +17,9 @@ export function attachLightbox(gallery: HTMLElement, root: ShadowRoot): () => vo
   const close = control('lightbox-close', 'Close image', '×');
   const previous = control('lightbox-prev', 'Previous image', '‹');
   const next = control('lightbox-next', 'Next image', '›');
-  const preview = document.createElement('img');
-  preview.setAttribute('part', 'lightbox-image');
   close.autofocus = true;
-  dialog.append(close, previous, preview, next);
+  dialog.append(close, previous, next);
+  let preview: HTMLImageElement | undefined;
   root.append(dialog);
 
   const listeners = new AbortController();
@@ -63,8 +62,13 @@ export function attachLightbox(gallery: HTMLElement, root: ShadowRoot): () => vo
   function showImage(index: number) {
     activeIndex = (index + images.length) % images.length;
     const source = images[activeIndex];
-    preview.src = source.src || source.currentSrc;
+    // Neues IMG mit Original-URL einfügen, damit der Image-Resizer es neu erfassen kann.
+    preview?.remove();
+    preview = document.createElement('img');
+    preview.setAttribute('part', 'lightbox-image');
     preview.alt = source.alt;
+    preview.src = source.getAttribute('data-src') || source.src || source.currentSrc;
+    dialog.insertBefore(preview, next);
     previous.hidden = next.hidden = images.length < 2;
   }
 
@@ -105,7 +109,8 @@ export function attachLightbox(gallery: HTMLElement, root: ShadowRoot): () => vo
   }, options);
   // Escape uses native dialog cancellation; restore focus to the thumbnail.
   dialog.addEventListener('close', () => {
-    preview.removeAttribute('src');
+    preview?.remove();
+    preview = undefined;
     trigger?.focus();
     trigger = undefined;
   }, options);
