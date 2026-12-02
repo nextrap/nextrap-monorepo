@@ -45,17 +45,21 @@
   }
 
   // Text-Controls bleiben auch unter dem noch nicht hochgefahrenen Label direkt editierbar.
-  &:is(:not([type]), [type='text'], [type='email'], [type='password'], [type='textarea']) {
+  &:is(:not([type]), [type='text'], [type='email'], [type='password'], [type='tel'], [type='textarea']) {
     &::part(label) {
       pointer-events: none;
     }
 
-    &:not([disabled])::part(control-inner) {
+    &:not([disabled])::part(control-inner),
+    &:not([disabled])::part(control-input),
+    &:not([disabled])::part(input),
+    &:not([disabled])::part(textarea) {
       cursor: text;
     }
   }
 
-  // Hebt das Label auf die obere Control-Kante, ohne den eigentlichen Input vertikal zu verschieben.
+  // Selects halten ihre Auswahl sichtbar; alle anderen Labels floaten wie bisher zustandsabhängig.
+  &[type='select']::part(label),
   &:focus-within::part(label),
   &[has-value]::part(label),
   &[placeholder]::part(label),
