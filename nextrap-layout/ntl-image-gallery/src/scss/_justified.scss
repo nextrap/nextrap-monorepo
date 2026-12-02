@@ -1,0 +1,19 @@
+@use './default-style' as gallery;
+
+@mixin justified-style() {
+  @include gallery.default-style();
+
+  @include gallery.desktop() {
+    &::part(gallery) {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+    }
+
+    @include gallery.images() {
+      width: auto;
+      height: var(--row-height, 12rem);
+      flex: 1 1 auto;
+    }
+  }
+}

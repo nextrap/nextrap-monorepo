@@ -1,0 +1,15 @@
+@use './default-style' as gallery;
+
+@mixin bento-style() {
+  @include gallery.default-style();
+
+  @include gallery.desktop() {
+    &::part(gallery) {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    @include gallery.images() {
+      &.wide { grid-column: span 2; }
+    }
+  }
+}

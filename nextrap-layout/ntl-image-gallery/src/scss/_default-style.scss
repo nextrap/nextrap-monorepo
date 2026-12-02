@@ -1,0 +1,54 @@
+// Cover direct IMG children and images in direct Markdown paragraphs.
+@mixin images() {
+  > img,
+  > p > img {
+    @content;
+  }
+}
+
+// Responsive state is supplied by tj-responsive / BreakPointMixin.
+@mixin desktop() {
+  &:not(.mobile):is(.desktop, [mode='tablet'], [mode='desktop']) {
+    @content;
+  }
+}
+
+@mixin default-style() {
+  &::part(gallery) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap, var(--nt-spacing-layout, 1rem));
+    align-items: start;
+  }
+
+  @include desktop() {
+    &::part(gallery) {
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min-image-width, 15rem)), 1fr));
+    }
+  }
+
+  > p > br {
+    display: none;
+  }
+
+  @include images() {
+    display: block;
+    box-sizing: border-box;
+    width: 100%;
+    height: auto;
+    min-width: 0;
+    max-width: 100%;
+    aspect-ratio: var(--aspect-ratio, 4 / 3);
+    object-fit: cover;
+    border-radius: var(--nt-border-radius, 0);
+
+    &.landscape { --aspect-ratio: 16 / 9; }
+    &.portrait { --aspect-ratio: 3 / 4; }
+    &.square { --aspect-ratio: 1 / 1; }
+    &.original { --aspect-ratio: auto; }
+
+    &:hover { filter: brightness(.97); }
+
+    &.d-none { display: none !important; }
+  }
+}
