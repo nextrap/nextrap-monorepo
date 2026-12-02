@@ -1,0 +1,31 @@
+@use './default-style' as gallery;
+
+@mixin masonry-style() {
+  @include gallery.default-style();
+
+  @include gallery.desktop() {
+    &::part(gallery) {
+      display: block;
+      columns: var(--min-image-width, 15rem);
+      column-gap: var(--gap, var(--nt-spacing-layout, 1rem));
+    }
+
+    @include gallery.images() {
+      break-inside: avoid;
+      margin-block-end: var(--gap, var(--nt-spacing-layout, 1rem));
+    }
+
+    // Native masonry if supported; otherwise column-major reading order.
+    @supports (display: grid-lanes) {
+      &::part(gallery) {
+        display: grid-lanes;
+        columns: auto;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--min-image-width, 15rem)), 1fr));
+      }
+
+      @include gallery.images() {
+        margin-block-end: 0;
+      }
+    }
+  }
+}

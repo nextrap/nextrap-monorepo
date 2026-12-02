@@ -1,0 +1,73 @@
+@use './default-style' as gallery;
+
+@mixin with-zoom() {
+  @include gallery.images() {
+    // Crop the scaled image to its original box.
+    clip-path: inset(0 round var(--nt-border-radius, 0));
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform .25s ease, clip-path .25s ease,
+        object-position .45s ease, filter .25s ease;
+
+      &:hover {
+        transform: scale(1.05);
+        clip-path: inset(2.381% round var(--nt-border-radius, 0));
+      }
+    }
+  }
+}
+
+@mixin with-motion() {
+  @include gallery.images() {
+    object-position: center;
+
+    @media (prefers-reduced-motion: no-preference) {
+      transition: transform .25s ease, clip-path .25s ease,
+        object-position .45s ease, filter .25s ease;
+
+      &:hover { object-position: center 35%; }
+    }
+  }
+}
+
+@mixin with-grayscale() {
+  @include gallery.images() {
+    filter: grayscale(1);
+
+    &:hover,
+    &:focus-visible { filter: grayscale(0); }
+  }
+}
+
+@mixin with-lightbox() {
+  @include gallery.images() {
+    &[role='button'] {
+      cursor: zoom-in;
+
+      &:focus-visible {
+        outline: 2px solid currentColor;
+        outline-offset: -3px;
+      }
+    }
+  }
+
+  &::part(lightbox) {
+    background: #080808;
+    color: #fff;
+    padding: var(--nt-space-2, .5rem);
+    gap: var(--nt-space-2, .5rem);
+  }
+
+  &::part(lightbox-close),
+  &::part(lightbox-prev),
+  &::part(lightbox-next) {
+    color: inherit;
+    background: transparent;
+    border: 1px solid currentColor;
+    border-radius: 50%;
+    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    font: 1.75rem/1 sans-serif;
+  }
+}

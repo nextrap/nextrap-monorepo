@@ -1,0 +1,12 @@
+@use '../index' as gallery;
+
+ntl-image-gallery {
+  &.style-default { @include gallery.default-style(); }
+  &.style-masonry { @include gallery.masonry-style(); }
+  &.style-bento { @include gallery.bento-style(); }
+  &.style-justified { @include gallery.justified-style(); }
+  &.with-zoom { @include gallery.with-zoom(); }
+  &.with-motion { @include gallery.with-motion(); }
+  &.with-grayscale { @include gallery.with-grayscale(); }
+  &.with-lightbox { @include gallery.with-lightbox(); }
+}

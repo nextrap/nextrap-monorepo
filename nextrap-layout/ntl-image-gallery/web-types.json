@@ -1,0 +1,44 @@
+{
+    "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
+    "name": "@nextrap/ntl-image-gallery",
+    "version": "1.0.0",
+    "description": "Responsive image gallery layout.",
+    "contributions": {
+        "html": {
+            "elements": [
+                {
+                    "name": "ntl-image-gallery",
+                    "description": "Image gallery for direct images and Markdown paragraphs.",
+                    "attributes": [
+                        {
+                            "name": "mode",
+                            "type": "string",
+                            "description": "Reflected responsive mode.",
+                            "values": [
+                                {
+                                    "name": "mobile"
+                                },
+                                {
+                                    "name": "tablet"
+                                },
+                                {
+                                    "name": "desktop"
+                                }
+                            ]
+                        }
+                    ],
+                    "slots": [
+                        {
+                            "name": "",
+                            "description": "Images and Markdown image paragraphs."
+                        },
+                        {
+                            "name": "header",
+                            "description": "Optional heading."
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}
