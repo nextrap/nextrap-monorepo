@@ -1,0 +1,90 @@
+{
+    "$schema": "https://raw.githubusercontent.com/JetBrains/web-types/master/schema/web-types.json",
+    "name": "@nextrap/nte-downloads",
+    "version": "1.0.0",
+    "description": "Download links and lists with file type icons and optional document previews.",
+    "contributions": {
+        "html": {
+            "elements": [
+                {
+                    "name": "nte-download",
+                    "description": "Single native file link with file type icon or embedded preview.",
+                    "slots": [
+                        {
+                            "name": "",
+                            "description": "One a[href] with optional img, data-size, data-type and data-description."
+                        }
+                    ]
+                },
+                {
+                    "name": "nte-downloads",
+                    "description": "Groups standalone download links without creating a content section.",
+                    "slots": [
+                        {
+                            "name": "",
+                            "description": "Multiple a[href] or nte-download children."
+                        }
+                    ]
+                }
+            ]
+        },
+        "css": {
+            "classes": [
+                {
+                    "name": "style-default",
+                    "description": "Download presentation variant."
+                },
+                {
+                    "name": "style-cards",
+                    "description": "Download presentation variant."
+                },
+                {
+                    "name": "style-card",
+                    "description": "Download presentation variant."
+                },
+                {
+                    "name": "style-preview",
+                    "description": "Download presentation variant."
+                },
+                {
+                    "name": "style-featured",
+                    "description": "Download presentation variant."
+                },
+                {
+                    "name": "style-parent",
+                    "description": "Style supplied by the containing nte-downloads."
+                }
+            ],
+            "properties": [
+                {
+                    "name": "--aspect-ratio",
+                    "description": "Preview aspect ratio; defaults to 210/297."
+                },
+                {
+                    "name": "--object-fit",
+                    "description": "Image fit; defaults to contain."
+                },
+                {
+                    "name": "--object-position",
+                    "description": "Image position; defaults to center."
+                },
+                {
+                    "name": "--min-card-width",
+                    "description": "Minimum desktop card width; defaults to 15rem."
+                },
+                {
+                    "name": "--thumbnail-width",
+                    "description": "Compact thumbnail width; defaults to 5rem."
+                },
+                {
+                    "name": "--gap",
+                    "description": "Group gap."
+                },
+                {
+                    "name": "--breakpoint",
+                    "description": "Responsive switch; defaults to md."
+                }
+            ]
+        }
+    }
+}

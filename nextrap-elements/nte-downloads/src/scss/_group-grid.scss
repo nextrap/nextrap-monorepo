@@ -1,0 +1,7 @@
+// Karten und Vorschauen bilden auf Desktop ein Grid; mobil bleiben sie einspaltig.
+@mixin group-grid() {
+  &[mode='desktop']::part(wrapper) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, var(--min-card-width, 15rem)), 1fr));
+    align-items: stretch;
+  }
+}

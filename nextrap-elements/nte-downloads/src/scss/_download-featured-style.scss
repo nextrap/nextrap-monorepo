@@ -1,0 +1,41 @@
+@use './download-base' as base;
+
+// Hervorgehobener Download mit großer seitlicher Vorschau.
+@mixin download-featured-style() {
+  @include base.download-base();
+
+  > a.download-link,
+  > p > a.download-link {
+    grid-template-columns: minmax(0, min(32%, 12rem)) minmax(0, 1fr) auto;
+    background: color-mix(in srgb, currentColor 4%, transparent);
+
+    > .download-media {
+      width: 100%;
+
+      &:has(img) {
+        width: 100%;
+      }
+
+      > nte-icon {
+        font-size: 3rem;
+      }
+    }
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
+  }
+
+  &[mode='mobile'] {
+    > a.download-link,
+    > p > a.download-link {
+      grid-template-columns: minmax(0, 1fr) auto;
+      grid-template-areas: 'media media' 'body action';
+
+      > .download-media:has(img) {
+        width: min(100%, 12rem);
+        justify-self: start;
+      }
+    }
+  }
+}

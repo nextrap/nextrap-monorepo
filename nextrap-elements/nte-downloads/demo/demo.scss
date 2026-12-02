@@ -1,0 +1,16 @@
+@use '../index' as downloads;
+
+// Vollständige Baselines für die Gruppe und für einzeln verwendete Downloads.
+nte-downloads {
+  &.style-default { @include downloads.default-style(); }
+  &.style-cards { @include downloads.cards-style(); }
+  &.style-preview { @include downloads.preview-style(); }
+  &.style-featured { @include downloads.featured-style(); }
+}
+
+nte-download {
+  &.style-default { @include downloads.download-default-style(); }
+  &.style-card { @include downloads.download-card-style(); }
+  &.style-preview { @include downloads.download-preview-style(); }
+  &.style-featured { @include downloads.download-featured-style(); }
+}

@@ -1,0 +1,14 @@
+// Das Theme definiert die Anordnung der slottierten Download-Elemente.
+:host {
+  --breakpoint: md;
+  display: block;
+  min-width: 0;
+}
+
+[part='wrapper'] > slot {
+  display: contents;
+}
+
+[part='wrapper']:has(> .slot-empty) {
+  display: none;
+}
