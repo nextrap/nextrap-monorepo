@@ -1,6 +1,6 @@
-// Cover direct IMG children and images in direct Markdown paragraphs.
+// Nur Gallery-Items stylen, keine intern erzeugten Lightbox-Images.
 @mixin images() {
-  > img,
+  > img:not([slot^='lightbox-']),
   > p > img {
     @content;
   }
