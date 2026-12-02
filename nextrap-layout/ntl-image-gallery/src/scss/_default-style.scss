@@ -27,6 +27,11 @@
     }
   }
 
+  // Bildabsätze im Light DOM auflösen: Chromium unterstützt :has() in ::slotted() nicht.
+  > p:has(> img) {
+    display: contents;
+  }
+
   > p > br {
     display: none;
   }

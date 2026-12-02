@@ -9,9 +9,8 @@
   display: none;
 }
 
-// Flatten Markdown image paragraphs without moving their DOM children.
-.gallery > slot,
-::slotted(p:has(> img)) {
+// Der Slot selbst darf keine zusätzliche Layout-Box erzeugen.
+.gallery > slot {
   display: contents;
 }
 
