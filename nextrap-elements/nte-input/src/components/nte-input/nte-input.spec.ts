@@ -585,6 +585,114 @@ describe('NteInput', () => {
     element.remove();
   });
 
+  // Native Formularvalidität und sichtbare Längenfehler bleiben bis zur Interaktion getrennt.
+  it.each(['checkValidity', 'reportValidity'] as const)(
+    'defers textarea length feedback until %s and updates it on input',
+    async (validate) => {
+      let flags: ValidityStateFlags = {};
+      const setValidity = vi.fn((next: ValidityStateFlags) => { flags = next; });
+      const isValid = () => !Object.values(flags).some(Boolean);
+      const internals = vi.spyOn(HTMLElement.prototype, 'attachInternals').mockReturnValue({
+        setFormValue: vi.fn(),
+        setValidity,
+        checkValidity: isValid,
+        reportValidity: isValid,
+      } as unknown as ElementInternals);
+      const element = document.createElement('nte-input') as NteInput;
+      element.type = 'textarea';
+      element.setAttribute('minlength', '3');
+      element.setAttribute('maxlength', '5');
+      element.setAttribute('required', '');
+      document.body.appendChild(element);
+
+      try {
+        const settle = async () => {
+          await element.updateComplete;
+          await element.updateComplete;
+        };
+        await settle();
+        const root = element.shadowRoot!;
+        const control = root.querySelector('textarea')!;
+        const disclosure = root.querySelector('#length-disclosure')!;
+        const min = root.querySelector('#length-min')!;
+        const max = root.querySelector('#length-max')!;
+
+        expect(setValidity).toHaveBeenLastCalledWith({ tooShort: true }, 'Minimum length: 3 characters.');
+        expect(element.hasAttribute('invalid')).toBe(false);
+        expect(element.hasAttribute('valid')).toBe(false);
+        expect(disclosure.hasAttribute('data-length-error')).toBe(false);
+        expect(min.getAttribute('part')).not.toContain('length-min-error');
+        expect(min.textContent).toContain('3 left');
+
+        control.focus();
+        expect(root.activeElement).toBe(control);
+        expect(element.hasAttribute('invalid')).toBe(false);
+        control.blur();
+
+        expect(element[validate]()).toBe(false);
+        await settle();
+        expect(element.hasAttribute('invalid')).toBe(true);
+        expect(disclosure.hasAttribute('data-length-error')).toBe(true);
+        expect(min.getAttribute('part')).toContain('length-min-error');
+
+        control.focus();
+        control.value = 'hello';
+        control.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+        await settle();
+        control.blur();
+        expect(element.hasAttribute('invalid')).toBe(false);
+        expect(element.hasAttribute('valid')).toBe(true);
+        expect(disclosure.hasAttribute('data-length-error')).toBe(false);
+        expect(max.textContent).toContain('5/5');
+        expect(max.textContent).toContain('0 left');
+        expect(max.getAttribute('part')).not.toContain('length-max-error');
+
+        element.value = 'longer';
+        await settle();
+        expect(setValidity).toHaveBeenLastCalledWith({ tooLong: true }, 'Maximum length: 5 characters.');
+        expect(disclosure.hasAttribute('data-length-error')).toBe(true);
+        expect(max.getAttribute('part')).toContain('length-max-error');
+        expect(max.textContent).toContain('1 over');
+      } finally {
+        element.remove();
+        internals.mockRestore();
+      }
+    },
+  );
+
+  // Auch ohne vorherigen Validierungsaufruf aktiviert die Eingabe das Längenfeedback.
+  it('reveals textarea length errors on input or a native invalid event', async () => {
+    const element = document.createElement('nte-input') as NteInput;
+    element.type = 'textarea';
+    element.setAttribute('minlength', '4');
+    document.body.appendChild(element);
+
+    try {
+      await element.updateComplete;
+      await element.updateComplete;
+      const root = element.shadowRoot!;
+      const control = root.querySelector('textarea')!;
+      expect(element.hasAttribute('invalid')).toBe(false);
+      control.value = 'ab';
+      control.dispatchEvent(new InputEvent('input', { bubbles: true, composed: true }));
+      await element.updateComplete;
+      await element.updateComplete;
+      expect(element.hasAttribute('invalid')).toBe(true);
+      expect(root.querySelector('#length-disclosure')?.hasAttribute('data-length-error')).toBe(true);
+      expect(root.querySelector('#length-min')?.textContent).toContain('2 left');
+
+      element.formResetCallback();
+      await element.updateComplete;
+      await element.updateComplete;
+      expect(element.hasAttribute('invalid')).toBe(false);
+      element.dispatchEvent(new Event('invalid', { cancelable: true }));
+      await element.updateComplete;
+      expect(element.hasAttribute('invalid')).toBe(true);
+    } finally {
+      element.remove();
+    }
+  });
+
   it('default textarea plugin respects the configured minimum height', async () => {
     const element = document.createElement('nte-input') as NteInput;
     element.type = 'textarea';

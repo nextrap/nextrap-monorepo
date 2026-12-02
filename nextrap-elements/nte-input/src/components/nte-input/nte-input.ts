@@ -65,6 +65,8 @@ export class NteInput extends nextrap_element({
   #pluginStyleElement?: HTMLStyleElement;
   #pluginConstructableStyleSheet?: CSSStyleSheet;
   #internals: ElementInternals | null = null;
+  // Erst Eingabe oder explizite Validierung aktiviert die visuelle Längenvalidierung.
+  #lengthFeedbackActive = false;
 
   constructor() {
     super();
@@ -126,13 +128,19 @@ export class NteInput extends nextrap_element({
   // Exposes the form-associated validity contract so tj-form can validate this custom control before submit.
   checkValidity(): boolean {
     if (this.disabled || this.readOnly) return true;
-    return this.#internals?.checkValidity() ?? (this.#getLengthError() === null && (this.#plugin?.isValid() ?? true));
+    if (this.#normalizedType === 'textarea' && this.#readLengthIndicators()) {
+      this.onMustRevalidateInternal();
+    }
+    return this.#internals?.checkValidity?.() ?? (this.#getLengthError() === null && (this.#plugin?.isValid() ?? true));
   }
 
   // Reports the native validation state and lets the browser display the control's validation feedback.
   reportValidity(): boolean {
     if (this.disabled || this.readOnly) return true;
-    return this.#internals?.reportValidity() ?? (this.#getLengthError() === null && (this.#plugin?.isValid() ?? true));
+    if (this.#normalizedType === 'textarea' && this.#readLengthIndicators()) {
+      this.onMustRevalidateInternal();
+    }
+    return this.#internals?.reportValidity?.() ?? (this.#getLengthError() === null && (this.#plugin?.isValid() ?? true));
   }
 
   override attributeChangedCallback(name: string, oldValue: string | null, newValue: string | null) {
@@ -153,7 +161,8 @@ export class NteInput extends nextrap_element({
         this.invalid = false;
         this.valid = false;
       } else if (changedProperties.get('disabled') === true || changedProperties.get('readOnly') === true) {
-        this.onMustRevalidateInternal();
+        const limits = this.#readLengthIndicators();
+        this.#revalidate(limits, this.#normalizedType !== 'textarea' || !limits || this.#lengthFeedbackActive);
       }
     }
   }
@@ -264,11 +273,13 @@ export class NteInput extends nextrap_element({
     this._lengthIndicators = next;
     if (this.disabled || this.readOnly) return;
 
+    // Die native Formularvalidität bleibt auch vor der ersten sichtbaren Prüfung aktuell.
+    const showFeedback = this.#normalizedType !== 'textarea' || this.#lengthFeedbackActive;
     if (next !== null) {
-      this.onMustRevalidateInternal();
+      this.#revalidate(next, showFeedback);
     } else if (previous !== null) {
       if (this.#willValidate(next)) {
-        this.onMustRevalidateInternal();
+        this.#revalidate(next, showFeedback);
       } else {
         this.#internals?.setValidity?.({});
         this.invalid = false;
@@ -296,16 +307,33 @@ export class NteInput extends nextrap_element({
     if (!limits) return nothing;
 
     const { length, min, max } = limits;
-    return html`
+    const isTextarea = this.#normalizedType === 'textarea';
+    const minMissing = min >= 0 && length < min;
+    const maxExceeded = max >= 0 && length > max;
+    const showError = isTextarea && this.invalid && !this.disabled && !this.readOnly;
+    const indicators = html`
       <div id="length-indicators" part="length-indicators">
         ${min >= 0 ? html`
-          <small id="length-min" part=${length >= min ? 'length-min length-min-met' : 'length-min'}>min. ${min}</small>
+          <small id="length-min" part=${minMissing
+            ? (showError ? 'length-min length-min-error' : 'length-min')
+            : 'length-min length-min-met'}>min. ${min}${isTextarea && minMissing
+            ? html` (${min - length} left)` : nothing}</small>
         ` : nothing}
         ${max >= 0 ? html`
-          <small id="length-max" part=${length >= max ? 'length-max length-max-reached' : 'length-max'}>${length}/${max}</small>
+          <small id="length-max" part=${showError && maxExceeded
+            ? 'length-max length-max-reached length-max-error'
+            : (length >= max ? 'length-max length-max-reached' : 'length-max')}>${length}/${max}${isTextarea
+            ? html` (${maxExceeded ? `${length - max} over` : `${max - length} left`})` : nothing}</small>
         ` : nothing}
       </div>
     `;
+
+    // Nur Textareas erhalten das fokusabhängige Disclosure; die übrigen Textfelder bleiben unverändert.
+    return isTextarea ? html`
+      <div id="length-disclosure" ?data-length-error=${showError && (minMissing || maxExceeded)}>
+        ${indicators}
+      </div>
+    ` : indicators;
   }
 
   protected override update(changedProperties: PropertyValues) {
@@ -360,6 +388,11 @@ export class NteInput extends nextrap_element({
 
   formResetCallback() {
     this.#plugin?.formResetCallback();
+    if (this.#normalizedType === 'textarea' && this.#readLengthIndicators()) {
+      this.#lengthFeedbackActive = false;
+      this.invalid = false;
+      this.valid = false;
+    }
     this.syncPluginState();
   }
 
@@ -385,28 +418,42 @@ export class NteInput extends nextrap_element({
   @Listen('invalid', { target: 'host' })
   onMustRevalidateInternal() {
     const limits = this.#readLengthIndicators();
+    if (this.#normalizedType === 'textarea' && limits && this.#willValidate(limits)) {
+      this.#lengthFeedbackActive = true;
+    }
+    this.#revalidate(limits, true);
+  }
+
+  // Native Gültigkeit und visuelles Feedback getrennt aktualisieren.
+  #revalidate(limits: typeof this._lengthIndicators, showFeedback: boolean) {
     if (!this.#willValidate(limits)) {
       return;
     }
     const lengthError = this.#getLengthError(limits);
     if (lengthError) {
       this.#internals?.setValidity?.(lengthError.flags, lengthError.message);
-      this.setAttribute('invalid', '');
-      this.removeAttribute('valid');
+      if (showFeedback) {
+        this.setAttribute('invalid', '');
+        this.removeAttribute('valid');
+      }
       return;
     }
     if (this.#plugin?.isValid() === true) {
       if (typeof this.#internals?.setValidity === 'function') {
         this.#internals.setValidity({});
       }
-      this.removeAttribute('invalid');
-      this.setAttribute('valid', '');
+      if (showFeedback) {
+        this.removeAttribute('invalid');
+        this.setAttribute('valid', '');
+      }
     } else {
       if (typeof this.#internals?.setValidity === 'function') {
         this.#internals.setValidity({ customError: true, badInput: true }, 'Invalid value');
       }
-      this.setAttribute('invalid', '');
-      this.removeAttribute('valid');
+      if (showFeedback) {
+        this.setAttribute('invalid', '');
+        this.removeAttribute('valid');
+      }
     }
   }
 

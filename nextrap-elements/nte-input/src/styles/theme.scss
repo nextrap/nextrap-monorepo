@@ -175,17 +175,23 @@ $themeCarbon: map.merge(
     color: map.get($theme, label-color);
   }
 
-  // Min bleibt bis zum Erreichen rot, Max bis zum Erreichen grün.
-  &::part(length-min) {
+  // Andere Textfelder behalten ihre bisherige Längenanzeige.
+  &:not([type='textarea'])::part(length-min) {
     color: map.get($theme, border-color-invalid);
   }
 
-  &::part(length-min-met),
-  &::part(length-max) {
+  &:not([type='textarea'])::part(length-min-met),
+  &:not([type='textarea'])::part(length-max) {
     color: map.get($theme, border-color-valid);
   }
 
-  &::part(length-max-reached) {
+  &:not([type='textarea'])::part(length-max-reached) {
+    color: map.get($theme, border-color-invalid);
+  }
+
+  // Textarea-Zähler sind neutral, bis die jeweilige Grenze tatsächlich verletzt wurde.
+  &[type='textarea']::part(length-min-error),
+  &[type='textarea']::part(length-max-error) {
     color: map.get($theme, border-color-invalid);
   }
 
