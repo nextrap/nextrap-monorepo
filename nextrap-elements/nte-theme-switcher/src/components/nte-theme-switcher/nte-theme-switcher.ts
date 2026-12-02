@@ -2,136 +2,166 @@ import { resetStyle } from '@nextrap/style-reset';
 import { html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import style from './nte-theme-switcher.scss?inline';
-/**
- * Theme Switcher component that sets a theme class on the body element
- * and syncs the selected theme with URL parameters.
- *
- * @element nte-theme-switcher
- *
- * @property {string} themes - Comma-separated list of available theme names
- */
+
+interface ThemeGroup {
+  name: string;
+  prefix: string;
+  options: string[];
+  active: string;
+  initialClasses: string[] | null;
+}
+
+/** Speichert den Override und seinen unveränderten Ausgangszustand atomar. */
+interface ThemeSelection {
+  value: string;
+  initialClasses: string[];
+}
+
+/** Kombiniert unabhängige CSS-Klassengruppen auf einem gemeinsamen Target. */
 @customElement('nte-theme-switcher')
 export class NteThemeSwitcherElement extends LitElement {
   static override styles = [unsafeCSS(style), unsafeCSS(resetStyle)];
 
-  /**
-   * Space-separated list of available theme names
-   */
+  /** Bisherige Einzelgruppen-API ohne automatische Präfixbereinigung. */
   @property({ type: String })
   public themes = '';
 
-  /**
-   * The target element to apply the theme class to (default: 'html', can be set to 'body' if needed)
-   */
+  /** CSS-Selector des gemeinsamen Klassenträgers. */
   @property({ type: String, reflect: true })
-  public target = 'html';
+  public target = 'body';
 
-  /**
-   * Currently active theme
-   */
   @state()
-  private _activeTheme = 'default';
+  private _groups: ThemeGroup[] = [];
 
-  /**
-   * Parsed list of available themes
-   */
-  @state()
-  private _themeList: string[] = [];
-
+  /** Initialisiert die Controls, ohne nicht gespeicherte Target-Klassen zu verändern. */
   override connectedCallback() {
     super.connectedCallback();
-    this._parseThemes();
-    this._readThemeFromUrl();
-    this._applyTheme();
+    const target = document.querySelector(this.target);
+    this._groups = this._readGroups().map((group) => {
+      const classes = this._readGroupClasses(group, target);
+      const stored = this._readSelection(group, classes);
+      if (stored) {
+        this._applyGroup(group, [stored.value]);
+        return { ...group, active: stored.value, initialClasses: stored.initialClasses };
+      }
+      const active = group.options.find((option) => classes.includes(option))
+        ?? classes[0] ?? '';
+      return { ...group, active };
+    });
   }
 
-  override disconnectedCallback() {
-    super.disconnectedCallback();
-    this._removeThemeClass();
+  /** Jeder nicht leere data-*-Wert definiert eine eigene Gruppe mit vollständigen Klassennamen. */
+  private _readGroups(): ThemeGroup[] {
+    const groups = this.getAttributeNames()
+      .filter((name) => name.startsWith('data-') && name.length > 5)
+      .map((attribute) => ({
+        name: attribute.slice(5),
+        prefix: attribute.slice(5) + '-',
+        options: this._parseOptions(this.getAttribute(attribute) ?? ''),
+        active: '',
+        initialClasses: null,
+      }))
+      .filter((group) => group.options.length > 0);
+    if (groups.length > 0) return groups;
+    const options = this._parseOptions(this.themes);
+    return options.length > 0 ? [{ name: 'theme', prefix: '', options, active: '', initialClasses: null }] : [];
   }
 
-  /**
-   * Parse the themes property into an array
-   */
-  private _parseThemes() {
-    if (!this.themes) {
-      this._themeList = [];
-      return;
+  /** Akzeptiert Leerzeichen und Kommas als Trennzeichen. */
+  private _parseOptions(value: string): string[] {
+    return [...new Set(value.split(/[\s,]+/).filter(Boolean))];
+  }
+
+  /** Trennt Session-Werte nach Target und Gruppe, auch bei mehreren Switchern. */
+  private _storageKey(group: ThemeGroup): string {
+    return 'nte-theme-switcher:' + this.target + ':' + group.name;
+  }
+
+  /** Dieselbe Gruppenzuordnung gilt für Auswahl, Snapshot und Wiederherstellung. */
+  private _belongsToGroup(group: ThemeGroup, name: string): boolean {
+    return group.options.includes(name) || (group.prefix !== '' && name.startsWith(group.prefix));
+  }
+
+  /** Erfasst alle vorhandenen Gruppenklassen, auch unbekannte Präfixe und mehrere Klassen. */
+  private _readGroupClasses(group: ThemeGroup, target: Element | null): string[] {
+    return Array.from(target?.classList ?? []).filter((name) => this._belongsToGroup(group, name));
+  }
+
+  /** Stellt nur gültige Overrides wieder her; ältere Einzelwerte verwenden den aktuellen DOM-Default. */
+  private _readSelection(group: ThemeGroup, classes: string[]): ThemeSelection | null {
+    const key = this._storageKey(group);
+    const raw = sessionStorage.getItem(key);
+    if (!raw) return null;
+    if (group.options.includes(raw)) {
+      const selection = { value: raw, initialClasses: classes };
+      sessionStorage.setItem(key, JSON.stringify(selection));
+      return selection;
     }
-    this._themeList = this.themes
-      .split(' ')
-      .map((t) => t.trim())
-      .filter((t) => t.length > 0);
+    try {
+      const stored: unknown = JSON.parse(raw);
+      if (stored && typeof stored === 'object'
+        && 'value' in stored && typeof stored.value === 'string'
+        && group.options.includes(stored.value)
+        && 'initialClasses' in stored && Array.isArray(stored.initialClasses)
+        && stored.initialClasses.every((name) =>
+          typeof name === 'string' && name.length > 0 && !/\s/.test(name)
+          && this._belongsToGroup(group, name))) {
+        return { value: stored.value, initialClasses: stored.initialClasses };
+      }
+    } catch {
+      // Ein ungültiger Session-Eintrag darf die DOM-Defaults nicht verändern.
+    }
+    return null;
   }
 
-  /**
-   * Read theme from URL parameter `?theme=XYZ`
-   */
-  private _readThemeFromUrl() {
-    const params = new URLSearchParams(window.location.search);
-    const urlTheme = params.get('theme');
-    if (urlTheme && this._themeList.includes(urlTheme)) {
-      this._activeTheme = urlTheme;
+  /** Ersetzt ausschließlich die Klassen der betreffenden Gruppe. */
+  private _applyGroup(group: ThemeGroup, values: string[]) {
+    const target = document.querySelector(this.target);
+    if (!target) return;
+    target.classList.remove(...this._readGroupClasses(group, target));
+    target.classList.add(...values);
+  }
+
+  /** Speichert den Ausgangszustand vor dem ersten Override; Inaktiv stellt ihn wieder her. */
+  private _onGroupChange(group: ThemeGroup, event: Event) {
+    const value = (event.target as HTMLSelectElement).value;
+    if (value !== '' && !group.options.includes(value)) return;
+    const key = this._storageKey(group);
+    let initialClasses = group.initialClasses;
+    if (value === '') {
+      if (initialClasses !== null) this._applyGroup(group, initialClasses);
+      sessionStorage.removeItem(key);
+      initialClasses = null;
     } else {
-      this._activeTheme = this._themeList[0] || 'default';
+      initialClasses ??= this._readGroupClasses(group, document.querySelector(this.target));
+      sessionStorage.setItem(key, JSON.stringify({ value, initialClasses }));
+      this._applyGroup(group, [value]);
     }
+    this._groups = this._groups.map((item) =>
+      item.name === group.name ? { ...item, active: value, initialClasses } : item);
   }
 
-  /**
-   * Update URL parameter without page reload
-   */
-  private _updateUrl() {
-    const url = new URL(window.location.href);
-    if (this._activeTheme === 'default') {
-      url.searchParams.delete('theme');
-    } else {
-      url.searchParams.set('theme', this._activeTheme);
-    }
-    window.history.replaceState(null, '', url.toString());
-  }
-
-  /**
-   * Apply the theme class to the body element
-   */
-  private _applyTheme() {
-    this._removeThemeClass();
-
-    if (this._activeTheme !== 'default') {
-      document.querySelector(this.target)?.classList.add(`${this._activeTheme}`) ||
-        console.log(`Target element "${this.target}" not found for theme application.`);
-    }
-  }
-
-  /**
-   * Remove all theme classes from the body element (cleanup)
-   */
-  private _removeThemeClass() {
-    const allThemeClasses = this._themeList.map((t) => `${t}`);
-    document.querySelector(this.target)?.classList.remove(...allThemeClasses);
-  }
-
-  /**
-   * Handle theme selection change
-   */
-  private _onThemeChange(e: Event) {
-    const select = e.target as HTMLSelectElement;
-    this._activeTheme = select.value;
-    this._applyTheme();
-    this._updateUrl();
-  }
-
+  /** Zeigt vorhandene unbekannte Klassen an, bis eine konfigurierte Option gewählt wird. */
   override render() {
-    if (this._themeList.length === 0) return nothing;
-
+    super.render();
+    if (this._groups.length === 0) return nothing;
     return html`
-      <div class="switcher">
-        <span class="label">Theme:</span>
-        <select @change="${this._onThemeChange}" .value="${this._activeTheme}">
-          ${this._themeList.map(
-            (theme) => html` <option value="${theme}" ?selected="${theme === this._activeTheme}">${theme}</option> `,
-          )}
-        </select>
+      <div class="switcher" part="switcher">
+        ${this._groups.map((group) => html`
+          <span class="label" part="label">${group.name}:</span>
+          <select part="select" aria-label="${group.name}"
+            @change=${(event: Event) => this._onGroupChange(group, event)}>
+            <option value="" ?selected=${group.active === ''}>- Inaktiv -</option>
+            ${group.active && !group.options.includes(group.active)
+              ? html`<option value="${group.active}" selected disabled>${group.active}</option>`
+              : nothing}
+            ${group.options.map((option) => html`
+              <option value="${option}" ?selected=${option === group.active}>${option}</option>
+            `)}
+          </select>
+        `)}
       </div>
+      <slot NO-DEFAULT-SLOT></slot>
     `;
   }
 }

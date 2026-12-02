@@ -1,48 +1,72 @@
 # nte-theme-switcher
 
-A lightweight Lit Web Component for switching themes via CSS classes on the `<body>` element.
-
-## Installation
+Unabhängige CSS-Klassengruppen umschalten; Dropdowns unten links.
 
 ```bash
 npm install @nextrap/nte-theme-switcher
 ```
 
-## Usage
+## API
 
-```html
-<nte-theme-switcher themes="light, dark, high-contrast" target="html"></nte-theme-switcher>
+```rnc
+start = element nte-theme-switcher {
+  # CSS-Selector des ersten passenden Elements; Default: body
+  attribute target { text }?,
+
+  # Legacy: Einzelgruppe ohne Präfixbereinigung; nur ohne data-Gruppen
+  attribute themes { class-list }?,
+
+  # data-<gruppe>: je nicht leerer Klassenliste ein Dropdown
+  attribute data-variant { class-list }?,
+  attribute data-color { class-list }?,
+  attribute data-font { class-list }?,
+
+  # Weitere data-Gruppen und globale HTML-Attribute
+  # RNC kann Attributnamen nicht nach Präfix filtern.
+  attribute * - (target | themes | data-variant | data-color | data-font) { text }*,
+  empty
+}
+
+# Vollständige CSS-Klassennamen, getrennt durch Leerzeichen oder Kommas
+class-list = text
 ```
 
-The component adds a `{name}` class to the `<body>` element when a theme is selected.
+## Usage
 
-## Properties
+```ts
+import '@nextrap/nte-theme-switcher';
+```
 
-| Property | Type   | Default  | Description                     |
-| -------- | ------ |----------|---------------------------------|
-| themes   | string | `""`     | Space-separated list of classes |
-| target   | string | `"html"` | CSS selector for theme target    |
+```html
+<nte-theme-switcher
+  data-variant="variant-default variant-modern"
+  data-color="color-blue color-green"
+  data-font="font-sans font-serif"
+></nte-theme-switcher>
+```
 
-Default theme is the first theme in the list.
+Das Theme definiert die Klassen; das Target muss beim Verbinden existieren.
+Gruppen dürfen sich nicht überschneiden.
+
+| Aktion | Target-Klassen der Gruppe |
+|---|---|
+| Start ohne gültigen Session-Override | Unverändert; vorhandene Klasse anzeigen, auch unbekannte Präfixklasse. |
+| Auswahl / Session-Restore | Konfigurierte Klassen und alle `<gruppe>-`-Klassen durch die Auswahl ersetzen. |
+| `- Inaktiv -` | Klassen vor dem ersten Override wiederherstellen; Session-Eintrag löschen. |
+| Switcher entfernen | Unverändert. |
+
+Andere Gruppen bleiben unverändert. `sessionStorage` speichert Auswahl und
+Ausgangsklassen je Target-Selector und Gruppe über Reloads hinweg, nicht in der
+URL. Ohne Override verändert `- Inaktiv -` keine Klassen.
+
+Beispiel: `variant-default color-blue font-sans` → Auswahl `color-green` →
+`variant-default color-green font-sans` → `- Inaktiv -` für Color →
+`variant-default color-blue font-sans`.
 
 ## Styling
 
-Use the theme classes in your CSS:
-
-```css
-/* Default styles */
-.my-element { background: white; color: black; }
-
-/* Dark theme */
-.theme-dark .my-element { background: #1a1a1a; color: white; }
-
-/* High contrast theme */
-.theme-high-contrast .my-element { background: black; color: yellow; }
-```
-
-## Features
-
-- **CSS Class Based** — Sets `{name}` class on `<body>` for easy CSS styling
-- **URL Sync** — Theme persists via `?theme=...` URL parameter
-- **Default Option** — "Default / System" removes the class and cleans the URL
-- **Shadow DOM** — Component styles are encapsulated
+| Shadow Part | Element |
+|---|---|
+| `switcher` | Container |
+| `label` | Gruppenlabel |
+| `select` | Dropdown |
