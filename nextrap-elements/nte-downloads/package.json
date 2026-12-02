@@ -1,0 +1,41 @@
+{
+    "name": "@nextrap/nte-downloads",
+    "version": "1.0.0",
+    "description": "Download links and lists with file type icons and optional document previews.",
+    "license": "MIT",
+    "type": "module",
+    "main": "./index.js",
+    "types": "./index.d.ts",
+    "sass": "./index.scss",
+    "exports": {
+        ".": {
+            "sass": "./index.scss",
+            "types": "./index.d.ts",
+            "import": "./index.js",
+            "default": "./index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "*.*",
+        "src",
+        ".agents"
+    ],
+    "repository": {
+        "directory": "nextrap-elements/nte-downloads",
+        "type": "git",
+        "url": "https://github.com/nextrap/nextrap-monorepo"
+    },
+    "peerDependencies": {
+        "@nextrap/nt-core": "^2.0.2",
+        "@nextrap/nte-icon": "^0.0.1",
+        "@nextrap/style-reset": "^2.0.2",
+        "lit": "^3.3.2"
+    },
+    "devDependencies": {
+        "@nextrap/ntl-2col": "^2.0.4",
+        "@nextrap/style-base": "^2.0.1",
+        "@trunkjs/responsive": "^1.0.11"
+    },
+    "web-types": "./web-types.json"
+}

@@ -1,0 +1,6 @@
+@use '@nextrap/ntl-2col' as two-col;
+
+// Das bestehende Layout behält seine eigene visuelle Baseline.
+ntl-2col.style-default {
+  @include two-col.default-style();
+}

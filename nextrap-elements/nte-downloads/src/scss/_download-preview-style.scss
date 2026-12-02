@@ -1,0 +1,31 @@
+@use './download-base' as base;
+
+// Großflächige Dokumentvorschau; ein Icon ersetzt ein fehlendes Bild.
+@mixin download-preview-style() {
+  @include base.download-base();
+
+  > a.download-link,
+  > p > a.download-link {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'media media' 'body action';
+    grid-template-rows: auto 1fr;
+    align-items: start;
+
+    > .download-media {
+      width: 100%;
+      background: color-mix(in srgb, currentColor 4%, transparent);
+
+      &:has(img) {
+        width: 100%;
+      }
+
+      &:not(:has(img)) {
+        aspect-ratio: var(--aspect-ratio, 210 / 297);
+      }
+
+      > nte-icon {
+        font-size: 3rem;
+      }
+    }
+  }
+}

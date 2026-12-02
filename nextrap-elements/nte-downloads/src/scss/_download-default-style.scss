@@ -1,0 +1,6 @@
+@use './download-base' as base;
+
+// Kompakte Zeile mit Thumbnail oder Dateityp-Icon.
+@mixin download-default-style() {
+  @include base.download-base();
+}

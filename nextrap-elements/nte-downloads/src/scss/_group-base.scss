@@ -1,0 +1,8 @@
+// Nur interne Abstände; der umgebende Content bestimmt den Abstand zur Section.
+@mixin group-base() {
+  &::part(wrapper) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--gap, var(--nt-space-3, 1rem));
+  }
+}

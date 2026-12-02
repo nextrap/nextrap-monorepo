@@ -1,0 +1,11 @@
+@use './group-base' as base;
+@use './download-default-style' as download;
+
+// Vollständige Baseline der Gruppe und ihrer style-parent Downloads.
+@mixin default-style() {
+  @include base.group-base();
+
+  > nte-download.style-parent {
+    @include download.download-default-style();
+  }
+}

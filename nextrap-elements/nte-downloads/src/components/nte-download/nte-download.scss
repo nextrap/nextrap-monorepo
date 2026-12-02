@@ -1,0 +1,14 @@
+// Der Wrapper hält den nativen, slottierten Link in der Kartenhöhe.
+:host {
+  --breakpoint: md;
+  display: block;
+  min-width: 0;
+}
+
+[part='wrapper'] {
+  height: 100%;
+}
+
+[part='wrapper']:has(> .slot-empty) {
+  display: none;
+}
