@@ -31,6 +31,7 @@ assert.equal(compile(`@use '${api}' as two; .framed { @include two.with-media-fr
 const css = compile(`
   @use '${api}' as two;
   ntl-2col.style-default { @include two.default-style($innerPadding: 24px, $gap: 16px, $border: 1px solid black, $objectFit: none, $justify: none); }
+  ntl-2col.style-flow { @include two.default-style($innerPadding: 0px, $border: 0, $objectFit: none, $justify: none); }
   ntl-2col.style-media { @include two.default-style($innerPadding: 24px, $gap: 16px, $border: 1px solid black, $justify: none); @include two.with-media-frame(); }
   ntl-2col.style-framed { @include two.default-style($innerPadding: 24px, $gap: 16px, $border: 1px solid black, $justify: none); @include two.with-media-frame(true); }
   .mobile-mixin { @include two.with-mobile-reverse(); }
@@ -73,7 +74,7 @@ const server = await createServer({
         vite.middlewares.use('/__spacing', (_request, response) => {
           response.setHeader('Content-Type', 'text/html');
           response.end(
-            `<!doctype html><html><head><style>body{margin:0} ntl-2col{--container-width:100%;--breakpoint:initial} ntl-2col > *{margin:0;min-height:20px;box-sizing:border-box} ${css}</style></head><body><script type="module">import '/nextrap-layout/ntl-2col/index.ts'; import '/nextrap-elements/nte-image/index.ts'; import '/nextrap-elements/nte-consent-blocker/index.ts'; window.ready = customElements.whenDefined('ntl-2col');</script></body></html>`,
+            `<!doctype html><html><head><style>body{margin:0;--nt-spacing-text:16px;--nt-spacing-layout:32px} ntl-2col{--container-width:100%;--breakpoint:initial} ntl-2col:not(.style-flow) > *{margin:0;min-height:20px;box-sizing:border-box} p{margin-block:0 16px} ${css}</style></head><body><script type="module">import '/nextrap-layout/ntl-2col/index.ts'; import '/nextrap-elements/nte-image/index.ts'; import '/nextrap-elements/nte-consent-blocker/index.ts'; window.ready = customElements.whenDefined('ntl-2col');</script></body></html>`,
           );
         });
       },
@@ -269,8 +270,11 @@ try {
           const main = el.shadowRoot.getElementById('main');
           main.style.minHeight = '180px';
           const cs = getComputedStyle(main);
-          if (cs.textAlign !== align || cs.justifyContent !== justify)
-            issues.push(`${mode}/${align}/${position}: Main-Ausrichtung falsch`);
+          // Chrome may serialize logical start/end instead of flex-start/flex-end.
+          // The geometry check below still verifies the actual content position.
+          const logicalJustify = cs.justifyContent.replace(/^flex-/, '');
+          if (cs.textAlign !== align || logicalJustify !== justify.replace(/^flex-/, ''))
+            issues.push(`${mode}/${align}/${position}: Main-Ausrichtung falsch (${cs.textAlign}, ${cs.justifyContent})`);
           const mr = main.getBoundingClientRect();
           const cr = el.firstElementChild.getBoundingClientRect();
           const expected = position === 'top' ? mr.top : position === 'bottom' ? mr.bottom - cr.height : mr.top + (mr.height - cr.height) / 2;
@@ -281,6 +285,29 @@ try {
           cases++;
         }
       }
+    }
+
+    // Real content, without the blanket margin reset of the geometry fixture.
+    for (const mode of ['mobile', 'desktop']) {
+      document.body.style.width = mode === 'mobile' ? '390px' : '1000px';
+      const el = document.createElement('ntl-2col');
+      el.className = 'style-flow';
+      el.innerHTML = '<h2>Heading</h2><p>First paragraph</p><table><tbody><tr><td>Table</td></tr></tbody></table><button>Action</button><p slot="aside">Aside</p>';
+      document.body.append(el);
+      await settle(el, mode);
+      const blocks = [...el.children].filter(child => !child.slot);
+      for (let i = 1; i < blocks.length; i++) {
+        close(blocks[i].getBoundingClientRect().top - blocks[i - 1].getBoundingClientRect().bottom, 16, `${mode}/content gap ${i}`);
+      }
+      const main = el.shadowRoot.getElementById('main');
+      const aside = el.shadowRoot.getElementById('aside');
+      close(parseFloat(getComputedStyle(main).rowGap), 16, `${mode}/main gap`);
+      close(parseFloat(getComputedStyle(el.shadowRoot.getElementById('wrapper')).gap), mode === 'mobile' ? 16 : 32, `${mode}/layout gap`);
+      const action = el.querySelector('button').getBoundingClientRect();
+      if (action.width >= main.getBoundingClientRect().width) issues.push(`${mode}/action stretches`);
+      close(parseFloat(getComputedStyle(el.querySelector('p[slot="aside"]')).marginBottom), 0, `${mode}/aside trailing margin`);
+      el.remove();
+      cases++;
     }
 
     // Misst reale Medienhosts und Bildflächen statt nur das Vorhandensein von CSS-Selektoren.
