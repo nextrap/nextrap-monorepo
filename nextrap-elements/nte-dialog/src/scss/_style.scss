@@ -1,4 +1,10 @@
+@use '@nextrap/style-elements' as flow;
+
 @mixin style-default() {
+  // Nur der Dialog-Content ist vertikaler Flow; Titel und Footer bleiben Controls.
+  @include flow.slot-flow(content);
+  > :where([slot='title']) { margin-block: 0; }
+
   --nte-dialog-background: var(--nt-surface-raised, #fff);
   --nte-dialog-color: var(--nt-text, #212529);
   --nte-dialog-border: 0;

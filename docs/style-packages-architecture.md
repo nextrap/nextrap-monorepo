@@ -302,3 +302,7 @@ The exact same mixins that generate the default classes are reused here — no s
 - [ ] No private Sass imports from sibling packages (use `--nt-*` vars instead).
 - [ ] `style-base` is not modified to add visual rules.
 - [ ] Package SCSS compiles cleanly with `sass`.
+
+## Content Flow
+
+See [Content Flow: Spacing Contract](content-flow.md) for the shared `content-flow()`, `section-flow()` and `slot-flow()` APIs and the boundary between typography and layout.

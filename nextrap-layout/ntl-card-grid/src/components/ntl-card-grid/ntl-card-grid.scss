@@ -35,12 +35,18 @@
   margin: 0 auto;
 }
 
+#header:has(> slot.slot-empty),
+#footer:has(> slot.slot-empty),
+#main:has(> slot.slot-empty),
+#aside:has(> slot.slot-empty),
+#content-wrapper:has(> #main > slot.slot-empty):has(> #aside > slot.slot-empty) {
+  display: none;
+}
+
 #content-wrapper {
   display: flex;
   flex-direction: row;
   gap: var(--gap);
-  margin-top: var(--gap);
-  margin-bottom: var(--gap);
   & > * {
     flex: 1 1 auto;
   }

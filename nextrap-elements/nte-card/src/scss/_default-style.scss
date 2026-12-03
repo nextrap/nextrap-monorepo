@@ -1,3 +1,4 @@
+@use '@nextrap/style-elements' as flow;
 @use 'sass:string';
 @use 'with-modifier-classes' as modifier-classes;
 
@@ -10,7 +11,8 @@
   $image-aspect-ratio: string.unquote('16 / 9'),
   $overlay-background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent),
   $modifierClasses: true,
-  $gap: var(--nt-spacing-text)
+  $gap: var(--nt-spacing-text),
+  $content-gap: var(--nt-spacing-text)
 ) {
   --background-color: #{$background-color};
   --border: #{$border};
@@ -55,6 +57,11 @@
     height: 100%;
     object-fit: cover;
   }
+
+  // Jede Textregion besitzt ihren eigenen Flow; Bild- und Link-Slots bleiben funktional.
+  @include flow.slot-flow(header, header, $content-gap);
+  @include flow.slot-flow(content, null, $content-gap);
+  @include flow.slot-flow(footer, footer, $content-gap);
 
   // Modifier folgen dem Baseline-Reset, auch bei direkter Mixin-Komposition.
   @if ($modifierClasses != false and $modifierClasses != none) {

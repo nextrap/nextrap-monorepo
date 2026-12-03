@@ -1,1 +1,2 @@
-@use 'src/styles/index' as *;
+// Öffentliche Slide-Style-API; der aufrufende Style wählt die Slide-Komposition.
+@forward './src/scss/slide-content-flow';

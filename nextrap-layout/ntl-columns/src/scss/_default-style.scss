@@ -1,6 +1,19 @@
-// Der Theme-Caller bestimmt den Abstand zwischen sichtbaren Regionen.
-@mixin default-style($gap: var(--nt-spacing-layout, 1rem)) {
-  &::part(wrapper) {
+@use '@nextrap/style-elements' as flow;
+
+// Der Caller bestimmt den Desktop-Gap; gestapelte Standardregionen folgen dem Text-Flow.
+@mixin default-style($gap: var(--nt-spacing-layout, 1rem), $gap-mobile: null,
+  $content-gap: var(--nt-spacing-text, 1rem)) {
+  @if $gap-mobile == null {
+    $gap-mobile: $gap;
+    @if $gap == var(--nt-spacing-layout, 1rem) { $gap-mobile: var(--nt-spacing-text, 1rem); }
+  }
+  &::part(wrapper) { gap: $gap-mobile; }
+
+  &:not(.mobile):is(.desktop, [mode='desktop'])::part(wrapper) {
     gap: $gap;
   }
+
+  @include flow.slot-flow(start, start, $content-gap);
+  @include flow.slot-flow(center, null, $content-gap);
+  @include flow.slot-flow(end, end, $content-gap);
 }

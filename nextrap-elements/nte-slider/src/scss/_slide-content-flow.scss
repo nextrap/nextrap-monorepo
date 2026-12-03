@@ -1,0 +1,7 @@
+@use '@nextrap/style-elements' as flow;
+
+// Der Content-Slot eines Slides erhält Text-Flow, das Slider-Raster bleibt unverändert.
+@mixin slide-content-flow($gap: var(--nt-spacing-text)) {
+  @include flow.slot-flow(content, null, $gap);
+  > :where([slot='image']) { margin-block: 0; }
+}

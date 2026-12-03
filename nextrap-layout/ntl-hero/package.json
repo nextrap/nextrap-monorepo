@@ -12,6 +12,7 @@
         "@nextrap/style-utils": "^2.0.0"
     },
     "peerDependencies": {
+        "@nextrap/style-elements": "^2.0.4",
         "@nextrap/style-reset": "^2.0.0",
         "@trunkjs/browser-utils": "^1.0.28",
         "lit": "^3.3.1"

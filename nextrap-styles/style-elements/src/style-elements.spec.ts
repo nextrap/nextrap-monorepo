@@ -53,4 +53,20 @@ describe('styleElements', () => {
     expect(result.css).toContain('.theme-test .prose');
     expect(result.css).not.toMatch(/^\.prose/m);
   });
+  it('exposes scoped content, section and slot flow without root selectors', () => {
+    const { css } = compileString(`
+      @use 'index' as e;
+      .content { @include e.content-flow(1rem); }
+      .page { @include e.section-flow(3rem); }
+      .component { @include e.slot-flow(main); @include e.slot-flow(aside, aside); }
+    `, { loadPaths: [packageRoot] });
+    expect(css).toContain('.content');
+    expect(css).toContain('gap: 1rem');
+    expect(css).toContain('margin-block: 0');
+    expect(css).toContain('margin-block-start: 3rem');
+    expect(css).toContain('.component::part(main)');
+    expect(css).toContain('.component::part(aside)');
+    expect(css).toContain('[slot=');
+    expect(css).not.toContain('::part(main) >');
+  });
 });

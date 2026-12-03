@@ -3,7 +3,8 @@
  */
 
 
-ntl-form-format {
+// Formatierung des Legacy-Formulars wird am aufrufenden Selektor eingebunden.
+@mixin form-format() {
 
   li {
     display:contents;

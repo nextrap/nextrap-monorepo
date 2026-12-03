@@ -19,6 +19,7 @@
 }
 
 #header,
+#main,
 #footer {
   &:has(.slot-empty) {
     display: none;

@@ -13,6 +13,7 @@
         "@nextrap/ntl-2col": "^2.0.0",
         "@nextrap/style-base": "^2.0.0",
         "@nextrap/style-button": "^2.0.0",
+        "@nextrap/style-elements": "^2.0.4",
         "@nextrap/style-reset": "^2.0.0",
         "@nextrap/style-typography": "^2.0.0",
         "@nextrap/style-utils": "^2.0.0",

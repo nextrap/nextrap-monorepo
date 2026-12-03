@@ -1,1 +1,3 @@
-@use 'src/styles/index' as *;
+// Öffentliche Form-Style-API; kein CSS beim Import.
+@forward './src/scss/default-style';
+@forward './src/styles/ntl-form-format';

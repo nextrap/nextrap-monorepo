@@ -1,3 +1,5 @@
+@use '@nextrap/style-elements' as flow;
+
 // Materialisiert die optionale globale Selector-Konfiguration und die visuelle Standardvariante am aufrufenden Element.
 @mixin default-style(
   $default-background-selector: null,
@@ -33,6 +35,8 @@
   }
 
   // Gestaltet den austauschbaren Consent-Hinweis über seine öffentliche Part-Fläche.
+  // Erklärung und Freigabe-Aktion bilden eine eigene Content-Region.
+  @include flow.slot-flow(pre-consent, pre-consent);
   &::part(pre-consent) {
     display: flex;
     flex-direction: column;

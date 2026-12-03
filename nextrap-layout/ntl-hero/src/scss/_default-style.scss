@@ -1,10 +1,13 @@
+@use '@nextrap/style-elements' as flow;
+
 // Bindet die vollständige Hero-Baseline an den vom Theme gewählten style-Selektor.
 @mixin default-style(
   $background: var(--nt-body-teritary, #e4e6ef),
   $container-width: var(--nt-container-width, 100%),
   $min-height: 600px,
   $max-height: 1800px,
-  $top-offset: 0px
+  $top-offset: 0px,
+  $content-gap: var(--nt-spacing-text)
 ) {
   --bg-color: #{$background};
   --container-width: #{$container-width};
@@ -26,6 +29,12 @@
     padding-top: var(--top-offset);
     align-items: center;
   }
+
+  // Vertikaler Flow je Region, ohne den Hintergrund oder die Größenlogik zu verändern.
+  @include flow.slot-flow(top-title, top-title, $content-gap);
+  @include flow.slot-flow(title, title, $content-gap);
+  @include flow.slot-flow(content, null, $content-gap);
+  @include flow.slot-flow(footer, footer, $content-gap);
 
   // Richtet die Slot-Inhalte aus, ohne ihre funktionale Reihenfolge zu verändern.
   &::part(top-title),
@@ -55,6 +64,7 @@
 
   // Passt direkt zugewiesene Markdown-Hintergrundbilder innerhalb des aufrufenden Selektors ein.
   > p[slot='bg'] {
+    margin-block: 0;
     width: 100%;
     height: 100%;
     display: block;

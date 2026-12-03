@@ -16,6 +16,7 @@
     "types": "./index.d.ts",
     "web-types": "./web-types.json",
     "peerDependencies": {
+        "@nextrap/style-elements": "^2.0.4",
         "@nextrap/style-reset": "^2.0.0",
         "@trunkjs/browser-utils": "^1.0.12",
         "lit": "^3.3.1"

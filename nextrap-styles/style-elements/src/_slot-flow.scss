@@ -1,0 +1,29 @@
+// Komponiert eine öffentliche Content-Region, ohne andere Slots zu beeinflussen.
+// $slot: null bezeichnet den unbenannten Slot; $part ist der öffentliche Part.
+@mixin slot-flow($part, $slot: null, $gap: var(--nt-spacing-text, 1rem)) {
+  &::part(#{$part}) {
+    display: flex;
+    flex-direction: column;
+    gap: $gap;
+  }
+
+  // Light DOM und Shadow-Part getrennt adressieren: ::part() kann keine
+  // Light-DOM-Children selektieren. Nur direkt zugewiesene Elemente zurücksetzen.
+  @if $slot == null {
+    > :where(:not([slot]), [slot='']) {
+      margin-block: 0;
+      &:where(button, a.btn, input[type='submit'], input[type='button']) {
+        inline-size: fit-content;
+        max-inline-size: 100%;
+      }
+    }
+  } @else {
+    > :where([slot='#{$slot}']) {
+      margin-block: 0;
+      &:where(button, a.btn, input[type='submit'], input[type='button']) {
+        inline-size: fit-content;
+        max-inline-size: 100%;
+      }
+    }
+  }
+}

@@ -1,5 +1,6 @@
 // @nextrap/style-elements — prose mixin
 // Provides .prose-compatible styling as a composable mixin.
+@use './content-flow' as flow;
 
 @mixin prose() {
   /* ====== Component CSS variables ====== */
@@ -20,25 +21,8 @@
   color: var(--prose-text);
 
   line-height: 1.65;
-  display: block;
-  margin: 0 auto;
-
-  /* Spacing rhythm */
-  h2,
-  h3,
-  h4,
-  h5,
-  h6,
-  p,
-  ul,
-  ol,
-  blockquote,
-  section,
-  pre,
-  code,
-  article {
-    margin-bottom: var(--prose-para-space);
-  }
+  @include flow.content-flow(var(--prose-para-space));
+  margin-inline: auto;
 
   /* Headings */
   h1,
@@ -48,7 +32,6 @@
   h5,
   h6 {
     line-height: 1.2;
-    margin-top: var(--prose-section-space-top);
 
     > small {
       font-size: 0.6em;
@@ -168,13 +151,7 @@
       color: var(--box-header-color);
     }
 
-    *:first-child {
-      margin-top: 0 !important;
-    }
-
-    *:last-child {
-      margin-bottom: 0 !important;
-    }
+    @include flow.content-flow(var(--prose-para-space));
 
     @each $variant in primary, secondary, accent, success, info, warning, danger, light, dark {
       &-#{$variant} {
