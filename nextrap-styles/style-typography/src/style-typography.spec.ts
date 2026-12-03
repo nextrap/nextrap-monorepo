@@ -45,4 +45,8 @@ describe('styleTypography', () => {
     expect(result.css).toContain('.theme-test a:has(picture)');
     expect(result.css).not.toMatch(/^h1/m);
   });
+  it('removes the trailing paragraph margin without styling structural containers', () => {
+    const { css } = compile(join(packageRoot, 'default.scss'));
+    expect(css).toMatch(/p:where\(:last-child\)\s*\{[^}]*margin-block-end:\s*0/s);
+  });
 });

@@ -1,0 +1,13 @@
+// Hauptabschnitte erhalten nur einen Abstand, unabhängig vom Elementtyp.
+// Der normale Blockfluss erhält negative Margin-Overrides für bewusste Overlaps.
+@mixin section-flow($gap: var(--nt-spacing-section)) {
+  display: flow-root;
+
+  > :where(*) {
+    margin-block: 0;
+  }
+
+  > :where(:not([hidden], .d-none)) ~ :where(:not([hidden], .d-none)) {
+    margin-block-start: $gap;
+  }
+}

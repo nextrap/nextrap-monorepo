@@ -1,0 +1,17 @@
+// Ein vertikaler Content-Container besitzt den Abstand zwischen seinen direkten
+// Kindern. Typografie-Margins werden nur auf dieser Ebene neutralisiert.
+@mixin content-flow($gap: var(--nt-spacing-text, 1rem)) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+
+  > :where(*) {
+    margin-block: 0;
+  }
+
+  // Einzelne Aktionen behalten ihre natürliche Breite; volle Breite bleibt ein Override.
+  > :where(button, a.btn, input[type='submit'], input[type='button']) {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+}

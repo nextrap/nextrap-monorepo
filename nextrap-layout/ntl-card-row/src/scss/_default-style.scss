@@ -1,3 +1,4 @@
+@use '@nextrap/style-elements' as flow;
 @use 'with-modifier-classes' as modifier-classes;
 
 @mixin default-style(
@@ -8,11 +9,22 @@
   $container-background: transparent,
   $container-border: none,
   $container-border-radius: 0,
-  $modifierClasses: true
+  $modifierClasses: true,
+  $gap-mobile: null,
+  $region-gap: var(--nt-spacing-component),
+  $content-gap: var(--nt-spacing-text)
 ) {
   --container-width: #{$container-width};
+  @if $gap == 0 { $gap: 0px; }
+  @if $gap-mobile == null {
+    $gap-mobile: $gap;
+    @if $gap == var(--nt-spacing-layout) { $gap-mobile: var(--nt-spacing-text); }
+  }
+  @if $gap-mobile == 0 { $gap-mobile: 0px; }
   --gutter-x: #{$gap};
   --gutter-y: #{$gap};
+  --region-gap: #{$region-gap};
+  &[mode='mobile'] { --gutter-y: #{$gap-mobile}; }
   --row-inner-padding: #{$inner-padding};
   --container-background: #{$container-background};
   --container-border: #{$container-border};
@@ -26,11 +38,18 @@
     @include modifier-classes.with-modifier-classes();
   }
 
+  // Textregionen und Kartenraster haben getrennte Gap-Verantwortung.
+  @include flow.slot-flow(header, header, $content-gap);
+  @include flow.slot-flow(footer, footer, $content-gap);
+
   &::part(header) {
     text-align: center;
   }
 
   &::part(container) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--region-gap);
     background: var(--container-background);
     border: var(--container-border);
     border-radius: var(--container-border-radius);

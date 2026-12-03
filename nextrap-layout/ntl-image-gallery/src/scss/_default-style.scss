@@ -1,3 +1,5 @@
+@use '@nextrap/style-elements' as flow;
+
 // Nur Gallery-Items stylen, keine intern erzeugten Lightbox-Images.
 @mixin images() {
   > img:not([slot^='lightbox-']),
@@ -14,6 +16,12 @@
 }
 
 @mixin default-style() {
+  // Header und Gallery besitzen getrennte Text- und Rasterabstände.
+  display: flex;
+  flex-direction: column;
+  gap: var(--nt-spacing-text);
+  @include flow.slot-flow(header, header);
+
   &::part(gallery) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);

@@ -1,0 +1,20 @@
+@use '@nextrap/style-elements' as flow;
+
+// Der äußere Wrapper trennt Header, Raster und Footer ohne Abschluss-Margins.
+@mixin default-style($gap: var(--nt-spacing-layout), $gap-mobile: var(--nt-spacing-text),
+  $content-gap: var(--nt-spacing-text)) {
+  @if $gap == 0 { $gap: 0px; }
+  @if $gap-mobile == 0 { $gap-mobile: 0px; }
+  --gap: #{$gap};
+  &[mode='mobile'] { --gap: #{$gap-mobile}; }
+  &::part(wrapper) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+  @include flow.slot-flow(header, header, $content-gap);
+  @include flow.slot-flow(aside, aside, $content-gap);
+  @include flow.slot-flow(footer, footer, $content-gap);
+  // Die Grid-Items werden vom Raster positioniert, nicht als Textspalte.
+  > :where(:not([slot]), [slot='']) { margin-block: 0; }
+}

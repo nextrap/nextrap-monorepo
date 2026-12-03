@@ -10,8 +10,14 @@
 @use './container' as c;
 @use './badge' as badge;
 @use './close-btn' as close;
+@use './content-flow' as flow;
+@use './section-flow' as section;
 
 @mixin style-elements() {
+  // Explizite Flow-Container sind auch ohne Komponenten-Mixin nutzbar.
+  .content-flow { @include flow.content-flow(); }
+  .section-flow { @include section.section-flow(); }
+
   .prose {
     @include p.prose();
 

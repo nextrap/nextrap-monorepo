@@ -1,3 +1,5 @@
+@use '@nextrap/style-elements' as flow;
+
 // Bezieht die Standardfläche aus Style Base; visuelle Overrides haben genau eine Komponentenvariable.
 @mixin default-style(
   $width: 33%,
@@ -28,6 +30,9 @@
   --footer-padding: #{$footer-padding};
   --main-min-height: #{$main-min-height};
   --transition-duration: #{$transition-duration};
+
+  // Hauptinhalt folgt dem Text-Flow; Navigation und Footer behalten ihre eigene Komposition.
+  @include flow.slot-flow(main);
 
   // Verhindert zusätzliche Überschriften-Margins neben dem konfigurierten Header-Padding.
   > [slot='header'] {

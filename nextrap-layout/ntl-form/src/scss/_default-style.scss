@@ -1,0 +1,13 @@
+@use '@nextrap/style-elements' as flow;
+
+// Die Felder besitzen keinen Außenabstand; die Form ordnet sie im Text-Flow an.
+@mixin default-style($gap: var(--nt-spacing-text)) {
+  @include flow.content-flow($gap);
+  // Das intern angelegte Form-Element dient nur der Zuordnung per form-Attribut.
+  > form:empty { display: none; }
+  // Content Pane kann mehrere Shortcuts in einem Absatz zusammenfassen.
+  > p:has(> nte-input) {
+    @include flow.content-flow($gap);
+    > br { display: none; }
+  }
+}

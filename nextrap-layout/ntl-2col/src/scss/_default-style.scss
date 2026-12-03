@@ -1,3 +1,4 @@
+@use '@nextrap/style-elements' as flow;
 @use 'with-image-auto-objectfit' as image-auto-objectfit;
 @use 'with-justify' as justify;
 @use 'with-modifier-classes' as modifier-classes;
@@ -14,7 +15,9 @@
   $aspectRatio: none,
   $modifierClasses: true,
   $wrapper-bg-color: transparent,
-  $justify: center
+  $justify: center,
+  $gap-mobile: null,
+  $content-gap: var(--nt-spacing-text)
 ) {
   // Die Richtungsfaktoren werden pro Instanz zurückgesetzt, auch bei verschachtelten Layouts.
   --_ntl-2col-row-direction: 1;
@@ -28,6 +31,28 @@
     $gap: 0px;
   }
   --gap: #{$gap};
+  // Standard-Spalten stapeln sich mit dem Textrhythmus; explizite Gaps bleiben erhalten.
+  @if $gap-mobile == null {
+    $gap-mobile: $gap;
+    @if $gap == var(--nt-spacing-layout) { $gap-mobile: var(--nt-spacing-text); }
+  }
+  @if $gap-mobile == 0 { $gap-mobile: 0px; }
+  --gap-mobile: #{$gap-mobile};
+  &[mode='mobile'] { --gap: var(--gap-mobile); }
+
+  // Header und Footer besitzen den gleichen Anschlussabstand wie die sichtbaren Regionen.
+  &::part(container) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  @include flow.slot-flow(header, header, $content-gap);
+  @include flow.slot-flow(top, top, $content-gap);
+  @include flow.slot-flow(main, null, $content-gap);
+  @include flow.slot-flow(aside, aside, $content-gap);
+  @include flow.slot-flow(bottom, bottom, $content-gap);
+  @include flow.slot-flow(footer, footer, $content-gap);
 
   @include wrapper-bg.with-wrapper-bg-color($wrapper-bg-color);
 

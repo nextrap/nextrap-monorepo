@@ -1,3 +1,4 @@
+@use '@nextrap/style-elements' as flow;
 @use 'with-modifier-classes' as modifier-classes;
 
 @mixin default-style(
@@ -81,6 +82,9 @@
     &::part(summary):hover {
       background: var(--summary-background-hover);
     }
+
+    // Der Item-Content verwaltet seinen eigenen Text-Flow, getrennt vom Item-Gap.
+    @include flow.slot-flow(content);
 
     &::part(content) {
       padding: var(--content-padding);
