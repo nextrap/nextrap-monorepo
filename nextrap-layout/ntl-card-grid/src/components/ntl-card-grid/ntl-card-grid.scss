@@ -40,7 +40,7 @@
 #main:has(> slot.slot-empty),
 #aside:has(> slot.slot-empty),
 #content-wrapper:has(> #main > slot.slot-empty):has(> #aside > slot.slot-empty) {
-  display: none;
+  display: none !important;
 }
 
 #content-wrapper {
