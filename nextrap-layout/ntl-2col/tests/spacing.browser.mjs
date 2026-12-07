@@ -270,9 +270,9 @@ try {
           const main = el.shadowRoot.getElementById('main');
           main.style.minHeight = '180px';
           const cs = getComputedStyle(main);
-          // Chrome may serialize logical start/end instead of flex-start/flex-end.
-          // The geometry check below still verifies the actual content position.
-          const logicalJustify = cs.justifyContent.replace(/^flex-/, '');
+          // Chrome kann Start und Ende mit flex- oder flow-Präfix serialisieren.
+          // Die Geometrieprüfung verifiziert weiterhin die tatsächliche Inhaltsposition.
+          const logicalJustify = cs.justifyContent.replace(/^(?:flex|flow)-(start|end)$/, '$1');
           if (cs.textAlign !== align || logicalJustify !== justify.replace(/^flex-/, ''))
             issues.push(`${mode}/${align}/${position}: Main-Ausrichtung falsch (${cs.textAlign}, ${cs.justifyContent})`);
           const mr = main.getBoundingClientRect();
