@@ -1,1 +1,2 @@
-@use 'src/styles/index' as *;
+// Öffentliche Style-API; kein CSS beim Import.
+@forward './src/scss/default-style';

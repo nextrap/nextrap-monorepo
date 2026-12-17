@@ -1,0 +1,7 @@
+@use '../index' as grid;
+@use '@nextrap/nte-card' as card;
+
+ntl-card-grid.style-default {
+  @include grid.default-style();
+  > nte-card.style-parent { @include card.default-style(); }
+}

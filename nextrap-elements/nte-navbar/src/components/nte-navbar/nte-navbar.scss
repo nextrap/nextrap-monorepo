@@ -1,7 +1,3 @@
-@use '@nextrap/style-reset' as reset;
-
-@include reset.reset();
-
 :host {
   --container-width: var(--nt-container-width, 100%);
   --nte-navbar-position: static;

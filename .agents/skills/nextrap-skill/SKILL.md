@@ -133,9 +133,17 @@ Full reference: `docs/style-packages-architecture.md`
 | `@nextrap/style-base` | Token-only: `--nt-*` CSS custom properties, theme generation. **Visually side-effect free.** |
 | `@nextrap/style-utils` | Atomic utility mixins/classes (spacing, display, flex, colors, …). |
 | `@nextrap/style-elements` | Reusable visual element patterns: prose, table, list-group, container, … |
+| `@nextrap/style-flow` | Gemeinsame Content-, Section- und Slot-Flow-Mixins ohne implizite CSS-Ausgabe. |
 | `@nextrap/style-typography` | Typographic rules and vertical rhythm of individual text elements. **Never owns page, content or section padding/layout.** |
 | Specialized packages (`style-button`, …) | Own a specific component/pattern. Follow the same entry-point and mixin contract. |
 | Web component SCSS (Shadow DOM) | Only minimal functional styles in Shadow DOM; theming via `::part()`. |
+
+### Style-/Komponenten-Abhängigkeiten
+
+Produktive Style-/Komponenten-Abhängigkeiten grundsätzlich vermeiden; gemeinsame
+Flow-Mixins in `@nextrap/style-flow` auslagern. Begründete Einzel-Mixin-Abhängigkeiten
+und reine Dev-/Demo-/Test-Abhängigkeiten sind zulässig. Keine transitive globale
+CSS-Ausgabe. Verbindlich: [ARCHITECTURE.md, § 3](../../../ARCHITECTURE.md#-3-style-komponenten-abhängigkeiten).
 
 ### Entry-point contract: `index.scss` vs `default.scss`
 
@@ -160,6 +168,7 @@ Canonical names are:
 ```text
 @nextrap/style-utils       → utils()
 @nextrap/style-elements    → elements()
+@nextrap/style-flow      → style-flow()
 @nextrap/style-typography  → typography()
 @nextrap/style-button      → buttons()
 ```

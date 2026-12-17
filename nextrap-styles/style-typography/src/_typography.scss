@@ -55,8 +55,12 @@
 }
 
 @mixin p() {
-  margin-top: 0;
-  margin-bottom: var(--typography-paragraph-margin-bottom, var(--nt-spacing-text, 1rem));
+  margin-block: 0 var(--typography-paragraph-margin-bottom, var(--nt-spacing-text, 1rem));
+
+  // Am Ende eines nativen Blocks ist kein Anschlussabstand erforderlich.
+  &:where(:last-child) {
+    margin-block-end: 0;
+  }
 }
 
 @mixin strong() {

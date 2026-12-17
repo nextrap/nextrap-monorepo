@@ -1,0 +1,22 @@
+{
+    "name": "@nextrap/style-flow",
+    "version": "1.0.0",
+    "description": "Composable shared Nextrap layout and content flow Sass mixins",
+    "files": [
+        "*.*",
+        ".agents",
+        "src"
+    ],
+    "main": "./index.js",
+    "repository": {
+        "directory": "nextrap-styles/style-flow",
+        "type": "git",
+        "url": "https://github.com/nextrap/nextrap-monorepo"
+    },
+    "type": "module",
+    "exports": {
+        ".": "./index.scss",
+        "./default": "./default.scss"
+    },
+    "types": "./index.d.ts"
+}

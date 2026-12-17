@@ -1,6 +1,7 @@
 import { html, LitElement, nothing, PropertyValues, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { IScrollSpyObserverConfig, ScrollSpyObserver } from './scrollspy-observer';
+import { resetStyle } from '@nextrap/style-reset';
 import style from './scrollspy-shadow.scss?inline';
 
 // Interface for a navigation item in the scrollspy component
@@ -47,7 +48,7 @@ export interface IScrollspyConfig {
  */
 @customElement('nte-scrollspy')
 export class NtScrollSpyElement extends LitElement {
-  static override styles = [unsafeCSS(style)];
+  static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
 
   // Default configuration for the scrollspy component
   private static readonly DEFAULT_CONFIG: Partial<IScrollspyConfig> = {

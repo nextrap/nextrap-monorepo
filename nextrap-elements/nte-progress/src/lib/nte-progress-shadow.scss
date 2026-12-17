@@ -1,7 +1,4 @@
 // Styling for the progress bar component
-@use '@nextrap/style-reset' as reset;
-
-@include reset.reset();
 
 :host {
   /* Colors */
@@ -244,4 +241,10 @@ progress.nte-progress.nte-progress-bar--animated::-moz-progress-bar {
       opacity: 0.8;
     }
   }
+}
+
+// Das interne Symbol belegt eine eigene Box innerhalb des Controls.
+svg {
+  display: block;
+  max-width: 100%;
 }

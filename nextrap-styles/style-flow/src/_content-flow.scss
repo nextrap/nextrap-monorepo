@@ -1,0 +1,10 @@
+@use './stack';
+
+// Der Container bestimmt den Textabstand nur für seine direkten Kinder.
+@mixin content-flow($gap: var(--nt-spacing-text, 1rem)) {
+  @include stack.vertical($gap);
+
+  > * {
+    @include stack.item();
+  }
+}

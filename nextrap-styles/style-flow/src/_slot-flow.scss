@@ -1,0 +1,20 @@
+@use './stack';
+
+// Der öffentliche Part steuert das Layout im Shadow DOM. Die zugewiesenen
+// Kinder lassen sich nur am Host im Light DOM auswählen.
+@mixin slot-flow($part, $slot: null, $gap: var(--nt-spacing-text, 1rem)) {
+  &::part(#{$part}) {
+    @include stack.vertical($gap);
+  }
+
+  // Der Default-Slot umfasst auch ein explizit leeres slot-Attribut.
+  @if $slot == null or $slot == '' {
+    > :where(:not([slot]), [slot='']) {
+      @include stack.item();
+    }
+  } @else {
+    > :where([slot='#{$slot}']) {
+      @include stack.item();
+    }
+  }
+}

@@ -12,6 +12,7 @@ import style from './ntl-card-row.scss?inline';
 export class NtlCardRowElement extends nextrap_element({
   breakpoints: true,
   subLayoutApply: true,
+  slotVisibility: true,
 }) {
   static override styles = [unsafeCSS(style), unsafeCSS(resetStyle)];
 

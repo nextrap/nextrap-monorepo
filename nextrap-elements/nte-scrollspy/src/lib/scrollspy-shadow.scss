@@ -1,7 +1,4 @@
 // This is styling for the scrollspy shadow dom
-@use '@nextrap/style-reset' as reset;
-
-@include reset.reset();
 
 :host {
   --min-width: 200px;
@@ -36,6 +33,11 @@
   --scrollspy-decorator-color-viewed: var(--nt-text-viewed, #666);
 
   display: block;
+}
+
+.scrollspy-item-link {
+  color: inherit;
+  text-decoration: none;
 }
 
 .scrollspy {

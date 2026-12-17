@@ -1,0 +1,4 @@
+// Expliziter Einstieg für die gemeinsam nutzbaren Flow-Klassen.
+@use './index' as flow;
+
+@include flow.style-flow();

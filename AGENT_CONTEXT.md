@@ -96,6 +96,7 @@ Root `package.json` workspaces:
 | `@nextrap/style-base` | `nextrap-styles/style-base` | Globale `--nt-*` Design Tokens |
 | `@nextrap/style-button` | `nextrap-styles/style-button` | Button-Styles und Mixins |
 | `@nextrap/style-elements` | `nextrap-styles/style-elements` | Wiederverwendbare Element-Styles wie prose, table, container |
+| `@nextrap/style-flow` | `nextrap-styles/style-flow` | Gemeinsame Content-, Section- und Slot-Flow-Mixins |
 | `@nextrap/style-reset` | `nextrap-styles/style-reset` | Shadow-DOM-sicherer Reset |
 | `@nextrap/style-switch` | `nextrap-styles/style-switch` | Accessible Switch-Styles |
 | `@nextrap/style-typography` | `nextrap-styles/style-typography` | Typografie-Regeln |

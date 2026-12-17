@@ -50,8 +50,8 @@ export default defineConfig(() => ({
       formats: ['es'],
     },
     rollupOptions: {
-      // Lit einschließlich Subpfaden bleibt extern; der bestehende Style-Reset wird weiter eingebunden.
-      external: (id) => !id.startsWith('.') && !path.isAbsolute(id) && id !== '@nextrap/style-reset',
+      // Lit und der gemeinsame Reset bleiben externe Peer-Imports.
+      external: (id) => !id.startsWith('.') && !path.isAbsolute(id),
       output: {
         globals: {
           lit: 'Lit',

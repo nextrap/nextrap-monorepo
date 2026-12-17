@@ -11,6 +11,7 @@
     "type": "module",
     "types": "./index.d.ts",
     "peerDependencies": {
+        "@nextrap/style-reset": "^2.0.0",
         "lit": "^3.3.2"
     }
 }

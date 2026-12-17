@@ -1,0 +1,17 @@
+// Content-Container und öffentliche Slot-Parts nutzen denselben vertikalen Stack.
+@mixin vertical($gap) {
+  display: flex;
+  flex-direction: column;
+  gap: $gap;
+}
+
+// Nur direkte Flow-Kinder verlieren ihre Block-Margins. Einzelne Aktionen
+// behalten ihre natürliche Breite, auch wenn der Stack andere Kinder streckt.
+@mixin item() {
+  margin-block: 0;
+
+  &:where(button, a.btn, input[type='submit'], input[type='button']) {
+    inline-size: fit-content;
+    max-inline-size: 100%;
+  }
+}

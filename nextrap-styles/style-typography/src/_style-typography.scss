@@ -43,4 +43,9 @@
   .lead { @include t.lead(); }
   .muted, .text-muted { @include t.text-muted(); }
   .text-body-secondary { @include t.text-body-secondary(); }
+
+  // Nur Text-Elemente beenden ihren eigenen Rhythmus; Container besitzen Layout-Abstände.
+  :where(h1, h2, h3, h4, h5, h6, ul, ol, dl, dd, pre, blockquote, figure, .lead):last-child {
+    margin-block-end: 0;
+  }
 }

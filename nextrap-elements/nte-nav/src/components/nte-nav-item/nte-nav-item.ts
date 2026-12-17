@@ -3,13 +3,14 @@ import { html, nothing, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
+import { resetStyle } from '@nextrap/style-reset';
 import style from './nte-nav-item.scss?inline';
 
 export type NteNavItemCurrent = 'page' | 'step' | 'location' | 'date' | 'time' | 'true' | '';
 
 @customElement('nte-nav-item')
 export class NteNavItem extends nextrap_element({ slotVisibility: true }) {
-  static override styles = [unsafeCSS(style)];
+  static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
 
   @property({ type: String, reflect: true }) public accessor href = '';
   @property({ type: String, reflect: true }) public accessor target = '';

@@ -1,5 +1,6 @@
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { resetStyle } from '@nextrap/style-reset';
 import style from './nte-progress-shadow.scss?inline';
 
 /**
@@ -21,7 +22,7 @@ import style from './nte-progress-shadow.scss?inline';
  */
 @customElement('nte-progress')
 export class nteProgressElement extends LitElement {
-  static override styles = [unsafeCSS(style)];
+  static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
 
   private static readonly DEFAULT_MIN = 0;
   private static readonly DEFAULT_MAX = 100;

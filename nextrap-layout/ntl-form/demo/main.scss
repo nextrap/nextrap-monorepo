@@ -1,0 +1,4 @@
+@use '../index' as form;
+
+ntl-form { @include form.default-style(); }
+ntl-form-format { @include form.form-format(); }

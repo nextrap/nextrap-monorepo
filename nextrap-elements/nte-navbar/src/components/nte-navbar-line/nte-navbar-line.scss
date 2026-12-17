@@ -1,7 +1,3 @@
-@use '@nextrap/style-reset' as reset;
-
-@include reset.reset();
-
 :host {
   --height: auto;
   --height-scrolled: var(--height);

@@ -1,0 +1,16 @@
+// Hauptabschnitte erhalten nur einen Abstand, unabhängig vom Elementtyp.
+// Der normale Blockfluss erhält negative Margin-Overrides für bewusste Overlaps.
+@mixin section-flow($gap: var(--nt-spacing-section)) {
+  display: flow-root;
+
+  // Metadaten und Templates erzeugen keine Box vor dem ersten Abschnitt.
+  $section: ':where(:not([hidden], .d-none, template, script, style, link, meta))';
+
+  > * {
+    margin-block: 0;
+  }
+
+  > #{$section} ~ #{$section} {
+    margin-block-start: $gap;
+  }
+}
