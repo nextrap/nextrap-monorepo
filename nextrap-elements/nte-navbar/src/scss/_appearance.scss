@@ -34,3 +34,46 @@
     }
   }
 }
+
+@mixin with-shadow() { box-shadow: var(--nte-navbar-shadow); }
+
+@mixin with-shadow-on-scroll() {
+  &.is-below-threshold { @include with-shadow(); }
+}
+
+@mixin with-transparent-at-top() {
+  &:not(.is-below-threshold) {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@mixin with-overlay-at-top() {
+  &:not(.is-below-threshold) {
+    margin-block-end: calc(-1 * var(--nte-navbar-overlay-offset));
+  }
+}
+
+@mixin with-shrink-on-scroll() {
+  &.is-navbar-below-threshold {
+    block-size: var(--height-scrolled);
+    max-block-size: var(--height-scrolled);
+  }
+}
+
+@mixin collapse-line() {
+  block-size: 0;
+  max-block-size: 0;
+  opacity: 0;
+}
+
+@mixin with-collapse-on-scroll() {
+  &.is-navbar-scrolled {
+    @include collapse-line();
+    transform: translateY(-100%);
+  }
+}
+
+@mixin with-collapse-at-threshold() {
+  &.is-navbar-below-threshold { @include collapse-line(); }
+}

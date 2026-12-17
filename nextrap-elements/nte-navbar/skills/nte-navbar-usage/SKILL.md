@@ -28,7 +28,7 @@ Lines opt into scroll effects independently:
 
 - `with-collapse-on-scroll` slides and collapses a complete optional line to zero height as soon as the parent navbar is scrolled.
 - `with-shrink-on-scroll` switches from `--height` to `--height-scrolled` after the threshold.
-- `hide-on-scroll` collapses a line below the configured threshold.
+- `with-collapse-at-threshold` collapses a line below the configured threshold.
 
 ```html
 <nte-navbar

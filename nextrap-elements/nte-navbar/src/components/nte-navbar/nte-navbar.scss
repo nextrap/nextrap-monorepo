@@ -1,3 +1,5 @@
+@use '../../scss/appearance';
+
 :host {
   --container-width: var(--nt-container-width, 100%);
   --nte-navbar-position: static;
@@ -16,12 +18,9 @@
   transition: background-color 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
 }
 
-:host(.with-shadow) {
-  box-shadow: var(--nte-navbar-shadow);
-}
-
+:host(.with-shadow),
 :host(.with-shadow-on-scroll.is-below-threshold) {
-  box-shadow: var(--nte-navbar-shadow);
+  @include appearance.with-shadow();
 }
 
 :host(.with-transparent-at-top:not(.is-below-threshold)) {

@@ -1,3 +1,5 @@
+@use "@nextrap/nte-card" as card;
+
 @mixin is-content-only() {
   &::part(header),
   &::part(footer) {
@@ -46,6 +48,56 @@
 
     > nte-card:nth-of-type(even) {
       margin-inline-start: auto;
+    }
+  }
+}
+
+@mixin is-featured() {
+  &[mode="desktop"] > nte-card:not(:first-of-type) {
+    @include card.with-image-overlay();
+  }
+}
+
+@mixin is-dark($style: ribbon) {
+  @if $style == ribbon {
+    color: var(--nt-text-on-secondary);
+    background: var(--nt-secondary);
+    --item-separator-color: color-mix(in srgb, var(--nt-text-on-secondary) 24%, transparent);
+
+    &::part(header),
+    > nte-card a {
+      color: inherit;
+    }
+  } @else if $style == testimonial {
+    color: var(--nt-text-on-secondary);
+    background: var(--nt-secondary);
+
+    --region-gap: var(--nt-space-6);
+    &::part(header) {
+      color: inherit;
+      text-align: start;
+      margin-inline: 0;
+    }
+  } @else if $style == metrics {
+    box-sizing: border-box;
+    padding-block-start: 0;
+    color: color-mix(in srgb, var(--nt-text-on-secondary) 72%, transparent);
+    background: var(--nt-secondary);
+
+    > nte-card::after {
+      display: none;
+    }
+
+    > nte-card {
+      color: color-mix(in srgb, var(--nt-text-on-secondary) 72%, transparent);
+
+      &::part(header) {
+        color: var(--nt-text-on-secondary);
+      }
+
+      strong:first-child {
+        color: var(--nt-primary);
+      }
     }
   }
 }
