@@ -13,6 +13,10 @@ interface Options {
 // Der Provider beschreibt genau ein Element. Die Suche im Klickpfad übernimmt der Styler.
 export interface ElementStyles extends Options {
   label: string;
+  // Nur freigegebene Modifier der aktiven Auswahl können sich gegenseitig ersetzen.
+  exclusiveModifiers?: readonly (readonly string[])[];
+  // Vorschläge ergänzen die freie CSS-Eingabe, ohne weitere Properties freizuschalten.
+  suggestions?: Readonly<Record<string, readonly string[]>>;
   styles?: Readonly<Record<string, Options>>;
 }
 
@@ -149,11 +153,14 @@ export class NteElementStyler extends LitElement {
 
     const current = this.discover?.(element) ?? definition;
     const { modifiers } = this.options(element, current);
-    for (const name of modifiers) element.classList.toggle(name, entry.modifiers.includes(name));
+    for (const name of modifiers) {
+      this.toggleModifier(element, current, modifiers, name, entry.modifiers.includes(name));
+    }
 
     // Auch vor dem Style-Wechsel gesetzte Inline-Werte gehören zur Instanz.
-    const styles: Readonly<Record<string, Options>> = current.styles ?? {};
-    for (const option of [current, ...Object.values(styles)]) {
+    const restored = this.discover?.(element) ?? current;
+    const styles: Readonly<Record<string, Options>> = restored.styles ?? {};
+    for (const option of [restored, ...Object.values(styles)]) {
       for (const name of option.variables ?? []) {
         const value = entry.variables[name];
         if (typeof value !== 'string' || /[\\;{}"']|url\s*\(/i.test(value)) continue;
@@ -161,6 +168,21 @@ export class NteElementStyler extends LitElement {
       }
     }
     return true;
+  }
+
+  // Abwählen der letzten Option stellt die Profilvorgabe wieder her.
+  private toggleModifier(
+    element: HTMLElement, definition: ElementStyles, allowed: readonly string[],
+    name: string, enabled: boolean
+  ) {
+    if (enabled) {
+      for (const group of definition.exclusiveModifiers ?? []) {
+        if (group.includes(name)) {
+          element.classList.remove(...group.filter(other => other !== name && allowed.includes(other)));
+        }
+      }
+    }
+    element.classList.toggle(name, enabled);
   }
 
   // Nur die aktive Auswahl speichern. Fehlende Modifier sind ausdrücklich abgewählt.
@@ -272,7 +294,7 @@ export class NteElementStyler extends LitElement {
           <label>
             <input part="modifier" type="checkbox" .checked=${live(element.classList.contains(name))}
               @change=${(event: Event) => {
-                element.classList.toggle(name, (event.target as HTMLInputElement).checked);
+                this.toggleModifier(element, definition, modifiers, name, (event.target as HTMLInputElement).checked);
                 this.saveElement(element);
                 this.requestUpdate();
               }}>
@@ -284,6 +306,7 @@ export class NteElementStyler extends LitElement {
         ${variables.map(name => html`
           <label>${name}
             <input part="variable" type="text" .value=${live(element.style.getPropertyValue(name))}
+              list=${definition.suggestions?.[name]?.length ? 'values-' + name : nothing}
               placeholder=${computed.getPropertyValue(name).trim()}
               @input=${(event: Event) => {
                 const value = (event.target as HTMLInputElement).value.trim();
@@ -295,6 +318,10 @@ export class NteElementStyler extends LitElement {
                 const output = this.renderRoot.querySelector<HTMLTextAreaElement>('[part=css-source]');
                 if (output) output.value = this.cssText(element, variables);
               }}>
+            ${definition.suggestions?.[name]?.length ? html`
+              <datalist id=${'values-' + name}>
+                ${definition.suggestions[name].map(value => html`<option value=${value}></option>`)}
+              </datalist>` : nothing}
           </label>`)}
         <textarea part="css-source" readonly rows="5" spellcheck="false" aria-label="CSS"
           placeholder="Keine CSS-Variablen gesetzt"
