@@ -3,7 +3,7 @@ name: style-flow-usage
 description: Verwendung der Nextrap Content- und Section-Flow-Klassen.
 ---
 
-# Style Shared Usage
+# Style Flow Usage
 
 `.content-flow` stapelt direkte Content-Kinder mit dem Text-Gap.
 `.section-flow` steuert den Abstand zwischen sichtbaren Abschnitten.

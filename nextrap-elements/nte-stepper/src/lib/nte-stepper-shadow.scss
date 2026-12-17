@@ -1,8 +1,5 @@
 @use '@nextrap/style-elements' as elements;
-@use '@nextrap/style-reset' as reset;
 
-// Stellt Reset und funktionale Container-Styles innerhalb des Stepper-Shadow-DOM bereit.
-@include reset.reset();
 :host {
   position: relative;
   display: flex;
@@ -126,6 +123,8 @@
         color: var(--nte-stepper-menu-text-color);
       }
       .nte-stepper-menu-close {
+        background: none;
+        border: none;
         @include elements.close-btn();
       }
     }

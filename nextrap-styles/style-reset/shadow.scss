@@ -1,0 +1,6 @@
+@use './src/reset' as reset;
+
+// Komponentenregeln ohne Layer haben auch bei umgekehrter Importreihenfolge Vorrang.
+@layer nt-reset {
+  @include reset.base($shadow: true);
+}

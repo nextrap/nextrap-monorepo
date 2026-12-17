@@ -1,5 +1,6 @@
 import { html, LitElement, PropertyValues, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { resetStyle } from '@nextrap/style-reset';
 import style from './nte-step-shadow.scss?inline';
 
 /**
@@ -19,7 +20,7 @@ import style from './nte-step-shadow.scss?inline';
  */
 @customElement('nte-step')
 export class nteStepElement extends LitElement {
-  static override styles = [unsafeCSS(style)];
+  static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
 
   /**
    * Whether the step is hidden

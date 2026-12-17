@@ -8,7 +8,7 @@
   }
 
   // Der Default-Slot umfasst auch ein explizit leeres slot-Attribut.
-  @if $slot == null {
+  @if $slot == null or $slot == '' {
     > :where(:not([slot]), [slot='']) {
       @include stack.item();
     }

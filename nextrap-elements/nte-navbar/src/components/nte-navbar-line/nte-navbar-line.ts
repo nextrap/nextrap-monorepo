@@ -1,6 +1,7 @@
 import { nextrap_element } from '@nextrap/nt-core';
 import { html, unsafeCSS } from 'lit';
 import { customElement } from 'lit/decorators.js';
+import { resetStyle } from '@nextrap/style-reset';
 import style from './nte-navbar-line.scss?inline';
 
 @customElement('nte-navbar-line')
@@ -9,7 +10,7 @@ export class NteNavbarLine extends nextrap_element({ slotVisibility: true }) {
     return 'nte-navbar-line';
   }
 
-  static override styles = [unsafeCSS(style)];
+  static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
 
   override render() {
     return html`

@@ -3,12 +3,12 @@ name: style-flow-theming
 description: Theme-SCSS mit den öffentlichen Content-, Section- und Slot-Flow-Mixins von @nextrap/style-flow erstellen.
 ---
 
-# Style Shared Theming
+# Style Flow Theming
 
 | Mixin | Zweck |
 |---|---|
 | `content-flow($gap)` | Vertikaler Stack mit Text-Gap |
-| `section-flow($gap)` | Rhythmus sichtbarer Abschnitte |
+| `section-flow($gap)` | Rhythmus der Abschnitte gemäß [Flow-Regeln](../../../README.md) |
 | `slot-flow($part, $slot: null, $gap)` | Part und direkte Slot-Kinder stylen |
 | `style-flow()` | `.content-flow` und `.section-flow` registrieren |
 

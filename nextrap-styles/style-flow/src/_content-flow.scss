@@ -4,7 +4,7 @@
 @mixin content-flow($gap: var(--nt-spacing-text, 1rem)) {
   @include stack.vertical($gap);
 
-  > :where(*) {
+  > * {
     @include stack.item();
   }
 }

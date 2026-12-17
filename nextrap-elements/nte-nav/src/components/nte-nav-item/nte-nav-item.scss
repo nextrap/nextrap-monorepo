@@ -1,6 +1,13 @@
-@use '@nextrap/style-reset' as reset;
+// Die Navigation gestaltet Links und Schaltflächen über ihre öffentlichen Parts.
+#link {
+  color: inherit;
+  text-decoration: none;
+}
 
-@include reset.reset();
+button {
+  background: none;
+  border: none;
+}
 
 slot.slot-empty {
   display: none !important;
@@ -200,4 +207,10 @@ slot.slot-empty {
   #submenu {
     transition-duration: 0.01ms;
   }
+}
+
+// Das interne Symbol belegt eine eigene Box innerhalb des Controls.
+svg {
+  display: block;
+  max-width: 100%;
 }

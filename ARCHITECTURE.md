@@ -28,3 +28,10 @@ Test-Abhängigkeiten sind zulässig und werden als `devDependencies` deklariert.
 Globale Styles und Aggregate materialisiert ausschließlich das Theme bzw. die App
 explizit einmal je Scope; sie werden nicht transitiv durch Komponenten oder andere
 Style-Packages eingebunden.
+
+Der Shadow-DOM-Reset ist eine gezielte Ausnahme. Komponenten beziehen ihn
+einmal über den TypeScript-Export `resetStyle` aus `@nextrap/style-reset`
+als externen Peer. Kein Reset-Mixin oder Inline-Import der Reset-Datei in
+Komponenten. So kann der App-Bundler dieselbe Modulinstanz wiederverwenden.
+Der Dokument-Reset bleibt beim Theme. Flow regelt ausschließlich Abstände
+in explizit gewählten Regionen und importiert keinen Reset.

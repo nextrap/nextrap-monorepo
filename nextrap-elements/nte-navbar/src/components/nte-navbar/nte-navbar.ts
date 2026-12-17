@@ -1,6 +1,7 @@
 import { nextrap_element } from '@nextrap/nt-core';
 import { html, unsafeCSS } from 'lit';
 import { customElement } from 'lit/decorators.js';
+import { resetStyle } from '@nextrap/style-reset';
 import style from './nte-navbar.scss?inline';
 
 interface NteNavbarComponentStyle {
@@ -13,7 +14,7 @@ export class NteNavbar extends nextrap_element({}) {
     return 'nte-navbar';
   }
 
-  static override styles = [unsafeCSS(style)];
+  static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
 
   private scrollThreshold = 1;
   private readonly styleObserver = new MutationObserver(() => this.refreshComponentStyle());

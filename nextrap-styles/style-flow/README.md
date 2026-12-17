@@ -6,6 +6,15 @@ folgt. Ein verschachtelter Container bestimmt seinen inneren Abstand selbst.
 
 ![Vier Blöcke mit drei Textabständen und zwei Abschnitte mit einem Abschnittsabstand](content-flow.svg)
 
+## Zusammenspiel mit [Style Reset](../style-reset/README.md)
+
+Der Dokument-Reset setzt Browserabstände zurück. Danach kann die Typografie
+wieder Absatzabstände setzen. Flow neutralisiert diese nur an direkten Kindern
+der gewählten Region. So bleibt der Abstand auch ohne Dokument-Reset stabil.
+Im Shadow DOM lässt `resetStyle` den Slot per `display: contents` am Layout
+teilnehmen. Den Abstand bestimmt der Part, die zugewiesenen Kinder bleiben
+im Light DOM. Für den Default-Slot sind `null` und `''` gleichwertig.
+
 ## 1. Wie entstehen die Abstände?
 
 Das Theme lädt die Klassen einmal. Für die Grafik setzen wir beide Tokens
@@ -129,7 +138,7 @@ in Flexbox ein eigenes anonymes Flex-Item erzeugen.
 
 **Sichtbarkeit:** Beim Text-Stack nehmen Kinder mit `display: none` keinen Platz
 ein. Beim Section-Flow ignoriert der Geschwisterselektor ausdrücklich
-`[hidden]` und `.d-none`. Er erkennt weder beliebige CSS-Ausblendungen noch
+`[hidden]`, `.d-none`, `template`, `script`, `style`, `link` und `meta`. Er erkennt weder beliebige CSS-Ausblendungen noch
 leere Wrapper. Ein per anderer Klasse ausgeblendetes erstes Kind kann deshalb
 vor dem ersten sichtbaren Abschnitt einen unerwünschten Abstand verursachen.
 

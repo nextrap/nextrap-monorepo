@@ -3,11 +3,12 @@ import { html, unsafeCSS } from 'lit';
 import { customElement, property } from 'lit/decorators.js';
 import { ifDefined } from 'lit/directives/if-defined.js';
 
+import { resetStyle } from '@nextrap/style-reset';
 import style from './nte-nav.scss?inline';
 
 @customElement('nte-nav')
 export class NteNav extends nextrap_element() {
-  static override styles = [unsafeCSS(style)];
+  static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
 
   /** Accessible name forwarded to the internal navigation landmark. */
   @property({ type: String, reflect: true, attribute: 'aria-label' })

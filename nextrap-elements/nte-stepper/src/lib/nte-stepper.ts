@@ -1,5 +1,6 @@
 import { html, LitElement, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
+import { resetStyle } from '@nextrap/style-reset';
 import style from './nte-stepper-shadow.scss?inline';
 // Import the progress component
 import '@nextrap/nte-progress';
@@ -19,7 +20,7 @@ export interface IStepperConfig {
 
 @customElement('nte-stepper')
 export class nteStepperElement extends LitElement {
-  static override styles = [unsafeCSS(style)];
+  static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
 
   // Default configuration for the stepper component
   private static readonly DEFAULT_CONFIG: Partial<IStepperConfig> = {

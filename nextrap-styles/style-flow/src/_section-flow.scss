@@ -3,11 +3,14 @@
 @mixin section-flow($gap: var(--nt-spacing-section)) {
   display: flow-root;
 
-  > :where(*) {
+  // Metadaten und Templates erzeugen keine Box vor dem ersten Abschnitt.
+  $section: ':where(:not([hidden], .d-none, template, script, style, link, meta))';
+
+  > * {
     margin-block: 0;
   }
 
-  > :where(:not([hidden], .d-none)) ~ :where(:not([hidden], .d-none)) {
+  > #{$section} ~ #{$section} {
     margin-block-start: $gap;
   }
 }

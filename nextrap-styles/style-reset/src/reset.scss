@@ -1,13 +1,36 @@
-// Provides the reusable reset mixin for document and Shadow-DOM style scopes.
-@mixin reset() {
-  /* General Purpose SCSS Reset */
+// Gemeinsame Basis ohne Layout, Abstände zwischen Geschwistern oder Theme-Farben.
+@mixin base($shadow: false) {
   *,
   *::before,
   *::after {
     box-sizing: border-box;
+  }
+
+  // Im Shadow DOM die native Zentrierung von Dialogen und Popovers erhalten.
+  $elements: '*';
+  @if $shadow {
+    $elements: ':where(:not(dialog, [popover]))';
+  }
+  #{$elements},
+  *::before,
+  *::after {
     margin: 0;
     padding: 0;
   }
+
+  :where(input, button, textarea, select) {
+    font: inherit;
+    color: inherit;
+  }
+
+  :where(slot) {
+    display: contents;
+  }
+}
+
+// Das Theme aktiviert die zusätzlichen Dokumentregeln einmal im gewählten Scope.
+@mixin reset() {
+  @include base();
 
   html,
   body {
@@ -30,11 +53,8 @@
   button,
   textarea,
   select {
-    font: inherit;
-    color: inherit;
     background: none;
     border: none;
-    outline: none;
   }
 
   // Entfernt nur die visuelle Browser-Fläche; Dialogzustand, Positionierung und Backdrop bleiben nativ.
@@ -53,9 +73,5 @@
   table {
     border-collapse: collapse;
     border-spacing: 0;
-  }
-
-  slot {
-    display: contents;
   }
 }
