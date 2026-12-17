@@ -36,6 +36,7 @@ export class NteElementStyler extends LitElement {
     :host { position: fixed; top: 1rem; right: 1rem; z-index: 9999; }
     [part=panel] {
       display: grid;
+      grid-template-columns: minmax(0, 1fr);
       gap: .5rem;
       width: min(22rem, 100vw - 2rem);
       max-height: 65vh;
@@ -49,6 +50,8 @@ export class NteElementStyler extends LitElement {
     header, label { display: flex; align-items: center; gap: .5rem; }
     header { justify-content: space-between; }
     input[type=text], select { min-width: 0; flex: 1; }
+    [readonly] { box-sizing: border-box; width: 100%; font: .8125rem monospace; }
+    textarea { resize: vertical; white-space: pre; overflow: auto; }
   `];
 
   @property({ attribute: false }) discover?: DiscoverElement;
@@ -194,6 +197,56 @@ export class NteElementStyler extends LitElement {
     };
   }
 
+  // Bevorzugt eine ID oder einen eindeutigen Style. Gleiche Geschwister nach Position trennen.
+  private cssSelector(element: HTMLElement): string {
+    if (element.id) return '#' + CSS.escape(element.id);
+    const tag = CSS.escape(element.localName);
+    const style = Array.from(element.classList).find(name => name.startsWith('style-'))
+      ?? element.classList.item(0);
+    const selector = style ? tag + '.' + CSS.escape(style) : tag;
+    const root = element.getRootNode() as Document | ShadowRoot;
+    if (root.querySelectorAll(selector).length === 1) return selector;
+
+    // Nur so viele Eltern einbeziehen, wie für diese Instanz nötig sind.
+    let path = '';
+    for (let node: Element | null = element; node; node = node.parentElement) {
+      if (node.id) return '#' + CSS.escape(node.id) + ' > ' + path;
+      const { localName } = node;
+      const name = CSS.escape(localName);
+      const siblings = node.parentElement?.children ?? root.children;
+      const peers = Array.from(siblings).filter(child => child.localName === localName);
+      const position = peers.length > 1 ? ':nth-of-type(' + (peers.indexOf(node) + 1) + ')' : '';
+      path = name + position + (path ? ' > ' + path : '');
+      if (root.querySelectorAll(path).length === 1) return path;
+    }
+    return path;
+  }
+
+  // Nur explizite Inline-Werte der aktiven Optionen übernehmen, keine geerbten Defaults.
+  private cssText(element: HTMLElement, variables: readonly string[]): string {
+    const declarations: string[] = [];
+    for (const name of variables) {
+      const value = element.style.getPropertyValue(name).trim();
+      if (!value) continue;
+      const priority = element.style.getPropertyPriority(name) ? ' !important' : '';
+      declarations.push('  ' + name + ': ' + value + priority + ';');
+    }
+    if (!declarations.length) return '';
+    return [this.cssSelector(element) + ' {', ...declarations, '}'].join('\n');
+  }
+
+  // Die vollständige Klassenliste als HTML-Attribut kopierbar machen.
+  private classAttribute(element: HTMLElement): string {
+    const classes = Array.from(element.classList).join(' ')
+      .replaceAll('&', '&amp;').replaceAll('"', '&quot;').replaceAll('<', '&lt;');
+    return 'class="' + classes + '"';
+  }
+
+  // Klick und Tastaturfokus markieren den gesamten Quelltext.
+  private selectSource(event: Event) {
+    (event.currentTarget as HTMLInputElement | HTMLTextAreaElement).select();
+  }
+
   // Ein leeres Feld entfernt den Override. Der berechnete Wert bleibt als Hinweis sichtbar.
   private renderControls(element: HTMLElement, definition: ElementStyles) {
     const { active, modifiers, variables } = this.options(element, definition);
@@ -225,6 +278,9 @@ export class NteElementStyler extends LitElement {
               }}>
             ${name}
           </label>`)}
+        <input part="class-source" type="text" readonly aria-label="HTML-Klassen"
+          .value=${this.classAttribute(element)}
+          @focus=${this.selectSource} @click=${this.selectSource}>
         ${variables.map(name => html`
           <label>${name}
             <input part="variable" type="text" .value=${live(element.style.getPropertyValue(name))}
@@ -234,8 +290,16 @@ export class NteElementStyler extends LitElement {
                 if (value) element.style.setProperty(name, value);
                 else element.style.removeProperty(name);
                 this.saveElement(element, name);
+
+                // Nur die Ausgabe aktualisieren, damit Leerzeichen und Cursor im Input bleiben.
+                const output = this.renderRoot.querySelector<HTMLTextAreaElement>('[part=css-source]');
+                if (output) output.value = this.cssText(element, variables);
               }}>
           </label>`)}
+        <textarea part="css-source" readonly rows="5" spellcheck="false" aria-label="CSS"
+          placeholder="Keine CSS-Variablen gesetzt"
+          .value=${live(this.cssText(element, variables))}
+          @focus=${this.selectSource} @click=${this.selectSource}></textarea>
         <button type="button" part="reset" @click=${() => this.url.reset()}>
           Alle Elemente zurücksetzen
         </button>
