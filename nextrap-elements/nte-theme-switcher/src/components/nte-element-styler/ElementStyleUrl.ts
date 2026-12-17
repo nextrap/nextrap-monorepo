@@ -109,6 +109,14 @@ export class ElementStyleUrl {
     history.replaceState(history.state, '', url);
   }
 
+  // Der Reload stellt auch ursprüngliche Inline-Werte und entfernte Klassen wieder her.
+  reset() {
+    const url = new URL(location.href);
+    if (!url.searchParams.has(this.parameter)) return;
+    url.searchParams.delete(this.parameter);
+    location.replace(url.href);
+  }
+
   // Keine Beobachtung nach dem Entfernen des Stylers.
   disconnect() {
     this.observer?.disconnect();

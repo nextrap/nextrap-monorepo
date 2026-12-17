@@ -236,6 +236,9 @@ export class NteElementStyler extends LitElement {
                 this.saveElement(element, name);
               }}>
           </label>`)}
+        <button type="button" part="reset" @click=${() => this.url.reset()}>
+          Alle Elemente zurücksetzen
+        </button>
       </section>
     `;
   }
