@@ -1,29 +1,20 @@
-// Komponiert eine öffentliche Content-Region, ohne andere Slots zu beeinflussen.
-// $slot: null bezeichnet den unbenannten Slot; $part ist der öffentliche Part.
+@use './stack';
+
+// Der öffentliche Part steuert das Layout im Shadow DOM. Die zugewiesenen
+// Kinder lassen sich nur am Host im Light DOM auswählen.
 @mixin slot-flow($part, $slot: null, $gap: var(--nt-spacing-text, 1rem)) {
   &::part(#{$part}) {
-    display: flex;
-    flex-direction: column;
-    gap: $gap;
+    @include stack.vertical($gap);
   }
 
-  // Light DOM und Shadow-Part getrennt adressieren: ::part() kann keine
-  // Light-DOM-Children selektieren. Nur direkt zugewiesene Elemente zurücksetzen.
+  // Der Default-Slot umfasst auch ein explizit leeres slot-Attribut.
   @if $slot == null {
     > :where(:not([slot]), [slot='']) {
-      margin-block: 0;
-      &:where(button, a.btn, input[type='submit'], input[type='button']) {
-        inline-size: fit-content;
-        max-inline-size: 100%;
-      }
+      @include stack.item();
     }
   } @else {
     > :where([slot='#{$slot}']) {
-      margin-block: 0;
-      &:where(button, a.btn, input[type='submit'], input[type='button']) {
-        inline-size: fit-content;
-        max-inline-size: 100%;
-      }
+      @include stack.item();
     }
   }
 }

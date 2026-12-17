@@ -132,3 +132,22 @@ ein. Beim Section-Flow ignoriert der Geschwisterselektor ausdrücklich
 `[hidden]` und `.d-none`. Er erkennt weder beliebige CSS-Ausblendungen noch
 leere Wrapper. Ein per anderer Klasse ausgeblendetes erstes Kind kann deshalb
 vor dem ersten sichtbaren Abschnitt einen unerwünschten Abstand verursachen.
+
+## 5. Wie unterscheidet sich das von Tailwind und Bootstrap?
+
+| System | Vertikaler Stack | Umgang mit Text-Margins |
+|---|---|---|
+| Tailwind CSS | `flex flex-col gap-4` | Preflight entfernt die Standard-Margins global. |
+| Bootstrap 5.3 | `vstack gap-3` | Reboot lässt Überschriften und Absätzen einen unteren Margin. Dieser kann zum Gap hinzukommen. |
+| Nextrap | `content-flow` | Nur direkte Kinder im Stack erhalten den Margin-Reset. Einzelne Buttons bleiben standardmäßig schmal. |
+
+Die Beispiele zeigen dasselbe Layoutprinzip. Die Skalen und konkreten
+Abstandswerte hängen vom Theme ab. Bei Bootstrap oder Tailwind mit bereits
+eigenem Stack genügt eine Abstandsregel je Ebene. Vermeide zusätzliche
+Margin-Utilities für denselben Abstand. Section-Flow behält den normalen
+Blockfluss, damit Abschnitts-Overlaps weiterhin per Margin möglich sind.
+
+Quellen: [Tailwind Preflight](https://tailwindcss.com/docs/preflight),
+[Tailwind Gap](https://tailwindcss.com/docs/gap),
+[Bootstrap Stacks](https://getbootstrap.com/docs/5.3/helpers/stacks/),
+[Bootstrap Reboot](https://getbootstrap.com/docs/5.3/content/reboot/).
