@@ -13,6 +13,9 @@
         "url": "https://github.com/nextrap/nextrap-monorepo"
     },
     "dependencies": {},
+    "peerDependencies": {
+        "@nextrap/style-shared": "^1.0.0"
+    },
     "devDependencies": {
         "@nextrap/style-base": "^2.0.0",
         "@nextrap/style-typography": "^2.0.0"

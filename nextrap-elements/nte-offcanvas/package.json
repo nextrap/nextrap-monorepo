@@ -14,8 +14,9 @@
     },
     "peerDependencies": {
         "@nextrap/nt-core": "^2.0.0",
-        "@nextrap/style-elements": "^2.0.4",
+        "@nextrap/style-elements": "^2.0.0",
         "@nextrap/style-reset": "^2.0.0",
+        "@nextrap/style-shared": "^1.0.0",
         "@trunkjs/browser-utils": "^1.0.47",
         "lit": "^3.3.1"
     },

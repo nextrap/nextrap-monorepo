@@ -16,7 +16,7 @@ A block never adds an extra margin to the next block just because of its element
 ## Public Sass API
 
 ```scss
-@use '@nextrap/style-elements' as flow;
+@use '@nextrap/style-shared' as flow;
 
 .page { @include flow.section-flow(); }
 .article-content { @include flow.content-flow(); }
@@ -30,7 +30,7 @@ my-layout.style-default {
 - `content-flow($gap: var(--nt-spacing-text, 1rem))` creates a vertical flex stack. Direct child block margins are zero; buttons retain natural width. Nested containers own their own rhythm. Do not apply it to a navigation row or a grid.
 - `section-flow($gap: var(--nt-spacing-section))` uses normal block flow and gives subsequent visible direct children a leading section margin. This permits explicit overlap designs. The first section has no leading margin. Hidden children do not participate in spacing.
 - `slot-flow($part, $slot: null, $gap: var(--nt-spacing-text, 1rem))` styles the public Shadow DOM part and matching direct Light DOM slot children separately. Never use a descendant selector after `::part()` to target the assigned content. The slot name may differ from the part name. Pass null for the default slot.
-- `.content-flow` and `.section-flow` are included in the style-elements aggregate. No CSS is emitted by the Sass API entry point itself.
+- `.content-flow` and `.section-flow` are registered by `style-shared()` or `@nextrap/style-shared/default`. The theme materializes them once. No CSS is emitted by the Sass API entry point itself; components use only individual mixins.
 
 ## Components
 

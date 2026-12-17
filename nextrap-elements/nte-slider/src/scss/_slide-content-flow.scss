@@ -1,4 +1,4 @@
-@use '@nextrap/style-elements' as flow;
+@use '@nextrap/style-shared' as flow;
 
 // Der Content-Slot eines Slides erhält Text-Flow, das Slider-Raster bleibt unverändert.
 @mixin slide-content-flow($gap: var(--nt-spacing-text)) {

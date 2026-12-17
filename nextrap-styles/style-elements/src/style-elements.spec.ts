@@ -3,16 +3,17 @@ import { fileURLToPath } from 'node:url';
 import { compile, compileString } from 'sass-embedded';
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
+const loadPaths = [packageRoot, join(packageRoot, '../../node_modules')];
 
 describe('styleElements', () => {
   it('keeps the main Sass entry point free of CSS output', () => {
-    const result = compile(join(packageRoot, 'index.scss'));
+    const result = compile(join(packageRoot, 'index.scss'), { loadPaths });
 
     expect(result.css.trim()).toBe('');
   });
 
   it('materializes prose through the default entry point', () => {
-    const result = compile(join(packageRoot, 'default.scss'));
+    const result = compile(join(packageRoot, 'default.scss'), { loadPaths });
 
     expect(result.css).toContain('.prose');
     expect(result.css).toContain('.prose.prose-xl');
@@ -20,6 +21,8 @@ describe('styleElements', () => {
     expect(result.css).toContain('var(--nt-icon-close)');
     expect(result.css).toContain('var(--nt-text');
     expect(result.css).not.toContain('--nt-surface-');
+    expect(result.css).not.toContain('.content-flow');
+    expect(result.css).not.toContain('.section-flow');
   });
 
   it('exposes the close button as an individually composable mixin', () => {
@@ -31,7 +34,7 @@ describe('styleElements', () => {
           @include e.close-btn();
         }
       `,
-      { loadPaths: [packageRoot] },
+      { loadPaths },
     );
 
     expect(result.css).toContain('.dialog-close::before');
@@ -47,26 +50,25 @@ describe('styleElements', () => {
           @include e.style-elements();
         }
       `,
-      { loadPaths: [packageRoot] },
+      { loadPaths },
     );
 
     expect(result.css).toContain('.theme-test .prose');
     expect(result.css).not.toMatch(/^\.prose/m);
   });
-  it('exposes scoped content, section and slot flow without root selectors', () => {
+
+  // Gemeinsame Flow-Klassen werden ausschließlich vom Theme registriert.
+  it('materializes shared flow classes exactly once in a composed theme', () => {
     const { css } = compileString(`
       @use 'index' as e;
-      .content { @include e.content-flow(1rem); }
-      .page { @include e.section-flow(3rem); }
-      .component { @include e.slot-flow(main); @include e.slot-flow(aside, aside); }
-    `, { loadPaths: [packageRoot] });
-    expect(css).toContain('.content');
-    expect(css).toContain('gap: 1rem');
-    expect(css).toContain('margin-block: 0');
-    expect(css).toContain('margin-block-start: 3rem');
-    expect(css).toContain('.component::part(main)');
-    expect(css).toContain('.component::part(aside)');
-    expect(css).toContain('[slot=');
-    expect(css).not.toContain('::part(main) >');
+      @use '@nextrap/style-shared' as flow;
+      .theme {
+        @include flow.style-shared();
+        @include e.style-elements();
+      }
+    `, { loadPaths });
+    expect(css.match(/\.theme \.content-flow\s*\{/g)).toHaveLength(1);
+    expect(css.match(/\.theme \.section-flow\s*\{/g)).toHaveLength(1);
+    expect(css).toContain('.theme .prose');
   });
 });

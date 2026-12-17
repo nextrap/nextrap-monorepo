@@ -17,3 +17,14 @@ Komponenten (`nte-*` und `ntl-*`) dürfen niemals Light-DOM-SCSS/-CSS über ihre
 ## § 2 Generatoren
 
 Komponenten-Generatoren müssen diesen Vertrag bereits in ihren Templates erfüllen: `index.ts` enthält keine Light-DOM-Style-Imports oder -Exports, und `index.scss` stellt ausschließlich die öffentliche Sass-Mixin-API ohne CSS-Ausgabe bereit. Neue Light-DOM-Regeln gehören in Mixins; ihre Materialisierung und der Zielselektor werden ausschließlich vom Theme beziehungsweise der Anwendung bestimmt.
+
+## § 3 Style-/Komponenten-Abhängigkeiten
+
+Produktive Abhängigkeiten zwischen Style- und Komponenten-Packages (`nte-*`,
+`ntl-*`) sind grundsätzlich zu vermeiden. Gemeinsam benötigte, komponentenunabhängige
+Sass-Mixins gehören nach `@nextrap/style-shared`. Begründete Ausnahmen sind zulässig,
+z. B. einzelne Mixins für interne Shadow-DOM-Controls; reine Dev-, Demo- und
+Test-Abhängigkeiten sind zulässig und werden als `devDependencies` deklariert.
+Globale Styles und Aggregate materialisiert ausschließlich das Theme bzw. die App
+explizit einmal je Scope; sie werden nicht transitiv durch Komponenten oder andere
+Style-Packages eingebunden.

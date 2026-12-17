@@ -1,4 +1,4 @@
-@use '@nextrap/style-elements' as flow;
+@use '@nextrap/style-shared' as flow;
 
 // Nur Gallery-Items stylen, keine intern erzeugten Lightbox-Images.
 @mixin images() {
