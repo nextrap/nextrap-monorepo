@@ -61,9 +61,9 @@ describe('styleElements', () => {
   it('materializes shared flow classes exactly once in a composed theme', () => {
     const { css } = compileString(`
       @use 'index' as e;
-      @use '@nextrap/style-shared' as flow;
+      @use '@nextrap/style-flow' as flow;
       .theme {
-        @include flow.style-shared();
+        @include flow.style-flow();
         @include e.style-elements();
       }
     `, { loadPaths });

@@ -21,7 +21,7 @@
         "@nextrap/nt-core": "^2.0.0",
         "@nextrap/nte-card": "^2.0.0",
         "@nextrap/style-reset": "^2.0.0",
-        "@nextrap/style-shared": "^1.0.0",
+        "@nextrap/style-flow": "^1.0.0",
         "lit": "^3.3.1"
     },
     "type": "module",

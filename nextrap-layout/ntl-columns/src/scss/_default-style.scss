@@ -1,4 +1,4 @@
-@use '@nextrap/style-shared' as flow;
+@use '@nextrap/style-flow' as flow;
 
 // Der Caller bestimmt den Desktop-Gap; gestapelte Standardregionen folgen dem Text-Flow.
 @mixin default-style($gap: var(--nt-spacing-layout, 1rem), $gap-mobile: null,

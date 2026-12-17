@@ -21,8 +21,8 @@ Komponenten-Generatoren müssen diesen Vertrag bereits in ihren Templates erfül
 ## § 3 Style-/Komponenten-Abhängigkeiten
 
 Produktive Abhängigkeiten zwischen Style- und Komponenten-Packages (`nte-*`,
-`ntl-*`) sind grundsätzlich zu vermeiden. Gemeinsam benötigte, komponentenunabhängige
-Sass-Mixins gehören nach `@nextrap/style-shared`. Begründete Ausnahmen sind zulässig,
+`ntl-*`) sind grundsätzlich zu vermeiden. Gemeinsame Mixins für Content-,
+Section- und Slot-Abstände gehören nach `@nextrap/style-flow`. Begründete Ausnahmen sind zulässig,
 z. B. einzelne Mixins für interne Shadow-DOM-Controls; reine Dev-, Demo- und
 Test-Abhängigkeiten sind zulässig und werden als `devDependencies` deklariert.
 Globale Styles und Aggregate materialisiert ausschließlich das Theme bzw. die App

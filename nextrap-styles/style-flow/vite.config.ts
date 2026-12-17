@@ -7,10 +7,10 @@ import dts from 'vite-plugin-dts';
 
 export default defineConfig(() => ({
   root: __dirname,
-  cacheDir: '../../node_modules/.vite/nextrap-styles/style-shared',
+  cacheDir: '../../node_modules/.vite/nextrap-styles/style-flow',
   plugins: [
     nxViteTsPaths(),
-    nxCopyAssetsPlugin(['*.md', '*.scss', '**/*.scss', '.agents/**/*.md']),
+    nxCopyAssetsPlugin(['*.md', '*.svg', '*.scss', '**/*.scss', '.agents/**/*.md']),
     dts({
       entryRoot: '.',
       aliasesExclude: [/@nextrap\/.*/],
@@ -18,7 +18,7 @@ export default defineConfig(() => ({
     }),
   ],
   build: {
-    outDir: '../../dist/nextrap-styles/style-shared',
+    outDir: '../../dist/nextrap-styles/style-flow',
     emptyOutDir: true,
     reportCompressedSize: true,
     commonjsOptions: {
@@ -26,7 +26,7 @@ export default defineConfig(() => ({
     },
     lib: {
       entry: 'index.ts',
-      name: 'style-shared',
+      name: 'style-flow',
       fileName: 'index',
       formats: ['es' as const],
     },
@@ -42,7 +42,7 @@ export default defineConfig(() => ({
     include: ['{src,tests}/**/*.{test,spec}.{js,mjs,cjs,ts,mts,cts,jsx,tsx}'],
     reporters: ['default'],
     coverage: {
-      reportsDirectory: '../../coverage/nextrap-styles/style-shared',
+      reportsDirectory: '../../coverage/nextrap-styles/style-flow',
       provider: 'v8' as const,
     },
   },

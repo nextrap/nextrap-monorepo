@@ -1,4 +1,4 @@
-@use '@nextrap/style-shared' as flow;
+@use '@nextrap/style-flow' as flow;
 
 // Materialisiert die optionale globale Selector-Konfiguration und die visuelle Standardvariante am aufrufenden Element.
 @mixin default-style(

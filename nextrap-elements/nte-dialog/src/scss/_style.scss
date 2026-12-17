@@ -1,4 +1,4 @@
-@use '@nextrap/style-shared' as flow;
+@use '@nextrap/style-flow' as flow;
 
 @mixin style-default() {
   // Nur der Dialog-Content ist vertikaler Flow; Titel und Footer bleiben Controls.

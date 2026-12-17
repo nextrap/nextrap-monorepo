@@ -13,7 +13,7 @@ This document defines the repository-wide contract for current and future Nextra
 | `@nextrap/style-base` | Token-only: `--nt-*` custom properties, theme generation | CSS custom properties only — no visual rules |
 | `@nextrap/style-utils` | Atomic utility mixins/classes (spacing, display, flex, colors, …) | Single-property or tightly related property groups |
 | `@nextrap/style-elements` | Reusable visual element patterns | Multi-property patterns: prose, table, list-group, container |
-| `@nextrap/style-shared` | Shared Sass primitives | Content-, section- and slot-flow mixins; explicit class output |
+| `@nextrap/style-flow` | Shared Sass primitives | Content-, section- and slot-flow mixins; explicit class output |
 | `@nextrap/style-typography` | Base typographic rules (headings, body, links, …) | Global typographic defaults; prose via `style-elements` |
 | `style-button` (and future specialized) | Own a specific component/pattern | Follow same entry-point and mixin contract |
 | Web component SCSS (Shadow DOM) | Only minimal functional Shadow DOM styles | `@nextrap/style-reset` only; theming through `::part()` |
@@ -302,11 +302,11 @@ The exact same mixins that generate the default classes are reused here — no s
 - [ ] Modifier mixins do not silently include their base mixin.
 - [ ] Mixins do not hard-code their own root selector.
 - [ ] No private Sass imports from sibling packages (use `--nt-*` vars instead).
-- [ ] Shared mixins use `style-shared`; global class output has one theme owner.
+- [ ] Shared flow mixins use `style-flow`; global class output has one theme owner.
 - [ ] Justified component or dev-only dependencies follow the architecture contract.
 - [ ] `style-base` is not modified to add visual rules.
 - [ ] Package SCSS compiles cleanly with `sass`.
 
 ## Content Flow
 
-See [Content Flow: Spacing Contract](content-flow.md) for the shared `@nextrap/style-shared` APIs `content-flow()`, `section-flow()` and `slot-flow()`.
+See [Content Flow: Spacing Contract](content-flow.md) for the shared `@nextrap/style-flow` APIs `content-flow()`, `section-flow()` and `slot-flow()`.

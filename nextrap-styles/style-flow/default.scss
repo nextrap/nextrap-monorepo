@@ -1,4 +1,4 @@
 // Expliziter Einstieg für die gemeinsam nutzbaren Flow-Klassen.
-@use './index' as shared;
+@use './index' as flow;
 
-@include shared.style-shared();
+@include flow.style-flow();

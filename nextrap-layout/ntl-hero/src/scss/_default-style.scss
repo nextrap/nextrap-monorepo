@@ -1,4 +1,4 @@
-@use '@nextrap/style-shared' as flow;
+@use '@nextrap/style-flow' as flow;
 
 // Bindet die vollständige Hero-Baseline an den vom Theme gewählten style-Selektor.
 @mixin default-style(

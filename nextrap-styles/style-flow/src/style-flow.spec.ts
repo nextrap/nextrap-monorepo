@@ -4,7 +4,7 @@ import { compile, compileString } from 'sass-embedded';
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), '..');
 
-describe('styleShared', () => {
+describe('styleFlow', () => {
   // Der reine Mixin-Import darf keine globalen Styles erzeugen.
   it('keeps the Sass API free of CSS output', () => {
     expect(compile(join(packageRoot, 'index.scss')).css.trim()).toBe('');

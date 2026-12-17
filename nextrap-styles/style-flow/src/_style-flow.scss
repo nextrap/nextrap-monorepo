@@ -2,7 +2,7 @@
 @use './section-flow' as section;
 
 // Nur Theme/App registriert die gemeinsam nutzbaren Klassen im gewählten Scope.
-@mixin style-shared() {
+@mixin style-flow() {
   .content-flow { @include content.content-flow(); }
   .section-flow { @include section.section-flow(); }
 }

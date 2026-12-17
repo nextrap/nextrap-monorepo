@@ -1,6 +1,6 @@
 // @nextrap/style-elements — prose mixin
 // Provides .prose-compatible styling as a composable mixin.
-@use '@nextrap/style-shared' as flow;
+@use '@nextrap/style-flow' as flow;
 
 @mixin prose() {
   /* ====== Component CSS variables ====== */

@@ -1,4 +1,4 @@
-@use '@nextrap/style-shared' as flow;
+@use '@nextrap/style-flow' as flow;
 
 // Die Felder besitzen keinen Außenabstand; die Form ordnet sie im Text-Flow an.
 @mixin default-style($gap: var(--nt-spacing-text)) {

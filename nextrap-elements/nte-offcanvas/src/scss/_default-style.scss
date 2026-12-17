@@ -1,4 +1,4 @@
-@use '@nextrap/style-shared' as flow;
+@use '@nextrap/style-flow' as flow;
 
 // Bezieht die Standardfläche aus Style Base; visuelle Overrides haben genau eine Komponentenvariable.
 @mixin default-style(

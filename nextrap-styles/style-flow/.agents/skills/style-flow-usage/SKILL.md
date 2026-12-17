@@ -1,5 +1,5 @@
 ---
-name: style-shared-usage
+name: style-flow-usage
 description: Verwendung der Nextrap Content- und Section-Flow-Klassen.
 ---
 
@@ -17,4 +17,4 @@ Korrektur-Margins für den normalen Content-Rhythmus ergänzen.
 </div>
 ```
 
-Sass-Komposition: [style-shared-theming](../style-shared-theming/SKILL.md).
+Sass-Komposition: [style-flow-theming](../style-flow-theming/SKILL.md).
