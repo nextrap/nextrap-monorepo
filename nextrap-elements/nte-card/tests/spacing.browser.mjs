@@ -27,7 +27,7 @@ const css = compile(`
   .theme-test nte-card.header-inline { @include card.with-region-bleed(header, inline); }
   .theme-test nte-card.overlay-mixin { @include card.with-image-overlay(); }
 `);
-for (const name of ['with-image-overlay','with-image-fullsize','with-region-bleed','with-image-bleed','with-header-bleed','with-content-bleed','with-footer-bleed']) {
+for (const name of ['with-image-overlay','with-image-fullsize','with-image-bleed','with-header-bleed','with-content-bleed','with-footer-bleed']) {
   assert.ok(css.includes(`.theme-test nte-card.style-default.${name}`), name);
 }
 // Vite lädt die echten TS-Quellen. Der Inline-Sass-Adapter erlaubt dieselben Prüfungen mit Dart oder JS Sass.
@@ -144,7 +144,7 @@ try {
             el.remove(); cases++;
           }
         }
-        for (const variant of ['with-image-overlay', 'img-overlay', 'overlay-mixin']) for (let mask=0;mask<16;mask++) {
+        for (const variant of ['with-image-overlay', 'overlay-mixin']) for (let mask=0;mask<16;mask++) {
           const el=make(mask,variant,gap,linked); await settle(el);
           const sr=el.shadowRoot, wr=sr.getElementById('wrapper').getBoundingClientRect();
           if (mask&1) {

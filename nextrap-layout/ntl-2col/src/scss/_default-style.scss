@@ -1,3 +1,4 @@
+@use 'modes';
 @use '@nextrap/style-flow' as flow;
 @use 'with-image-auto-objectfit' as image-auto-objectfit;
 @use 'with-justify' as justify;
@@ -38,7 +39,7 @@
   }
   @if $gap-mobile == 0 { $gap-mobile: 0px; }
   --gap-mobile: #{$gap-mobile};
-  &[mode='mobile'] { --gap: var(--gap-mobile); }
+  &#{modes.$mobile} { --gap: var(--gap-mobile); }
 
   // Header und Footer besitzen den gleichen Anschlussabstand wie die sichtbaren Regionen.
   &::part(container) {
@@ -57,7 +58,7 @@
   @include wrapper-bg.with-wrapper-bg-color($wrapper-bg-color);
 
   @if ($justify != none) {
-    @include justify.with-justify($justify);
+    @include justify.is-aligned($justify);
   }
 
   @if ($aspectRatio != none) {

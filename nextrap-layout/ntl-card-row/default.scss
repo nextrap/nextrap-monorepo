@@ -3,8 +3,3 @@
 .style-default {
   @include mixin.default-style();
 }
-
-.footer-separators,
-.style-footer {
-  @include mixin.with-footer-separators();
-}

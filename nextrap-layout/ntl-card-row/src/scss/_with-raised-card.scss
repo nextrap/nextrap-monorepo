@@ -1,4 +1,4 @@
-@mixin with-raised-card(
+@mixin is-highlighted(
   $scale: 1.05,
   $shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15),
   $transition: (

@@ -161,7 +161,7 @@ describe('NteInput', () => {
 
       // Ein leeres Label reserviert im Standardlayout die erste Spalte;
       // mit compact wird der leere Bereich per Theme-CSS platzsparend ausgeblendet.
-      element.classList.add('compact');
+      element.classList.add('is-compact');
       expect(element.shadowRoot!.querySelector<HTMLElement>('[part="label"]')).toBe(emptyLabel);
 
       element.removeAttribute('label');

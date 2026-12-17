@@ -5,8 +5,8 @@
 `nte-input` separates the visual baseline from optional modifiers.
 
 - A theme/style owns control geometry, spacing, colors, borders and state presentation.
-- A modifier such as `hoverlabel` may add behavior or positioning, but must not silently replace theme-owned control geometry.
-- Existing `.default` and `.carbon` selectors are legacy public selectors. New style variants follow the repository contract and use exactly one `style-*` class.
+- A modifier such as `with-hoverlabel` may add behavior or positioning, but must not silently replace theme-owned control geometry.
+- Use one base style per field, either `.style-default` or `.style-carbon`.
 - Feature modifiers remain independently composable. New modifier names use `with-*` where a public class is introduced.
 
 ## Theme and modifier compatibility
@@ -17,7 +17,7 @@ Theme-dependent modifier values must be explicit and machine-readable. A modifie
 2. **Allowed when automatic composition is impossible:** the modifier selector is explicitly scoped to the supported `style-*` variant(s).
 3. **Not allowed:** a generic modifier overrides dimensions, padding, colors or other baseline values with constants chosen for one theme and thereby changes another theme as a side effect.
 
-`hoverlabel` follows the preferred model. The active input theme exports `--nte-input-control-padding-x` and `--nte-input-hoverlabel-background`; the floating-label mixin consumes them and only owns label positioning. It must not change control height or vertical input padding.
+`with-hoverlabel` follows the preferred model. The active input theme exports `--nte-input-control-padding-x` and `--nte-input-hoverlabel-background`; the floating-label mixin consumes them and only owns label positioning. It must not change control height or vertical input padding.
 
 ## Dark-theme contract
 

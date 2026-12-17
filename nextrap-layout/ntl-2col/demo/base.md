@@ -57,17 +57,17 @@ Der Hauptinhalt steht links und teilt sich den verfügbaren Platz mit der Aside-
 
 
 ## Spalteninhalte oben ausrichten
-{: layout="ntl-2col.with-justify-top" section-style="--cols: 7;"}
+{: layout="ntl-2col.is-aligned-top" section-style="--cols: 7;"}
 
-`.with-justify-top` setzt die Inhalte beider Spalten an den oberen Rand. Das eignet sich besonders, wenn eine Spalte deutlich länger ist und beide Inhalte gemeinsam beginnen sollen.
+`.is-aligned-top` setzt die Inhalte beider Spalten an den oberen Rand. Das eignet sich besonders, wenn eine Spalte deutlich länger ist und beide Inhalte gemeinsam beginnen sollen.
 
 ![alt](https://placehold.co/600x400?text=Main+Top)
 
 
 ## Spalteninhalte unten ausrichten
-{: layout="ntl-2col.with-justify-bottom" section-style="--cols: 7;"}
+{: layout="ntl-2col.is-aligned-bottom" section-style="--cols: 7;"}
 
-`.with-justify-bottom` setzt die Inhalte beider Spalten an den unteren Rand. Nutze diese Variante bewusst für eine Komposition mit gemeinsamer Unterkante.
+`.is-aligned-bottom` setzt die Inhalte beider Spalten an den unteren Rand. Nutze diese Variante bewusst für eine Komposition mit gemeinsamer Unterkante.
 
 ![alt](https://placehold.co/600x400?text=Main+Bottom)
 
@@ -75,7 +75,7 @@ Der Hauptinhalt steht links und teilt sich den verfügbaren Platz mit der Aside-
 ## Sticky Main bei langer Aside-Spalte
 {: layout="ntl-2col.with-main-sticky-top.bg-light" section-style="--cols: 5; --main-sticky-top: var(--nt-spacing-layout);"}
 
-Dieser kurze Main-Content bleibt auf Desktop am oberen Viewport-Rand sichtbar, solange die längere Aside-Spalte durchlaufen wird. Das ist bei einer langen Aside-Spalte die bewegte Alternative zu `.with-justify-top`; mobil verhält sich das Layout normal.
+Dieser kurze Main-Content bleibt auf Desktop am oberen Viewport-Rand sichtbar, solange die längere Aside-Spalte durchlaufen wird. Das ist bei einer langen Aside-Spalte die bewegte Alternative zu `.is-aligned-top`; mobil verhält sich das Layout normal.
 
 ---
 {: layout=".aside" style="min-height: 140vh;"}
@@ -88,17 +88,17 @@ Weitere Inhalte können hier als normale Absätze, Listen oder andere Kramdown-E
 
 
 ## Primary Background + Reverse Desktop
-{: layout="ntl-2col.bg-primary.reverse-desktop" section-style="--cols: 7;"}
+{: layout="ntl-2col.bg-primary.is-reversed-desktop" section-style="--cols: 7;"}
 
-Dieses Beispiel kombiniert `.bg-primary` mit `.reverse-desktop`. Auf Desktop werden Haupt- und Aside-Spalte umgedreht; mobil bleibt die normale Reihenfolge erhalten.
+Dieses Beispiel kombiniert `.bg-primary` mit `.is-reversed-desktop`. Auf Desktop werden Haupt- und Aside-Spalte umgedreht; mobil bleibt die normale Reihenfolge erhalten.
 
 ![alt](https://placehold.co/600x400?text=Reverse+Desktop)
 
 
 ## Reverse auf allen Breakpoints
-{: layout="ntl-2col.bg-light.reverse" section-style="--cols: 7;"}
+{: layout="ntl-2col.bg-light.is-reversed" section-style="--cols: 7;"}
 
-Dieses Beispiel verwendet `.reverse`. Die Reihenfolge wird sowohl mobil als auch auf Desktop umgedreht.
+Dieses Beispiel verwendet `.is-reversed`. Die Reihenfolge wird sowohl mobil als auch auf Desktop umgedreht.
 
 ![alt](https://placehold.co/600x400?text=Reverse)
 
@@ -136,17 +136,17 @@ Dieses zweite Beispiel innerhalb derselben `.alternating`-Gruppe wechselt die Sp
 {: layout="1;"}
 
 ## Breakout rechts
-{: layout="ntl-2col.breakout-end"}
+{: layout="ntl-2col.with-breakout-end"}
 
-Dieses Beispiel verwendet `.breakout-end`. Die rechte Spalte kann dadurch optisch bis zum rechten Viewport-Rand ausbrechen, während die restliche Struktur im Container bleibt.
+Dieses Beispiel verwendet `.with-breakout-end`. Die rechte Spalte kann dadurch optisch bis zum rechten Viewport-Rand ausbrechen, während die restliche Struktur im Container bleibt.
 
 ![alt](https://placehold.co/600x400?text=Hello+World)
 
 
 ## Breakout links
-{: layout="ntl-2col.breakout-start"}
+{: layout="ntl-2col.with-breakout-start"}
 
-Dieses Beispiel verwendet `.breakout-start`. Die linke Spalte kann dadurch optisch bis zum linken Viewport-Rand ausbrechen.
+Dieses Beispiel verwendet `.with-breakout-start`. Die linke Spalte kann dadurch optisch bis zum linken Viewport-Rand ausbrechen.
 
 ![alt](https://placehold.co/600x400?text=Hello+World)
 
@@ -204,7 +204,7 @@ Der Text bleibt im normalen Container. Nur das Bild erweitert die linke Spalte b
 
 
 ## Nur mobil umkehren
-{: layout="ntl-2col.with-mobile-reverse" section-style="--inner-padding: 24px; --gap: 16px;"}
+{: layout="ntl-2col.is-reversed-mobile" section-style="--inner-padding: 24px; --gap: 16px;"}
 
 Main bleibt auf Desktop links. Mobil steht Aside zuerst; außen bleiben 24px und dazwischen 16px.
 
@@ -214,7 +214,7 @@ Main bleibt auf Desktop links. Mobil steht Aside zuerst; außen bleiben 24px und
 Diese zweite Region wird ausschließlich im Mobile-Modus vor Main angezeigt.
 
 ## Nur auf Desktop umkehren
-{: layout="ntl-2col.with-desktop-reverse" section-style="--inner-padding: 24px; --gap: 16px;"}
+{: layout="ntl-2col.is-reversed-desktop" section-style="--inner-padding: 24px; --gap: 16px;"}
 
 Mobil bleibt Main zuerst. Auf Desktop steht Aside links; der Randabstand bleibt unabhängig von der Reihenfolge.
 
@@ -226,7 +226,7 @@ Diese zweite Region wird ausschließlich im Desktop-Modus vor Main angezeigt.
 
 ### Automatische Helper: Main-Ausrichtung
 
-<ntl-2col class="style-default with-alternating with-main-text-center with-main-bottom" style="--inner-padding:24px; --gap:16px">
+<ntl-2col class="style-default is-alternating is-main-text-center is-main-bottom" style="--inner-padding:24px; --gap:16px">
   <p>Mittiger Text, vertikal unten. Alle Helper kommen aus default-style().</p>
   <div slot="aside" style="min-height:220px">Aside bleibt unabhängig ausgerichtet.</div>
 </ntl-2col>

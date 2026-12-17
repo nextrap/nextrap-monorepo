@@ -15,11 +15,11 @@ Der Hauptinhalt bleibt in `main`.
 
 ## Überschrift als linke Spalte
 
-Bevorzugt wird die Überschrift `aside` zugeordnet. `.reverse` setzt sie im Desktop-Modus nach links und mobil vor `main`.
+Bevorzugt wird die Überschrift `aside` zugeordnet. `.is-reversed` setzt sie im Desktop-Modus nach links und mobil vor `main`.
 
 ```markdown
 ## Behandlungsschwerpunkt
-{: layout="ntl-2col.reverse" .aside section-style="--cols: 8;"}
+{: layout="ntl-2col.is-reversed" .aside section-style="--cols: 8;"}
 
 Der Hauptinhalt bleibt in `main`.
 ```

@@ -30,7 +30,7 @@ For content pages where inline JavaScript should be avoided, prefer the launcher
 ## Launcher / opener
 
 ```html
-<nte-dialog class="size-lg with-shadow">
+<nte-dialog class="is-lg with-shadow">
   <button class="launcher btn btn-primary">Open details</button>
   <h2>Product details</h2>
   <p>This content is only visible while the dialog is open.</p>
@@ -54,7 +54,7 @@ Explicit slots are also supported:
 ```html
 <a href="#modal:contact">Open contact dialog</a>
 
-<nte-dialog id="contact" anchor class="size-md">
+<nte-dialog id="contact" anchor class="is-md">
   <h2>Contact</h2>
   <p>Contact information goes here.</p>
 </nte-dialog>
@@ -67,7 +67,7 @@ An explicit anchor string takes precedence over `id`.
 ```html
 <a href="#modal:pricing">Show pricing details</a>
 
-<nte-dialog id="internal-pricing-dialog" anchor="pricing" class="size-lg">
+<nte-dialog id="internal-pricing-dialog" anchor="pricing" class="is-lg">
   <h2>Pricing</h2>
   <p>The public URL uses <code>#modal:pricing</code>, not the element id.</p>
 </nte-dialog>
@@ -96,7 +96,7 @@ An explicit anchor string takes precedence over `id`.
 ## Styling presets and modifiers
 
 ```html
-<nte-dialog class="style-highlighted size-xl without-shadow">
+<nte-dialog class="style-highlighted is-xl is-shadowless">
   <button class="launcher">Open highlighted dialog</button>
   <h2>Highlighted dialog</h2>
   <p>This uses the same visual API that is also available as Sass mixins.</p>
@@ -108,7 +108,7 @@ An explicit anchor string takes precedence over `id`.
 
 .product-dialog {
   @include dialog.style-default();
-  @include dialog.size-lg();
+  @include dialog.is-lg();
   @include dialog.with-shadow();
 }
 ```

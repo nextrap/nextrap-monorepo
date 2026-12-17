@@ -15,9 +15,9 @@ Diese Demo zeigt `ntl-card-row` als responsives Card-Row-Layout. Direkte `sectio
 Content 1
 
 ### Col 2
-{: layout="nte-card.highlight" section-style="--cols: 6;"}
+{: layout="nte-card.is-highlighted" section-style="--cols: 6;"}
 
-Diese Card nutzt die `.highlight` Modifier-Klasse. Einzelne Cards können über `--cols` breiter gesetzt werden.
+Diese Card nutzt die `.is-highlighted` Modifier-Klasse. Einzelne Cards können über `--cols` breiter gesetzt werden.
 
 ### Col 3
 {: layout="nte-card"}
@@ -107,7 +107,7 @@ Text
 Text
 
 ### Col 2
-{: section-style="--cols: 6;" .highlight}
+{: section-style="--cols: 6;" .is-highlighted}
 
 Diese Card nimmt im Desktop-Modus sechs von zwölf Spalten ein.
 

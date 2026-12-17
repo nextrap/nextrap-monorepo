@@ -38,5 +38,5 @@ ntl-2col {
 }
 
 .alternating ntl-2col {
-  @include ntl2col.with-alternating();
+  @include ntl2col.is-alternating();
 }

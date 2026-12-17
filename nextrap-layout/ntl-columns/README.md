@@ -14,7 +14,7 @@ Klassen `@trunkjs/responsive` und einen umgebenden `tj-responsive` bereit.
 
 ```markdown
 # Seitenlayout
-{: layout="ntl-columns" section-class="lg:desktop xxl:preserve-empty" section-style="--center-cols: 6;"}
+{: layout="ntl-columns" section-class="lg:is-desktop xxl:with-empty-columns" section-style="--center-cols: 6;"}
 
 ## Hauptinhalt
 
@@ -32,12 +32,12 @@ Zusätzliche Informationen.
 - Ohne explizite Klasse schaltet `--breakpoint` (Default `lg`) automatisch
   zwischen gestapeltem Mobile- und horizontalem Desktop-Layout um.
   Zwei Werte wie `md, xl` ergeben zusätzlich `mode="tablet"` (gestapelt).
-- `desktop` erzwingt horizontale Spalten, `mobile` erzwingt gestapelte
-  Spalten; `mobile` hat Vorrang, falls beide Klassen gesetzt sind.
-- `reverse`: kehrt die sichtbare Reihenfolge auf beiden Achsen um.
-- `preserve-empty`: behält auch leere Regionen bei.
+- `is-desktop` erzwingt horizontale Spalten, `is-mobile` erzwingt gestapelte
+  Spalten; `is-mobile` hat Vorrang, falls beide Klassen gesetzt sind.
+- `is-reversed`: kehrt die sichtbare Reihenfolge auf beiden Achsen um.
+- `with-empty-columns`: behält auch leere Regionen bei.
 - Eine Region mit ausschließlich `d-none`-Elementen wird ausgeblendet,
-  sofern kein `preserve-empty` gesetzt ist. Verwende elementbasierte Inhalte.
+  sofern kein `with-empty-columns` gesetzt ist. Verwende elementbasierte Inhalte.
 - `--start-cols`, `--center-cols` und `--end-cols` am Layout setzen die
   Spaltengewichte (Defaults 4:6:4). `--grid-cols` am Part überschreibt sie.
 
@@ -48,7 +48,7 @@ Abzug der Abstände normiert. Sie sind keine festen Zwölftel: 4+6+4 ergibt
 14. Bei eigenen Gewichten 2:8:2 entspricht die Aufteilung einem Zwölfer-Raster.
 Verschwindet eine Region, teilen die verbleibenden Regionen den Platz
 proportional. Mit nur Center erhält dieser 100 %.
-Ein leerer Start-Slot wird mit `lg:desktop xxl:preserve-empty` erst ab XXL
+Ein leerer Start-Slot wird mit `lg:is-desktop xxl:with-empty-columns` erst ab XXL
 als Platzhalter beibehalten.
 
 `d-none` gilt für direkt zugewiesene Elemente; andere Klassen wie `hidden`
@@ -56,7 +56,7 @@ sind kein Signal zum Entfernen der Region. CSS reagiert auf Klassenänderungen,
 SlotVisibility auf Slotwechsel. Bei gemischtem rohem Text und ausgeblendeten
 Elementen im Default-Slot kann CSS den Text nicht als eigenes Kind prüfen;
 verwende deshalb HTML-Elemente beziehungsweise Content-Pane-Abschnitte.
-`preserve-empty` erhält die Region, macht aber `d-none` nicht sichtbar.
+`with-empty-columns` erhält die Region, macht aber `d-none` nicht sichtbar.
 Reverse ändert die visuelle, nicht die DOM- oder Tab-Reihenfolge.
 
 ## Theming

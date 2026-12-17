@@ -29,7 +29,7 @@
                     "description": "Default card-row styling from default.scss."
                 },
                 {
-                    "name": "highlight",
+                    "name": "is-highlighted",
                     "description": "Raised card modifier for direct nte-card children."
                 },
                 {
@@ -45,12 +45,8 @@
                     "description": "Enables the opt-in native horizontal card flow in mobile mode; desktop keeps the 12-column layout."
                 },
                 {
-                    "name": "footer-separators",
+                    "name": "with-footer-separators",
                     "description": "Adds desktop separators between direct nte-card children."
-                },
-                {
-                    "name": "style-footer",
-                    "description": "Legacy alias for footer-separators."
                 }
             ],
             "properties": [

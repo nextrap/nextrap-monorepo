@@ -21,7 +21,7 @@ Dieser Inhalt steht mobil vor Center (Gewicht 4).
 Die Klasse aside weist den Inhalt automatisch End zu (Gewicht 4).
 
 ## 2. Reverse
-{: layout="ntl-columns" section-class="xl:reverse" section-style="--breakpoint: md, xl;"}
+{: layout="ntl-columns" section-class="xl:is-reversed" section-style="--breakpoint: md, xl;"}
 
 ### Center
 
@@ -39,11 +39,11 @@ Normalerweise links oder oben.
 Normalerweise rechts oder unten.
 
 ## 3. Leere Start-Spalte erst ab XXL beibehalten
-{: layout="ntl-columns" section-class="lg:desktop xxl:preserve-empty" section-style="--breakpoint: xxl;"}
+{: layout="ntl-columns" section-class="lg:is-desktop xxl:with-empty-columns" section-style="--breakpoint: xxl;"}
 
 ### Center
 
-Mobil steht Center über End. Die Klasse `lg:desktop` überschreibt den
+Mobil steht Center über End. Die Klasse `lg:is-desktop` überschreibt den
 auf XXL gesetzten automatischen Breakpoint. Ab LG teilen sich die Regionen die Breite
 im Verhältnis 6:4. Ab XXL bleibt Start zusätzlich als leerer Platzhalter.
 
@@ -53,7 +53,7 @@ im Verhältnis 6:4. Ab XXL bleibt Start zusätzlich als leerer Platzhalter.
 Diese Hinweisbox bleibt auf allen Breakpoints sichtbar.
 
 ## 4. Responsive Sichtbarkeit und eigene Gewichte
-{: layout="ntl-columns" section-class="lg:desktop" section-style="--start-cols: 2; --center-cols: 8; --end-cols: 2;"}
+{: layout="ntl-columns" section-class="lg:is-desktop" section-style="--start-cols: 2; --center-cols: 8; --end-cols: 2;"}
 
 ### Center
 
@@ -71,7 +71,7 @@ Der End-Slot erhält Gewicht 2. Ab XL wird seine Breite gemeinsam mit
 Center neu verteilt.
 
 ## 5. Ausschließlich Center
-{: layout="ntl-columns" section-class="desktop"}
+{: layout="ntl-columns" section-class="is-desktop"}
 
 ### Hauptinhalt
 

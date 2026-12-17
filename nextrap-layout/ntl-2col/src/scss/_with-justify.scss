@@ -1,10 +1,19 @@
-@mixin with-justify($justify: center) {
-  &[mode='desktop'] {
-    &::part(main),
+@use 'modes';
+@mixin is-aligned($justify: center) {
+  &#{modes.$desktop} {
     &::part(aside) {
       display: flex;
       flex-direction: column;
+    }
+    &::part(main),
+    &::part(aside) {
       justify-content: $justify;
     }
   }
 }
+
+@mixin is-centered() { @include is-aligned(center); }
+
+@mixin is-aligned-top() { @include is-aligned(flex-start); }
+
+@mixin is-aligned-bottom() { @include is-aligned(flex-end); }

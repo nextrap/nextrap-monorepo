@@ -17,7 +17,7 @@ Behalte beim Seaming standardmäßig die eingebaute Content-Zuordnung bei:
 - `header` und `footer` liegen außerhalb des `wrapper` und bleiben über die volle Containerbreite.
 - Verschiebe `header`, `wrapper` oder `footer` nicht per Grid oder Flex in nebeneinanderliegende Spalten.
 
-Soll nur eine Überschrift links beziehungsweise seitlich stehen, ordne sie `aside` zu und verwende die vorhandene `.reverse`- beziehungsweise `.reverse-desktop`-Funktion. Erstelle dafür keine eigene `style-header-left`-Variante. Weitere Inhalte derselben Seitenspalte werden ebenfalls `aside` zugeordnet; der Hauptinhalt bleibt dadurch unabhängig in `main` erweiterbar.
+Soll nur eine Überschrift links beziehungsweise seitlich stehen, ordne sie `aside` zu und verwende die vorhandene `.is-reversed`- beziehungsweise `.is-reversed-desktop`-Funktion. Erstelle dafür keine eigene `style-header-left`-Variante. Weitere Inhalte derselben Seitenspalte werden ebenfalls `aside` zugeordnet; der Hauptinhalt bleibt dadurch unabhängig in `main` erweiterbar.
 
 Weiche von der Standardzuordnung nur für eine ausdrücklich verlangte, wiederverwendbare Sonderkomposition ab. Prüfe dabei immer die mobile Lesereihenfolge.
 
@@ -25,7 +25,7 @@ Entwickler sagen teilweise `header` oder `footer`, meinen aber `top` oder `botto
 
 ## Ausnahme: Content-Zuordnung im Theme überschreiben
 
-Die automatischen Selektoren der benannten Slots können über CSS-Variablen ersetzt werden. Verwende diese Möglichkeit ausschließlich für eine ausdrücklich freigegebene, wiederverwendbare Sonderkomposition. Hole vor jeder Nutzung die Erlaubnis des Users ein. Normale Content-Zuordnung, `.reverse`, `.reverse-desktop`, Parts und CSS-Layout haben Vorrang.
+Die automatischen Selektoren der benannten Slots können über CSS-Variablen ersetzt werden. Verwende diese Möglichkeit ausschließlich für eine ausdrücklich freigegebene, wiederverwendbare Sonderkomposition. Hole vor jeder Nutzung die Erlaubnis des Users ein. Normale Content-Zuordnung, `.is-reversed`, `.is-reversed-desktop`, Parts und CSS-Layout haben Vorrang.
 
 | Zielbereich | Selektorvariable |
 |---|---|
@@ -71,7 +71,7 @@ Erstelle keine zusätzliche `style-*`-Variante nur für konfigurierbare Eigensch
 | Spaltenbreite | `--cols` pro Instanz, in Content Pane über `section-style` |
 | Abstand zu anderen Layouts | Theme-Content-Flow mit `--nt-spacing-section` |
 | Section-Fläche | `.surface-*` für Fläche und passende Textfarben; `.bg-*` für reinen Background |
-| Reverse oder Breakout | vorhandene Modifier wie `.reverse`, `.reverse-desktop`, `.breakout-start`, `.breakout-end` |
+| Reverse oder Breakout | vorhandene Modifier wie `.is-reversed`, `.is-reversed-desktop`, `.with-breakout-start`, `.with-breakout-end` |
 | Vertikale Ausrichtung | nicht in die gemeinsame Standard-Baseline einbauen; nur bei Bedarf explizit im Theme setzen – bevorzugt direkt in der jeweiligen `style-*`-Variante über `::part(main)` und bei Bedarf `::part(aside)`, alternativ bewusst über eine Modifier-Class |
 | Sticky Main | `.with-main-sticky-top`; Offset über `--main-sticky-top` |
 | Wrapper-Background | `default-style($wrapper-bg-color: ...)` oder `with-wrapper-bg-color()` |
@@ -90,11 +90,11 @@ Wichtige Layoutvariablen: `--breakpoint`, `--cols`, `--container-width`, `--gap`
 | Mixin | Zweck |
 |---|---|
 | `default-style()` | Vollständige visuelle Baseline |
-| `with-reverse()` | `main` und `aside` umkehren |
-| `with-alternating()` | Aufeinanderfolgende Layouts alternieren |
+| `is-reversed()` | `main` und `aside` umkehren |
+| `is-alternating()` | Aufeinanderfolgende Layouts alternieren |
 | `with-breakout-start()` / `with-breakout-end()` | Spalte zum Viewport-Rand erweitern |
 | `with-image-auto-objectfit()` | Automatische Aside-Bilder einpassen |
-| `with-justify($justify)` | vorhandenes Legacy-Mixin; nicht Teil der empfohlenen Standard-Baseline. Nur bewusst und explizit verwenden, wenn eine Modifier-Class oder eine projektweite Opt-in-Lösung gewünscht ist |
+| `is-aligned($justify)` | parametrisiertes Mixin; nicht Teil der empfohlenen Standard-Baseline. Nur bewusst und explizit verwenden, wenn eine Modifier-Class oder eine projektweite Opt-in-Lösung gewünscht ist |
 | `with-main-sticky-top($top)` | Kurzen Main-Content auf Desktop im Viewport halten |
 | `with-background-and-divider()` | Hintergrund und Spaltentrenner |
 | `with-wrapper-bg-color()` | Wrapper-Hintergrund setzen |

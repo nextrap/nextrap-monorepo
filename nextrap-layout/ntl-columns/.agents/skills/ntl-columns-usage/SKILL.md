@@ -13,7 +13,7 @@ Klassen `@trunkjs/responsive` und einen umgebenden `tj-responsive` bereit.
 
 ```markdown
 # Seitenlayout
-{: layout="ntl-columns" section-class="lg:desktop xxl:preserve-empty" section-style="--center-cols: 6;"}
+{: layout="ntl-columns" section-class="lg:is-desktop xxl:with-empty-columns" section-style="--center-cols: 6;"}
 
 ## Hauptinhalt
 
@@ -31,12 +31,12 @@ Zusätzliche Informationen.
 - Ohne explizite Klasse schaltet `--breakpoint` (Default `lg`) automatisch
   zwischen gestapeltem Mobile- und horizontalem Desktop-Layout um.
   Zwei Werte wie `md, xl` ergeben zusätzlich `mode="tablet"` (gestapelt).
-- `desktop` erzwingt horizontale Spalten, `mobile` erzwingt gestapelte
-  Spalten; `mobile` hat Vorrang, falls beide Klassen gesetzt sind.
-- `reverse`: kehrt die sichtbare Reihenfolge auf beiden Achsen um.
-- `preserve-empty`: behält auch leere Regionen bei.
+- `is-desktop` erzwingt horizontale Spalten, `is-mobile` erzwingt gestapelte
+  Spalten; `is-mobile` hat Vorrang, falls beide Klassen gesetzt sind.
+- `is-reversed`: kehrt die sichtbare Reihenfolge auf beiden Achsen um.
+- `with-empty-columns`: behält auch leere Regionen bei.
 - Eine Region mit ausschließlich `d-none`-Elementen wird ausgeblendet,
-  sofern kein `preserve-empty` gesetzt ist. Verwende elementbasierte Inhalte.
+  sofern kein `with-empty-columns` gesetzt ist. Verwende elementbasierte Inhalte.
 - `--start-cols`, `--center-cols` und `--end-cols` am Layout setzen die
   Spaltengewichte (Defaults 4:6:4). `--grid-cols` am Part überschreibt sie.
 

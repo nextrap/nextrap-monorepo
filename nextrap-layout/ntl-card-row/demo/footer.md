@@ -1,12 +1,12 @@
 # Footer row
 {: layout="1;.container"}
 
-Die Footer-Variante nutzt `.footer-separators`. Im Desktop-Modus erhalten die Cards Trennlinien; mobil stehen sie ohne vertikale Separatoren untereinander.
+Die Footer-Variante nutzt `.with-footer-separators`. Im Desktop-Modus erhalten die Cards Trennlinien; mobil stehen sie ohne vertikale Separatoren untereinander.
 
 <div style="height: 40vh; width: 100%"></div>
 
 ---
-{: layout="ntl-card-row.footer-separators" section-style="--cols: 3;"}
+{: layout="ntl-card-row.with-footer-separators" section-style="--cols: 3;"}
 
 ---
 {: layout="nte-card" }

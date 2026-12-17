@@ -11,4 +11,4 @@ Use this skill only for theme SCSS. For markup and behavior, use `nte-accordion-
 - `with-details-end()` — Places the summary after the content. See the [Sass source](../../src/scss/_with-details-end.scss).
 - `with-marker-start()` — Places the marker before the title. See the [Markdown accordion demo](../../demo/01-accordion.md).
 - `with-marker-plus()` — Uses plus/minus marker icons. See the [Markdown accordion demo](../../demo/01-accordion.md).
-- `with-modifier-classes()` — Maps the shipped `.details-end`, `.marker-start`, and `.marker-plus` modifier classes to their mixins. Compose the baseline on one `style-*` class and keep functional layout behavior intact.
+- `with-modifier-classes()` — Maps the shipped `.with-details-end`, `.with-marker-start`, and `.with-marker-plus` modifier classes to their mixins. Compose the baseline on one `style-*` class and keep functional layout behavior intact.

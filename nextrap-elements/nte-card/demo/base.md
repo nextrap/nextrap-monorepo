@@ -20,19 +20,19 @@ Default card with automatic image assignment. The image area uses the default `1
 
 The same default card, but the image area is controlled with `--aspect-ratio: 1 / 1`.
 
-### img-fullsize
-{: layout="nte-card.col-3.img-fullsize" }
+### with-image-fullsize
+{: layout="nte-card.col-3.with-image-fullsize" }
 
 ![Bild1](https://picsum.photos/200/400)
 
-The `.img-fullsize` variant disables the fixed image aspect ratio. The image keeps its natural rendered height.
+The `.with-image-fullsize` variant disables the fixed image aspect ratio. The image keeps its natural rendered height.
 
-### img-overlay
-{: layout="nte-card.col-3.img-overlay" }
+### with-image-overlay
+{: layout="nte-card.col-3.with-image-overlay" }
 
 ![Bild1](https://picsum.photos/200/400)
 
-The `.img-overlay` variant renders image and content on the same grid layer. The content overlays the image area and uses the overlay gradient part.
+The `.with-image-overlay` variant renders image and content on the same grid layer. The content overlays the image area and uses the overlay gradient part.
 
 ## Variants 2
 {: layout=".row"}

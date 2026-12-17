@@ -36,7 +36,7 @@ Parts: `header`, `gallery`, `lightbox`, `lightbox-image`,
 | `--row-height` | 12rem (Justified) |
 | `--nt-border-radius` | 0 |
 
-Mobile bleibt einspaltig. `.mobile` erzwingt Mobile, `.desktop`
+Mobile bleibt einspaltig. `.is-mobile` erzwingt Mobile, `.is-desktop`
 Desktop; ohne Override entscheidet der reflektierte Mode. Keine eigenen
 Viewport-Queries für Layout-Breakpoints. Hover-Bewegung respektiert
 `prefers-reduced-motion`.

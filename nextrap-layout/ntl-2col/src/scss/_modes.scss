@@ -1,0 +1,4 @@
+// Explizite Klassen haben Vorrang vor der automatischen Containerbreite.
+$mobile: ":is(.is-mobile, :not(.is-tablet, .is-desktop, [mode='tablet'], [mode='desktop']))";
+$tablet: ":is(.is-tablet, [mode='tablet']:not(.is-mobile, .is-desktop))";
+$desktop: ":is(.is-desktop, [mode='desktop']:not(.is-mobile, .is-tablet))";

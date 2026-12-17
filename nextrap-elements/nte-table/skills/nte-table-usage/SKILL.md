@@ -10,7 +10,7 @@ Use this skill for markup and component API. For theme SCSS, use `nte-table-them
 - Provide exactly one direct rectangular `<table>`; avoid `colspan`/`rowspan`.
 - Set widths, visibility and stable identifiers on header cells with `data-width`, `hidden`/`data-hidden`, and `data-column-id`. Width inputs are resolved and fixed in pixels.
 - `data-width` akzeptiert Pixel, Prozent vom Platz nach festen Pixelspalten und gewichtete `fr`-Anteile; ohne Angabe gilt `1fr`. `data-min-width`/`data-max-width` begrenzen Layout und Resizing. Viewport-Änderungen verteilen neu. Manuelle Breiten werden Pixelwerte. Nur nicht verteilbarer Rest geht an die nicht-semantische CSS-Füllzelle.
-- Use `selected`, `highlight`, semantic `highlight-*`, or `border-free` on a header cell to propagate that state to its column. Use the same highlight/selected classes directly on body rows for row styling.
+- Use `is-selected`, `is-highlighted-primary`, semantic `highlight-*`, or `is-borderless` on a header cell to propagate that state to its column. Use the same highlight/selected classes directly on body rows for row styling.
 - Put sort/status content in a child with class `indicator`.
 - Use `height` for the `tbody` scroll viewport and `pinned-columns` for leading columns; header/footer remain in normal flow outside the body scrollbars.
 - Use `remote.selectRow|deselectRow|toggleRow` and `remote.selectColumn|deselectColumn|toggleColumn`; accept a zero-based index, element, or stable ID. `clearSelection()` clears Remote selection. Column widths use `getColumnWidth()` and `setColumnWidth()`; `getLayoutState()` returns stable-ID layout state.

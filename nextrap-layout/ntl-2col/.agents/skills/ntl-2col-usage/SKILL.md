@@ -45,7 +45,7 @@ Der Text bleibt in `main`.
 
 Die Automatik greift nicht bei verschachtelten Bildabsätzen und nicht bei einem direkten `<img>` ohne umgebenden Absatz. Verwende dafür ein direktes Light-DOM-Kind mit `.aside` oder weise den `aside`-Slot ausdrücklich zu. Weitere direkte `.aside`-Kinder können Text, Bilder und andere Elemente derselben Seitenspalte aufnehmen.
 
-Bereichsklassen müssen am direkten Light-DOM-Kind von `ntl-2col` stehen. Verwende `header` nicht, um eine normale Überschrift lediglich als linke oder rechte Spalte zu positionieren. Ordne eine solche Überschrift `aside` zu und ändere ihre visuelle Position mit `.reverse` oder `.reverse-desktop`.
+Bereichsklassen müssen am direkten Light-DOM-Kind von `ntl-2col` stehen. Verwende `header` nicht, um eine normale Überschrift lediglich als linke oder rechte Spalte zu positionieren. Ordne eine solche Überschrift `aside` zu und ändere ihre visuelle Position mit `.is-reversed` oder `.is-reversed-desktop`.
 
 Wenn ein Entwickler `header` oder `footer` sagt und die Ebene unklar ist, kläre, ob der äußere Bereich oder `top` beziehungsweise `bottom` im Wrapper gemeint ist.
 
@@ -68,12 +68,12 @@ Der Hauptinhalt bleibt in `main`.
 
 ```markdown
 ## Behandlungsschwerpunkt
-{: layout="ntl-2col.reverse" .aside section-style="--cols: 8;"}
+{: layout="ntl-2col.is-reversed" .aside section-style="--cols: 8;"}
 
 Der Hauptinhalt bleibt in `main`.
 ```
 
-`.reverse` stellt die Aside-Überschrift auf Desktop nach links und mobil vor den Hauptinhalt. Verwende `.reverse-desktop` nur, wenn der Aside-Inhalt mobil bewusst nach dem Hauptinhalt stehen soll.
+`.is-reversed` stellt die Aside-Überschrift auf Desktop nach links und mobil vor den Hauptinhalt. Verwende `.is-reversed-desktop` nur, wenn der Aside-Inhalt mobil bewusst nach dem Hauptinhalt stehen soll.
 
 Weitere direkte Children mit `.aside` können dieselbe Seitenspalte ergänzen. Lege dafür keine positionsspezifische `style-*`-Variante an.
 
@@ -84,9 +84,9 @@ Weitere direkte Children mit `.aside` können dieselbe Seitenspalte ergänzen. L
 | Situation | Empfehlung |
 |---|---|
 | Beide Spalten sind ungefähr gleich hoch | Keinen Modifier setzen; die Default-Zentrierung reicht aus. |
-| Eine Spalte, häufig `aside`, ist deutlich länger | `.with-justify-top` setzt beide Inhalte an den oberen Rand und vermeidet eine große leere Fläche oberhalb des kürzeren Inhalts. |
+| Eine Spalte, häufig `aside`, ist deutlich länger | `.is-aligned-top` setzt beide Inhalte an den oberen Rand und vermeidet eine große leere Fläche oberhalb des kürzeren Inhalts. |
 | `aside` ist lang und der kürzere Main-Content soll beim Scrollen sichtbar bleiben | `.with-main-sticky-top` verwenden; den Viewport-Abstand über `--main-sticky-top` setzen. |
-| Eine gemeinsame Unterkante ist Teil der bewussten Komposition | `.with-justify-bottom` verwenden. |
+| Eine gemeinsame Unterkante ist Teil der bewussten Komposition | `.is-aligned-bottom` verwenden. |
 
 Top-Ausrichtung und Sticky können lange Zweispalten-Abschnitte optisch auflockern. Setze sie trotzdem nicht pauschal: Bei ausgeglichenen Inhalten bleibt das Layout ohne Modifier ruhiger.
 
@@ -101,8 +101,8 @@ Nutze immer die `trunkjs/content-pane`-Notation `{: layout="..."}`. Die Default-
 - `--main-sticky-top`: Viewport-Abstand für `.with-main-sticky-top`, standardmäßig `var(--nt-spacing-layout)`
 - `.surface-*`: Section-Fläche mit passenden semantischen Textfarben
 - `.bg-*`: reiner Section-Background
-- `.with-justify-top` / `.with-justify-center` / `.with-justify-bottom`: Inhalte beider Spalten auf Desktop oben, mittig oder unten ausrichten
+- `.is-aligned-top` / `.is-centered` / `.is-aligned-bottom`: Inhalte beider Spalten auf Desktop oben, mittig oder unten ausrichten
 - `.with-main-sticky-top`: kürzeren Main-Content auf Desktop sticky oben halten
-- `.reverse`: tauscht `main` und `aside`
-- `.reverse-desktop`: tauscht sie nur im Desktop-Modus
-- `.breakout-start` / `.breakout-end`: aktiviert Desktop-Breakouts
+- `.is-reversed`: tauscht `main` und `aside`
+- `.is-reversed-desktop`: tauscht sie nur im Desktop-Modus
+- `.with-breakout-start` / `.with-breakout-end`: aktiviert Desktop-Breakouts

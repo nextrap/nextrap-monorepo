@@ -1,0 +1,120 @@
+@use 'modes';
+
+@mixin is-secondary() {
+  box-sizing: border-box;
+
+  // Übernimmt den beidseitigen 72-Pixel-Überstand und läuft bis zur maximalen Breite bündig an den Viewport.
+  width: min(
+    100%,
+    calc(var(--nt-container-max) + (var(--nt-space-7) * 3))
+  );
+  margin-inline: auto;
+  padding: calc(var(--nt-space-7) + var(--nt-space-5));
+  border-radius: var(--nt-radius);
+  color: color-mix(in srgb, var(--nt-white) 70%, transparent);
+  background: var(--nt-secondary);
+
+  // Entspricht dem 5-zu-7-Raster der Komposition und hält den Text bündig an der inneren Bühnenkante.
+  &::part(main) {
+    padding-inline: 0 var(--nt-space-6);
+  }
+
+  :is(h2, h3, strong) {
+    color: var(--nt-white);
+  }
+
+  // Gibt der primären Aktion Höhe, Gewicht und asymmetrischen Innenraum der Kompositionschaltfläche.
+  .btn {
+    --nt-btn-padding-y: var(--nt-space-3);
+    --nt-btn-padding-x: var(--nt-space-6);
+
+    padding-right: calc(var(--nt-space-6) + var(--nt-space-3));
+    font-size: .9375rem;
+    font-weight: 500;
+    line-height: 1.5;
+  }
+  &#{modes.$mobile} {
+    --gap: var(--nt-space-6);
+
+    width: calc(100% - var(--nt-space-5));
+    padding: var(--nt-space-5);
+  }
+  &#{modes.$tablet} {
+    --gap: var(--nt-space-6);
+
+    padding: calc(var(--nt-space-7) + var(--nt-space-2));
+  }
+}
+
+@mixin with-portrait() {
+  --cols: 6;
+  --inner-padding: var(--nt-space-3);
+  --gap: clamp(var(--nt-space-8), 7vw, var(--nt-space-9));
+
+  padding-block: calc(var(--nt-space-8) + var(--nt-space-4));
+  overflow: hidden;
+  background: linear-gradient(to right, transparent 25%, var(--nt-surface-muted) 25%);
+
+  // Ein fehlendes optionales Porträt benötigt weder Flächenteilung noch eine Bildspalte.
+  &:not(:has(> [slot="aside"])) {
+    background: var(--nt-surface-muted);
+
+    &::part(main) {
+      max-width: calc(var(--nt-container-max) / 2);
+      margin-inline: auto;
+    }
+  }
+
+  // Das Bildformat bleibt unabhängig vom Seitenprofil und vom Inhalt der Zitatspalte.
+  > p[slot="aside"].auto {
+    position: relative;
+    isolation: isolate;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 10 / 13;
+    overflow: visible;
+    border: 0;
+    border-radius: 0;
+  }
+
+  // Ein dezentes Raster gehört zur Porträtkomposition, seine Farbe kommt aus den Tokens.
+  > p[slot="aside"].auto::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    inset-block-end: calc(var(--nt-space-7) * -1);
+    inset-inline-start: calc(var(--nt-space-7) * -1);
+    width: 10rem;
+    height: 10rem;
+    background-image: radial-gradient(circle, var(--nt-text-muted) 0 .375rem, transparent .4375rem);
+    background-size: var(--nt-space-5) var(--nt-space-5);
+  }
+
+  // Eine optionale Abschnittsüberschrift dient als Kicker oberhalb des Zitats.
+  > :is(h1, h2, h3) {
+    margin: 0 0 var(--nt-space-4);
+    color: var(--nt-text-muted);
+    font-size: var(--nt-font-size-small);
+    font-weight: var(--nt-font-weight-bold);
+    text-transform: uppercase;
+  }
+
+  > .testimonial-quote {
+    color: var(--nt-header);
+    font-size: clamp(var(--nt-fs-h4), 2.5vw, var(--nt-fs-h3));
+  }
+
+  > .btn,
+  > p:has(> .btn) {
+    align-self: flex-start;
+    margin-top: var(--nt-space-7);
+  }
+  &#{modes.$mobile} {
+    --cols: 12;
+    --gap: calc(var(--nt-space-8) + var(--nt-space-2));
+
+    &::part(wrapper) {
+      align-items: stretch;
+    }
+  }
+}

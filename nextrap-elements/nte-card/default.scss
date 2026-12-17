@@ -1,13 +1,5 @@
 @use './index' as mixin;
 
-.default {
+.style-default {
   @include mixin.default-style(var(--nt-spacing-text));
-}
-
-.img-fullsize {
-  @include mixin.with-image-fullsize;
-}
-
-.img-overlay {
-  @include mixin.with-image-overlay;
 }

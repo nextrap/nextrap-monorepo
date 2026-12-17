@@ -9,14 +9,12 @@
     @include horizontal-flow.with-horizontal-flow();
   }
 
-  // Bestehende Footer-Varianten bleiben als aktuelle und Legacy-Klasse verfügbar.
-  &.footer-separators,
-  &.style-footer {
+  &.with-footer-separators {
     @include footer-separators.with-footer-separators();
   }
 
   // Einzelne hervorgehobene Cards erhalten weiterhin das bestehende Raised-Mixin.
-  > nte-card.highlight {
-    @include raised-card.with-raised-card();
+  > nte-card.is-highlighted {
+    @include raised-card.is-highlighted();
   }
 }
