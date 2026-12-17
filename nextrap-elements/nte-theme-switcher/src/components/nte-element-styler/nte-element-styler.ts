@@ -18,12 +18,19 @@ export interface ElementStyles extends Options {
 export type DiscoverElement = (element: HTMLElement) => ElementStyles | undefined;
 export type SelectionKey = 'Control' | 'Alt' | 'Shift' | 'Meta';
 
+// Das Theme liefert nur die Importfunktionen. Ohne Styler wird kein Modul angefordert.
+declare global {
+  interface Window {
+    elementStylerLoader?: () => Record<string, () => Promise<{ default: DiscoverElement }>>;
+  }
+}
+
 // Bearbeitet ausschließlich die vom Provider freigegebenen Optionen der gewählten Instanz.
 @customElement('nte-element-styler')
 export class NteElementStyler extends LitElement {
-  // Das Panel bleibt oberhalb der Profilwahl und scrollt bei langen Optionslisten.
+  // Das eigenständige Panel belegt keinen Platz im Seitenlayout.
   static override styles = [unsafeCSS(resetStyle), css`
-    :host { display: block; }
+    :host { position: fixed; top: 1rem; right: 1rem; z-index: 9999; }
     [part=panel] {
       display: grid;
       gap: .5rem;
@@ -48,13 +55,27 @@ export class NteElementStyler extends LitElement {
   private highlight?: Animation;
 
   // Vor Link-Navigation und Click-Handlern der Seite auswählen.
-  override connectedCallback() {
+  override async connectedCallback() {
     super.connectedCallback();
     document.addEventListener('click', this.pick, true);
     document.addEventListener('keydown', this.onKeyDown);
+
+    // Der Demo-Entry setzt den Loader nach dem Import, der das Element registriert.
+    await this.updateComplete;
+    if (!this.isConnected || this.discover || !window.elementStylerLoader) return;
+
+    const loaders = Object.values(window.elementStylerLoader());
+    const modules = await Promise.all(loaders.map(load => load()));
+    this.discover ??= element => {
+      for (const module of modules) {
+        const definition = module.default(element);
+        if (definition) return definition;
+      }
+      return undefined;
+    };
   }
 
-  // Beim Entfernen des Switchers auch den Rahmen im Dokument aufheben.
+  // Beim Entfernen des Stylers auch den Rahmen im Dokument aufheben.
   override disconnectedCallback() {
     document.removeEventListener('click', this.pick, true);
     document.removeEventListener('keydown', this.onKeyDown);
@@ -78,8 +99,7 @@ export class NteElementStyler extends LitElement {
   private pick = (event: MouseEvent) => {
     if (!this.discover || !event.getModifierState(this.modifierKey)) return;
     const path = event.composedPath();
-    if (path.includes(this) || path.some(node => node instanceof HTMLElement
-      && node.localName === 'nte-theme-switcher')) return;
+    if (path.includes(this)) return;
 
     const matches = path.filter((node): node is HTMLElement =>
       node instanceof HTMLElement && !!this.discover?.(node));
