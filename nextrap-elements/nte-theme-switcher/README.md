@@ -70,3 +70,26 @@ Beispiel: `variant-default color-blue font-sans` → Auswahl `color-green` →
 | `switcher` | Container |
 | `label` | Gruppenlabel |
 | `select` | Dropdown |
+
+## Element-Styler
+
+Ein `DiscoverElement` kann die aktive Auswahl um Vorschläge und gegenseitig
+ausschließende Modifier ergänzen. Die Variablen und Klassen müssen zusätzlich
+in `variables` bzw. `modifiers` der Auswahl stehen.
+
+```ts
+import type { DiscoverElement } from '@nextrap/nte-theme-switcher';
+
+const row: DiscoverElement = element => element.matches('ntl-card-row') ? {
+  label: 'Kartenreihe',
+  variables: ['--card-image-aspect-ratio'],
+  suggestions: { '--card-image-aspect-ratio': ['1 / 1', '4 / 3', '3 / 2', '16 / 9'] },
+} : undefined;
+
+export default row;
+```
+
+Freie CSS-Werte bleiben möglich. Eine leere Eingabe entfernt den Override.
+`exclusiveModifiers: [['reverse', 'reverse-desktop', 'reverse-mobile']]`
+beschränkt die Richtung auf maximal eine aktive Klasse. Abwählen übernimmt
+die Vorgabe des Themes. Dieselbe Regel gilt beim Laden der Vorschau-URL.

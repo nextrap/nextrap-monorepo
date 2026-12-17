@@ -65,7 +65,7 @@ Test the first solution.
 Ship and measure the result.
 ```
 
-The row follows Bootstrap's 12-column model. `--cols: 4` makes every card four columns wide; an individual card can override the inherited row value with its own `--cols`. Fixed columns neither grow nor shrink, and overflowing card content is clipped. Without `--cols`, a card uses the full available row width. Mobile mode remains a full-width single column unless `.with-horizontal-flow` is present. The modifier creates a native horizontal scroller only in mobile mode; desktop keeps the 12-column layout.
+The row follows Bootstrap's 12-column model. `--cols: 4` makes every card four columns wide; an individual card can override the inherited row value with its own `--cols`. Fixed columns neither grow nor shrink, and overflowing card content is clipped. Without `--cols`, a card uses the full available row width. The centered container respects `--container-width` in every mode, capped at the available width. Use `--container-width: 100%` for an edge-to-edge row. Mobile cards fill that container in a single column unless `.with-horizontal-flow` is present. The modifier creates a native horizontal scroller only in mobile mode; desktop keeps the 12-column layout.
 
 `--min-width` and `--max-width` optionally constrain cards and both default to `unset`.
 

@@ -15,6 +15,7 @@
 #container {
   margin: 0 auto;
   width: var(--container-width);
+  max-width: 100%;
   box-sizing: border-box;
 }
 
@@ -66,10 +67,7 @@
 }
 
 :host([mode='mobile']) {
-  #container {
-    width: 100%;
-  }
-
+  // Nur die Karten stapeln. Die Containerbreite gilt in jedem Modus.
   #main {
     flex-direction: column;
 
