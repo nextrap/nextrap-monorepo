@@ -1,4 +1,3 @@
+// Der Import registriert beide Elemente. Das Markup aktiviert sie unabhängig voneinander.
 export * from './src/components/nte-theme-switcher/nte-theme-switcher';
-
-// If mixin exisists, export it
-// export * from './src/mixins/NteThemeSwitcherMixin';
+export * from './src/components/nte-element-styler/nte-element-styler';
