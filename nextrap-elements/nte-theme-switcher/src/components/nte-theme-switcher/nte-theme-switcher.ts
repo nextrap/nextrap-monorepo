@@ -3,6 +3,11 @@ import { html, LitElement, nothing, unsafeCSS } from 'lit';
 import { customElement, property, state } from 'lit/decorators.js';
 import style from './nte-theme-switcher.scss?inline';
 
+import type { DiscoverElement, SelectionKey } from '../nte-element-styler/nte-element-styler';
+
+// Der Package-Entry exportiert die Komponente und ihren Provider-Vertrag gemeinsam.
+export * from '../nte-element-styler/nte-element-styler';
+
 interface ThemeGroup {
   name: string;
   prefix: string;
@@ -29,6 +34,10 @@ export class NteThemeSwitcherElement extends LitElement {
   /** CSS-Selector des gemeinsamen Klassenträgers. */
   @property({ type: String, reflect: true })
   public target = 'body';
+
+  /** Ohne Provider bleiben Profilwahl und normale Seitenklicks unverändert. */
+  @property({ attribute: false }) discover?: DiscoverElement;
+  @property({ attribute: 'modifier-key' }) modifierKey: SelectionKey = 'Control';
 
   @state()
   private _groups: ThemeGroup[] = [];
@@ -144,8 +153,13 @@ export class NteThemeSwitcherElement extends LitElement {
   /** Zeigt vorhandene unbekannte Klassen an, bis eine konfigurierte Option gewählt wird. */
   override render() {
     super.render();
-    if (this._groups.length === 0) return nothing;
+    const styler = this.discover ? html`
+      <nte-element-styler .discover=${this.discover} .modifierKey=${this.modifierKey}
+        exportparts="panel,style,modifier,variable"></nte-element-styler>
+    ` : nothing;
+    if (this._groups.length === 0) return styler;
     return html`
+      ${styler}
       <div class="switcher" part="switcher">
         ${this._groups.map((group) => html`
           <span class="label" part="label">${group.name}:</span>

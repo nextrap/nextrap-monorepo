@@ -1,0 +1,180 @@
+import { resetStyle } from '@nextrap/style-reset';
+import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
+import { live } from 'lit/directives/live.js';
+import { customElement, property, state } from 'lit/decorators.js';
+
+// Gemeinsame Optionen gelten auch für Elemente ohne eigene Style-Klasse.
+interface Options {
+  modifiers?: readonly string[];
+  variables?: readonly `--${string}`[];
+}
+
+// Der Provider beschreibt genau ein Element. Die Suche im Klickpfad übernimmt der Styler.
+export interface ElementStyles extends Options {
+  label: string;
+  styles?: Readonly<Record<string, Options>>;
+}
+
+export type DiscoverElement = (element: HTMLElement) => ElementStyles | undefined;
+export type SelectionKey = 'Control' | 'Alt' | 'Shift' | 'Meta';
+
+// Bearbeitet ausschließlich die vom Provider freigegebenen Optionen der gewählten Instanz.
+@customElement('nte-element-styler')
+export class NteElementStyler extends LitElement {
+  // Das Panel bleibt oberhalb der Profilwahl und scrollt bei langen Optionslisten.
+  static override styles = [unsafeCSS(resetStyle), css`
+    :host { display: block; }
+    [part=panel] {
+      display: grid;
+      gap: .5rem;
+      width: min(22rem, 100vw - 2rem);
+      max-height: 65vh;
+      overflow: auto;
+      box-sizing: border-box;
+      padding: .75rem;
+      background: Canvas;
+      color: CanvasText;
+      font: .875rem system-ui;
+    }
+    header, label { display: flex; align-items: center; gap: .5rem; }
+    header { justify-content: space-between; }
+    input[type=text], select { min-width: 0; flex: 1; }
+  `];
+
+  @property({ attribute: false }) discover?: DiscoverElement;
+  @property({ attribute: 'modifier-key' }) modifierKey: SelectionKey = 'Control';
+  @state() private selected?: HTMLElement;
+  private firstMatch?: HTMLElement;
+  private highlight?: Animation;
+
+  // Vor Link-Navigation und Click-Handlern der Seite auswählen.
+  override connectedCallback() {
+    super.connectedCallback();
+    document.addEventListener('click', this.pick, true);
+    document.addEventListener('keydown', this.onKeyDown);
+  }
+
+  // Beim Entfernen des Switchers auch den Rahmen im Dokument aufheben.
+  override disconnectedCallback() {
+    document.removeEventListener('click', this.pick, true);
+    document.removeEventListener('keydown', this.onKeyDown);
+    this.clearSelection();
+    super.disconnectedCallback();
+  }
+
+  // Escape beendet die Auswahl ohne die bearbeiteten Werte zurückzusetzen.
+  private onKeyDown = (event: KeyboardEvent) => {
+    if (event.key === 'Escape') this.clearSelection();
+  };
+
+  // Die Animation hinterlässt keine Inline-Styles und folgt Layoutänderungen automatisch.
+  private clearSelection() {
+    this.highlight?.cancel();
+    this.highlight = undefined;
+    this.firstMatch = this.selected = undefined;
+  }
+
+  // Bei gleichem Einstieg zum nächsten Treffer aufsteigen, nach dem letzten neu beginnen.
+  private pick = (event: MouseEvent) => {
+    if (!this.discover || !event.getModifierState(this.modifierKey)) return;
+    const path = event.composedPath();
+    if (path.includes(this) || path.some(node => node instanceof HTMLElement
+      && node.localName === 'nte-theme-switcher')) return;
+
+    const matches = path.filter((node): node is HTMLElement =>
+      node instanceof HTMLElement && !!this.discover?.(node));
+    const first = matches[0];
+    if (!first) {
+      this.clearSelection();
+      return;
+    }
+
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    const index = first === this.firstMatch && this.selected
+      ? matches.indexOf(this.selected) + 1 : 0;
+    this.clearSelection();
+    this.firstMatch = first;
+    this.selected = matches[index] ?? first;
+    const frame = { outline: '3px solid Highlight', outlineOffset: '-3px' };
+    this.highlight = this.selected.animate([frame, frame], { duration: 1, fill: 'forwards' });
+  };
+
+  // Nur Modifier entfernen, die beim Wechsel ihre Gültigkeit verlieren.
+  private changeStyle(element: HTMLElement, definition: ElementStyles, value: string) {
+    const classes = element.classList;
+    const styles: Record<string, Options> = definition.styles ?? {};
+    if (!Object.hasOwn(styles, value)) return;
+    const previous = Object.entries(styles).flatMap(([name, options]) =>
+      classes.contains(name) ? options?.modifiers ?? [] : []);
+    classes.remove(...Array.from(classes).filter(name => name.startsWith('style-')));
+    classes.add(value);
+    const valid = this.options(element, this.discover?.(element) ?? definition);
+    classes.remove(...previous.filter(name => !valid.modifiers.includes(name)));
+    this.requestUpdate();
+  }
+
+  // Die aktuelle Klasse entscheidet über zusätzliche Eingabefelder.
+  private options(element: HTMLElement, definition: ElementStyles) {
+    const active = Array.from(element.classList).find(name => name.startsWith('style-'));
+    const style = active ? definition.styles?.[active] : undefined;
+    return {
+      active,
+      modifiers: [...new Set([...(definition.modifiers ?? []), ...(style?.modifiers ?? [])])],
+      variables: [...new Set([...(definition.variables ?? []), ...(style?.variables ?? [])])],
+    };
+  }
+
+  // Ein leeres Feld entfernt den Override. Der berechnete Wert bleibt als Hinweis sichtbar.
+  private renderControls(element: HTMLElement, definition: ElementStyles) {
+    const { active, modifiers, variables } = this.options(element, definition);
+    const names = Object.keys(definition.styles ?? {});
+    const computed = getComputedStyle(element);
+    return html`
+      <section part="panel">
+        <header>${definition.label}
+          <button type="button" aria-label="Schließen" @click=${this.clearSelection}>×</button>
+        </header>
+        ${names.length ? html`
+          <label>Style
+            <select part="style" @change=${(event: Event) =>
+              this.changeStyle(element, definition, (event.target as HTMLSelectElement).value)}>
+              ${!active || !names.includes(active)
+                ? html`<option disabled selected>${active ?? '–'}</option>` : nothing}
+              ${names.map(name => html`<option ?selected=${name === active}>${name}</option>`)}
+            </select>
+          </label>` : nothing}
+        ${modifiers.map(name => html`
+          <label>
+            <input part="modifier" type="checkbox" .checked=${live(element.classList.contains(name))}
+              @change=${(event: Event) => {
+                element.classList.toggle(name, (event.target as HTMLInputElement).checked);
+                this.requestUpdate();
+              }}>
+            ${name}
+          </label>`)}
+        ${variables.map(name => html`
+          <label>${name}
+            <input part="variable" type="text" .value=${live(element.style.getPropertyValue(name))}
+              placeholder=${computed.getPropertyValue(name).trim()}
+              @input=${(event: Event) => {
+                const value = (event.target as HTMLInputElement).value.trim();
+                if (value) element.style.setProperty(name, value);
+                else element.style.removeProperty(name);
+              }}>
+          </label>`)}
+      </section>
+    `;
+  }
+
+  // Bei jeder Änderung auch zustandsabhängige Definitionen neu auswerten.
+  override render() {
+    super.render();
+    const element = this.selected;
+    const definition = element && this.discover?.(element);
+    return html`
+      ${element && definition ? this.renderControls(element, definition) : nothing}
+      <slot NO-DEFAULT-SLOT></slot>
+    `;
+  }
+}
