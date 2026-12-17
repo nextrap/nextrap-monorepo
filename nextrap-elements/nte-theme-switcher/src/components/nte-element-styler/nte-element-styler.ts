@@ -2,6 +2,7 @@ import { resetStyle } from '@nextrap/style-reset';
 import { css, html, LitElement, nothing, unsafeCSS } from 'lit';
 import { live } from 'lit/directives/live.js';
 import { customElement, property, state } from 'lit/decorators.js';
+import { ElementStyleUrl, type ElementOverride } from './ElementStyleUrl';
 
 // Gemeinsame Optionen gelten auch für Elemente ohne eigene Style-Klasse.
 interface Options {
@@ -19,9 +20,11 @@ export type DiscoverElement = (element: HTMLElement) => ElementStyles | undefine
 export type SelectionKey = 'Control' | 'Alt' | 'Shift' | 'Meta';
 
 // Das Theme liefert nur die Importfunktionen. Ohne Styler wird kein Modul angefordert.
+type StyleModules = Record<string, () => Promise<{ default: DiscoverElement }>>;
+
 declare global {
   interface Window {
-    elementStylerLoader?: () => Record<string, () => Promise<{ default: DiscoverElement }>>;
+    elementStylerLoader?: () => StyleModules;
   }
 }
 
@@ -51,6 +54,7 @@ export class NteElementStyler extends LitElement {
   @property({ attribute: false }) discover?: DiscoverElement;
   @property({ attribute: 'modifier-key' }) modifierKey: SelectionKey = 'Control';
   @state() private selected?: HTMLElement;
+  private readonly url = new ElementStyleUrl();
   private firstMatch?: HTMLElement;
   private highlight?: Animation;
 
@@ -62,11 +66,21 @@ export class NteElementStyler extends LitElement {
 
     // Der Demo-Entry setzt den Loader nach dem Import, der das Element registriert.
     await this.updateComplete;
-    if (!this.isConnected || this.discover || !window.elementStylerLoader) return;
+    if (!this.isConnected) return;
+    if (!this.discover && window.elementStylerLoader) {
+      const discover = await this.loadDiscovery(window.elementStylerLoader());
+      this.discover ??= discover;
+    }
+    if (this.isConnected && this.discover) {
+      this.url.restore((element, entry) => this.restoreElement(element, entry));
+    }
+  }
 
-    const loaders = Object.values(window.elementStylerLoader());
+  // Alle Definitionen müssen vor der Wiederherstellung verfügbar sein.
+  private async loadDiscovery(imports: StyleModules): Promise<DiscoverElement> {
+    const loaders = Object.values(imports);
     const modules = await Promise.all(loaders.map(load => load()));
-    this.discover ??= element => {
+    return element => {
       for (const module of modules) {
         const definition = module.default(element);
         if (definition) return definition;
@@ -79,6 +93,7 @@ export class NteElementStyler extends LitElement {
   override disconnectedCallback() {
     document.removeEventListener('click', this.pick, true);
     document.removeEventListener('keydown', this.onKeyDown);
+    this.url.disconnect();
     this.clearSelection();
     super.disconnectedCallback();
   }
@@ -120,6 +135,40 @@ export class NteElementStyler extends LitElement {
     this.highlight = this.selected.animate([frame, frame], { duration: 1, fill: 'forwards' });
   };
 
+  // Die URL darf nur deklarierte Styles, Modifier und CSS-Variablen beeinflussen.
+  private restoreElement(element: HTMLElement, entry: ElementOverride): boolean {
+    const definition = this.discover?.(element);
+    if (!definition) return false;
+    if (entry.style) {
+      if (!definition.styles || !Object.hasOwn(definition.styles, entry.style)) return true;
+      this.changeStyle(element, definition, entry.style);
+    }
+
+    const current = this.discover?.(element) ?? definition;
+    const { modifiers } = this.options(element, current);
+    for (const name of modifiers) element.classList.toggle(name, entry.modifiers.includes(name));
+
+    // Auch vor dem Style-Wechsel gesetzte Inline-Werte gehören zur Instanz.
+    const styles: Readonly<Record<string, Options>> = current.styles ?? {};
+    for (const option of [current, ...Object.values(styles)]) {
+      for (const name of option.variables ?? []) {
+        const value = entry.variables[name];
+        if (typeof value !== 'string' || /[\\;{}"']|url\s*\(/i.test(value)) continue;
+        element.style.setProperty(name, value);
+      }
+    }
+    return true;
+  }
+
+  // Nur die aktive Auswahl speichern. Fehlende Modifier sind ausdrücklich abgewählt.
+  private saveElement(element: HTMLElement, variable?: string) {
+    const definition = this.discover?.(element);
+    if (!definition) return;
+    const { active, modifiers } = this.options(element, definition);
+    const style = active && Object.hasOwn(definition.styles ?? {}, active) ? active : undefined;
+    this.url.save(element, style, modifiers.filter(name => element.classList.contains(name)), variable);
+  }
+
   // Nur Modifier entfernen, die beim Wechsel ihre Gültigkeit verlieren.
   private changeStyle(element: HTMLElement, definition: ElementStyles, value: string) {
     const classes = element.classList;
@@ -157,8 +206,10 @@ export class NteElementStyler extends LitElement {
         </header>
         ${names.length ? html`
           <label>Style
-            <select part="style" @change=${(event: Event) =>
-              this.changeStyle(element, definition, (event.target as HTMLSelectElement).value)}>
+            <select part="style" @change=${(event: Event) => {
+              this.changeStyle(element, definition, (event.target as HTMLSelectElement).value);
+              this.saveElement(element);
+            }}>
               ${!active || !names.includes(active)
                 ? html`<option disabled selected>${active ?? '–'}</option>` : nothing}
               ${names.map(name => html`<option ?selected=${name === active}>${name}</option>`)}
@@ -169,6 +220,7 @@ export class NteElementStyler extends LitElement {
             <input part="modifier" type="checkbox" .checked=${live(element.classList.contains(name))}
               @change=${(event: Event) => {
                 element.classList.toggle(name, (event.target as HTMLInputElement).checked);
+                this.saveElement(element);
                 this.requestUpdate();
               }}>
             ${name}
@@ -181,6 +233,7 @@ export class NteElementStyler extends LitElement {
                 const value = (event.target as HTMLInputElement).value.trim();
                 if (value) element.style.setProperty(name, value);
                 else element.style.removeProperty(name);
+                this.saveElement(element, name);
               }}>
           </label>`)}
       </section>
