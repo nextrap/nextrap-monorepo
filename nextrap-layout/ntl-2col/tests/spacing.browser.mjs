@@ -38,6 +38,12 @@ const css = compile(`
   ntl-2col.style-flow { @include two.default-style($innerPadding: 0px, $border: 0, $objectFit: none, $justify: none); }
   ntl-2col.style-media { @include two.default-style($innerPadding: 24px, $gap: 16px, $border: 1px solid black, $justify: none); @include two.with-media-frame(); }
   ntl-2col.style-framed { @include two.default-style($innerPadding: 24px, $gap: 16px, $border: 1px solid black, $justify: none); @include two.with-media-frame(true); }
+  .profile ntl-2col.style-default {
+    @include two.with-frame();
+    @include two.is-centered();
+    --nt-border-radius-xl: 14px;
+    --nt-spacing-component: 12px;
+  }
   .mobile-mixin { @include two.is-reversed-mobile(); }
   .desktop-mixin { @include two.is-reversed-desktop(); }
   .reverse-mixin { @include two.is-reversed(); }
@@ -395,6 +401,35 @@ try {
               cases++;
             }
     }
+
+    // Der aktive Modus hat Vorrang vor dem Container. Ohne Klasse greift wieder mode.
+    const profile = document.createElement('section');
+    profile.className = 'profile';
+    profile.innerHTML = '<ntl-2col class="style-default"><p>Main</p><p slot="aside">Aside</p></ntl-2col>';
+    document.body.append(profile);
+    const example = profile.firstElementChild;
+    await example.updateComplete;
+    const wrapper = example.shadowRoot.getElementById('wrapper');
+    for (const [automatic, explicit, direction] of [
+      ['mobile', '', 'column'],
+      ['desktop', 'is-tablet', 'column'],
+      ['mobile', 'is-desktop', 'row'],
+      ['desktop', 'is-mobile', 'column'],
+      ['desktop', '', 'row'],
+    ]) {
+      example.className = ('style-default ' + explicit).trim();
+      await settle(example, automatic);
+      if (getComputedStyle(wrapper).flexDirection !== direction)
+        issues.push('Falscher Modus: ' + automatic + '/' + explicit);
+      cases++;
+    }
+    const radius = () => getComputedStyle(wrapper).borderTopLeftRadius;
+    if (radius() !== '14px') issues.push('Profilrahmen fehlt');
+    example.style.setProperty('--border-radius', '3px');
+    if (radius() !== '3px') issues.push('Lokaler Radius unwirksam');
+    example.style.removeProperty('--border-radius');
+    if (radius() !== '14px') issues.push('Profilradius nicht wiederhergestellt');
+    profile.remove();
 
     // Dynamisches Entfernen und Wiederbelegen aktualisiert den realen Slot-Leerzustand.
     const dynamic = document.createElement('ntl-2col');

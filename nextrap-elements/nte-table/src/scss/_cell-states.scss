@@ -82,15 +82,23 @@
       [data-nte-table-row-selected]
     ),
   & > table > tbody > tr.is-selected > :is(th, td) {
-    color: $selected-color;
-    background: $selected-background;
-    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nt-primary, #0d6efd) 35%, transparent);
+    @include is-selected($selected-color, $selected-background);
   }
 
   & > table > :is(thead, tbody, tfoot) > tr > :is(th, td):is(.is-borderless, [data-nte-table-border-free]) {
-    background: var(--nt-body-bg, #ffffff);
-    border-inline-end-color: transparent;
-    font-variant-numeric: tabular-nums;
-    font-weight: 650;
+    @include is-borderless();
   }
+}
+
+@mixin is-selected($selected-color: var(--nt-body-color, #1f2328), $selected-background: color-mix(in srgb, var(--nt-primary, #0d6efd) 16%, var(--nt-body-bg, #ffffff))) {
+  color: $selected-color;
+  background: $selected-background;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nt-primary, #0d6efd) 35%, transparent);
+}
+
+@mixin is-borderless() {
+  background: var(--nt-body-bg, #ffffff);
+  border-inline-end-color: transparent;
+  font-variant-numeric: tabular-nums;
+  font-weight: 650;
 }
