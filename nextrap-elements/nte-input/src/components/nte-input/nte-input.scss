@@ -29,6 +29,10 @@
   align-items: stretch;
   gap: 0.5rem;
   min-height: 2.75rem;
+}
+
+// Die Checkbox bringt ihren eigenen Rahmen mit.
+:host(:not([type='checkbox'])) :where(#control-shell) {
   border: 1px solid #ced4da;
 }
 
