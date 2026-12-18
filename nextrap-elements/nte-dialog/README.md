@@ -11,7 +11,7 @@ See [`demo/base.md`](./demo/base.md) for copyable Markdown/HTML examples.
 The launcher lives in the `NteDialog` light DOM but is rendered through a slot outside the native `<dialog>`. It remains visible while the dialog itself is closed.
 
 ```html
-<nte-dialog class="size-lg with-shadow">
+<nte-dialog class="is-lg with-shadow">
   <button class="launcher">Open details</button>
   <h2>Details</h2>
   <p>Dialog content.</p>
@@ -86,14 +86,14 @@ If the caller needs typed input, `submit()` / `abort()`, Promise results and aut
 
 ## Styling
 
-Visual configuration is CSS/Sass based. The package exports mixins whose names match the provided modifier classes: `style-default`, `style-highlighted`, `size-sm`, `size-md`, `size-lg`, `size-xl`, `size-fullscreen`, `with-shadow`, `without-shadow`, and `with-floating-header`.
+Visual configuration is CSS/Sass based. The package exports mixins whose names match the provided modifier classes: `style-default`, `style-highlighted`, `is-sm`, `is-md`, `is-lg`, `is-xl`, `is-fullscreen`, `with-shadow`, `is-shadowless`, and `with-floating-header`.
 
 ```scss
 @use '@nextrap/nte-dialog' as dialog;
 
 .user-edit-dialog {
   @include dialog.style-default();
-  @include dialog.size-lg();
+  @include dialog.is-lg();
   @include dialog.with-shadow();
 }
 ```

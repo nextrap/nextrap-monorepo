@@ -33,7 +33,7 @@ import '@nextrap/nte-table';
 ```html
 <nte-table height="32rem" pinned-columns="1" scroll-label="Customers">
   <table>
-    <thead><tr><th class="border-free" data-column-id="id" data-width="6rem">ID</th><th data-column-id="name">Name <span class="indicator">▲</span></th></tr></thead>
+    <thead><tr><th class="is-borderless" data-column-id="id" data-width="6rem">ID</th><th data-column-id="name">Name <span class="indicator">▲</span></th></tr></thead>
     <tbody><tr id="customer-1"><th scope="row">1</th><td>Ada Lovelace</td></tr></tbody>
     <tfoot><tr><th>1</th><td>Customer</td></tr></tfoot>
   </table>
@@ -97,10 +97,10 @@ An `NteTablePlugin` receives `host`, `table`, `remote`, and `refresh()` through 
 | Class | Place on | Effect |
 | --- | --- | --- |
 | `indicator` | Element inside `th` | Aligns a sort/status indicator at the inline end. |
-| `selected` | `th`, `td`, or `tr` | Selected treatment; on a header cell it is propagated to the complete column. |
-| `highlight` / `highlight-primary` | `th`, `td`, or `tr` | Primary highlight; a header marker applies to the complete column. |
-| `highlight-secondary`, `highlight-success`, `highlight-info`, `highlight-warning`, `highlight-danger` | `th`, `td`, or `tr` | Semantic highlight; a header marker applies to the complete column. |
-| `border-free` | `th` or `td` | Identifier/fixed-cell treatment; on a header cell it is propagated to the complete column. |
+| `is-selected` | `th`, `td`, or `tr` | Selected treatment; on a header cell it is propagated to the complete column. |
+| `is-highlighted-primary` | `th`, `td`, or `tr` | Primary highlight; a header marker applies to the complete column. |
+| `is-highlighted-secondary`, `is-highlighted-success`, `is-highlighted-info`, `is-highlighted-warning`, `is-highlighted-danger` | `th`, `td`, or `tr` | Semantic highlight; a header marker applies to the complete column. |
+| `is-borderless` | `th` or `td` | Identifier/fixed-cell treatment; on a header cell it is propagated to the complete column. |
 | `overflow-ellipsis` | `table`, `tr`, `th`, or `td` | Single-line ellipsis; also the default when no overflow class is present. |
 | `overflow-clip` | `table`, `tr`, `th`, or `td` | Clips overflowing text without an ellipsis. |
 | `overflow-wrap` | `table`, `tr`, `th`, or `td` | Wraps long content and permits a taller row. |

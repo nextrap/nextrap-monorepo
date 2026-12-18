@@ -496,10 +496,9 @@ export class NteTableElement extends nextrap_element({
   ): void {
     headerCells.forEach((headerCell, columnIndex) => {
       const highlight =
-        HIGHLIGHT_CLASSES.find((name) => headerCell.classList.contains(`highlight-${name}`)) ??
-        (headerCell.classList.contains('highlight') ? 'primary' : undefined);
-      const selected = headerCell.classList.contains('selected');
-      const borderFree = headerCell.classList.contains('border-free');
+        HIGHLIGHT_CLASSES.find((name) => headerCell.classList.contains(`is-highlighted-${name}`));
+      const selected = headerCell.classList.contains('is-selected');
+      const borderFree = headerCell.classList.contains('is-borderless');
 
       for (const row of rows) {
         const cell = row.cells[columnIndex];

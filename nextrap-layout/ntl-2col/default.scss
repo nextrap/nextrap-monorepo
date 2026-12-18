@@ -1,13 +1,5 @@
 @use './index' as mixin;
 
-.default {
+.style-default {
   @include mixin.default-style(var(--nt-spacing-text), var(--nt-spacing-text));
-}
-
-.reverse {
-  @include mixin.with-reverse;
-}
-
-.alternating {
-  @include mixin.with-alternating;
 }

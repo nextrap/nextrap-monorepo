@@ -57,9 +57,9 @@
         "css": {
             "classes": [
                 { "name": "default", "description": "Default visual styling from default.scss." },
-                { "name": "details-end", "description": "Render summary after content." },
-                { "name": "marker-start", "description": "Render marker before title." },
-                { "name": "marker-plus", "description": "Use plus/minus marker icons." }
+                { "name": "with-details-end", "description": "Render summary after content." },
+                { "name": "with-marker-start", "description": "Render marker before title." },
+                { "name": "with-marker-plus", "description": "Use plus/minus marker icons." }
             ],
             "parts": [
                 { "name": "accordion" },

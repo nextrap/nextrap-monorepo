@@ -23,11 +23,11 @@ ntl-2col.style-focus {
 
 ## Überschrift als linke Spalte
 
-Bevorzugt wird die Überschrift `aside` zugeordnet. `.reverse` setzt sie auf Desktop nach links und mobil vor `main`.
+Bevorzugt wird die Überschrift `aside` zugeordnet. `.is-reversed` setzt sie auf Desktop nach links und mobil vor `main`.
 
 ```markdown
 ## Behandlungsschwerpunkt
-{: layout="ntl-2col.style-heading-column.reverse" .aside section-style="--cols: 8;"}
+{: layout="ntl-2col.style-heading-column.is-reversed" .aside section-style="--cols: 8;"}
 
 Der Hauptinhalt bleibt in `main`.
 ```

@@ -27,7 +27,7 @@ Nutze diesen Skill für Theme-SCSS und visuelle Varianten. Für Markup und Card-
 | `with-footer-separators()` | Desktop-Trenner für Footer-Cards |
 | `with-horizontal-flow()` | Opt-in Horizontal-Scroll mit nativer Snap-Logik ausschließlich im Mobile-Modus |
 | `with-item-separators()` | Responsive Trenner zwischen Cards |
-| `with-raised-card()` | Einzelne Card hervorheben |
+| `is-highlighted()` | Einzelne Card hervorheben |
 | `with-modifier-classes()` | Vorbereitete Modifier-Klassen registrieren |
 
 ## Horizontal-Flow konfigurieren

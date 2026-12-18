@@ -92,7 +92,7 @@ Der Center-Slot bleibt geometrisch in der Mitte der vom Navbar vorgegebenen Cont
 
 ```html
 <nte-navbar style="--container-width: 1200px">
-  <nte-navbar-line class="hide-on-scroll" style="--height: 36px">
+  <nte-navbar-line class="with-collapse-at-threshold" style="--height: 36px">
     <span slot="start">Service</span>
     <nav slot="end" class="navbar-control">DE · EN</nav>
   </nte-navbar-line>

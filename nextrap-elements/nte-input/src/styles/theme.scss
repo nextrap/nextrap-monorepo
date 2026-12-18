@@ -114,7 +114,7 @@ $themeCarbon: map.merge(
   --nte-input-hoverlabel-background: #{map.get($theme, hoverlabel-background)};
 
   // Die normale Feldanordnung verwendet ein konfigurierbares Zwölfer-Raster ohne eigene Breakpoints.
-  &[label]:not(.compact):not(.hoverlabel):not([type='checkbox'])::part(field) {
+  &[label]:not(.is-compact):not(.with-hoverlabel):not([type='checkbox'])::part(field) {
     grid-template-columns:
       minmax(0, calc((100% - #{map.get($theme, gap)}) * var(--nte-input-label-columns, 4) / 12))
       minmax(0, 1fr);
@@ -128,13 +128,7 @@ $themeCarbon: map.merge(
 
   // Inline-Selects dürfen ihre Breite aus dem nativen Select statt aus einer
   // 1fr-Spalte ohne intrinsische Mindestgröße ableiten.
-  &.inline[type='select']::part(field) {
-    grid-template-columns: max-content;
-  }
-
-  &.inline[type='select'][label]:not(.compact):not(.hoverlabel)::part(field) {
-    grid-template-columns: max-content max-content;
-  }
+  &.is-inline { @include is-inline(); }
 
   // Hohe Eingaben richten Label und Beschreibung an der oberen Kante aus.
   &[type='textarea']::part(field),
@@ -153,7 +147,7 @@ $themeCarbon: map.merge(
 
   // Unterdrückt nur die unbenutzte Label-Area; Field und Control behalten ihr Theme-Padding.
   &:not([label])::part(label-area),
-  &.compact[label='']::part(label-area) {
+  &.is-compact[label='']::part(label-area) {
     display: none;
   }
 
@@ -290,7 +284,7 @@ $themeCarbon: map.merge(
   }
 
   // Bei seitlicher Label-Spalte teilen Label und Textarea die verfügbare Höhe.
-  &[type='textarea'][label]:not(.compact):not(.hoverlabel)::part(field) {
+  &[type='textarea'][label]:not(.is-compact):not(.with-hoverlabel)::part(field) {
     grid-template-rows: minmax(0, 1fr);
   }
 
@@ -466,4 +460,12 @@ $themeCarbon: map.merge(
 // Stellt den öffentlichen Default-Style als stabilen Alias für die Theme-Komposition bereit.
 @mixin default-style($theme: $themeBootstrap) {
   @include theme($theme);
+}
+
+@mixin is-inline() {
+  display: inline-block;
+  &[type="select"]::part(field) { grid-template-columns: max-content; }
+  &[type="select"][label]:not(.is-compact, .with-hoverlabel)::part(field) {
+    grid-template-columns: max-content max-content;
+  }
 }

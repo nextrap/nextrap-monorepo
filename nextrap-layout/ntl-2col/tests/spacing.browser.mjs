@@ -14,18 +14,22 @@ const api = `${packageRoot}/index.scss`;
 assert.equal(compile(`@use '${api}';`).trim(), '', 'Der Sass-Entrypoint darf kein CSS ausgeben');
 // Registrierung ist vollständig, am aktuellen Style gescoped und explizit abschaltbar.
 const helperNames = [
-  'with-reverse', 'with-mobile-reverse', 'with-desktop-reverse', 'with-alternating',
+  'is-reversed', 'is-reversed-mobile', 'is-reversed-desktop', 'is-alternating',
   'with-breakout-start', 'with-breakout-end', 'with-background-and-divider',
-  'with-image-auto-objectfit', 'with-wrapper-bg-color', 'with-justify',
-  'with-justify-top', 'with-justify-center', 'with-justify-bottom', 'with-main-sticky-top',
-  ...['left', 'center', 'right', 'justify', 'start', 'end'].map(x => `with-main-text-${x}`),
-  'with-main-top', 'with-main-center', 'with-main-bottom',
+  'with-image-auto-objectfit', 'with-wrapper-bg-color',
+  'is-aligned-top', 'is-centered', 'is-aligned-bottom', 'with-main-sticky-top',
+  ...['left', 'center', 'right', 'justify', 'start', 'end'].map(x => `is-main-text-${x}`),
+  'is-main-top', 'is-main-center', 'is-main-bottom',
 ];
+// Alle Modifier lassen sich auch direkt am Profil einbinden.
+for (const name of [...helperNames, "with-frame", "is-featured", "is-open", "is-primary", "is-text-first"]) {
+  assert.ok(compile(`@use '${api}' as two; .profile { @include two.${name}(); }`).includes(".profile"), name);
+}
 const scoped = compile(`@use '${api}' as two; .theme-custom ntl-2col.style-custom { @include two.default-style(); }`);
 for (const name of helperNames) assert.ok(scoped.includes(`.theme-custom ntl-2col.style-custom.${name}`), name);
 for (const setting of ['false', 'none']) {
   const disabled = compile(`@use '${api}' as two; .style-custom { @include two.default-style($modifierClasses: ${setting}); }`);
-  assert.doesNotMatch(disabled, /\.(?:with-|reverse|mobile-reverse|desktop-reverse|breakout-)/);
+  for (const name of helperNames) assert.ok(!disabled.includes(`.${name}`), name);
 }
 assert.equal(compile(`@use '${api}' as two; .framed { @include two.with-media-frame(true); }`).trim(), '', 'Aktivierter Medienrahmen behält die Baseline');
 const css = compile(`
@@ -34,10 +38,16 @@ const css = compile(`
   ntl-2col.style-flow { @include two.default-style($innerPadding: 0px, $border: 0, $objectFit: none, $justify: none); }
   ntl-2col.style-media { @include two.default-style($innerPadding: 24px, $gap: 16px, $border: 1px solid black, $justify: none); @include two.with-media-frame(); }
   ntl-2col.style-framed { @include two.default-style($innerPadding: 24px, $gap: 16px, $border: 1px solid black, $justify: none); @include two.with-media-frame(true); }
-  .mobile-mixin { @include two.with-mobile-reverse(); }
-  .desktop-mixin { @include two.with-desktop-reverse(); }
-  .reverse-mixin { @include two.with-reverse(); }
-  .alternating ntl-2col { @include two.with-alternating(); }
+  .profile ntl-2col.style-default {
+    @include two.with-frame();
+    @include two.is-centered();
+    --nt-border-radius-xl: 14px;
+    --nt-spacing-component: 12px;
+  }
+  .mobile-mixin { @include two.is-reversed-mobile(); }
+  .desktop-mixin { @include two.is-reversed-desktop(); }
+  .reverse-mixin { @include two.is-reversed(); }
+  .alternating ntl-2col { @include two.is-alternating(); }
   .divider { @include two.with-background-and-divider($gap: 16px, $divider-color: black); }
 `);
 
@@ -110,17 +120,12 @@ try {
     };
     const variants = [
       '',
-      'reverse',
-      'reverse-mobile',
-      'reverse-desktop',
+      'is-reversed',
+      'is-reversed-mobile',
+      'is-reversed-desktop',
       'mobile-mixin',
       'desktop-mixin',
       'reverse-mixin',
-      'mobile-reverse',
-      'desktop-reverse',
-      'with-reverse',
-      'with-mobile-reverse',
-      'with-desktop-reverse',
     ];
     for (const mode of ['mobile', 'desktop']) {
       document.body.style.width = mode === 'mobile' ? '390px' : '1000px';
@@ -133,7 +138,7 @@ try {
               const odd = document.createElement('ntl-2col');
               parent.append(odd);
               const el = document.createElement('ntl-2col');
-              el.className = `style-default divider ${variant} ${alternating && !(mask % 2) ? 'with-alternating' : ''}`;
+              el.className = `style-default divider ${variant} ${alternating && !(mask % 2) ? 'is-alternating' : ''}`;
               el.style.setProperty('--gap', `${gap}px`);
               el.style.setProperty('--cols', '6');
               for (const slot of ['header', 'footer']) {
@@ -221,10 +226,10 @@ try {
                     aside = rects.find((x) => x.id === 'aside').rect;
                   const reversed =
                     mode === 'mobile'
-                      ? ['reverse', 'reverse-mobile', 'mobile-mixin', 'reverse-mixin', 'mobile-reverse', 'with-reverse', 'with-mobile-reverse'].includes(
+                      ? ['is-reversed', 'is-reversed-mobile', 'mobile-mixin', 'reverse-mixin'].includes(
                           variant,
                         )
-                      : ['reverse', 'reverse-desktop', 'desktop-mixin', 'reverse-mixin', 'desktop-reverse', 'with-reverse', 'with-desktop-reverse'].includes(
+                      : ['is-reversed', 'is-reversed-desktop', 'desktop-mixin', 'reverse-mixin'].includes(
                           variant,
                         ) !== alternating;
                   if ((mode === 'mobile' ? aside.top < main.top : aside.left < main.left) !== reversed)
@@ -266,7 +271,7 @@ try {
           document.body.append(el);
           await settle(el, mode);
           const asideBefore = getComputedStyle(el.shadowRoot.getElementById('aside')).justifyContent;
-          el.classList.add(`with-main-text-${align}`, `with-main-${position}`);
+          el.classList.add(`is-main-text-${align}`, `is-main-${position}`);
           const main = el.shadowRoot.getElementById('main');
           main.style.minHeight = '180px';
           const cs = getComputedStyle(main);
@@ -316,7 +321,7 @@ try {
       document.body.style.width = mode === 'mobile' ? '390px' : '1000px';
       for (const slot of ['aside', 'top'])
         for (const kind of ['img', 'paragraph', 'nte-image', 'nte-consent-blocker'])
-          for (const variant of ['', 'reverse', 'reverse-mobile', 'reverse-desktop', 'with-alternating'])
+          for (const variant of ['', 'is-reversed', 'is-reversed-mobile', 'is-reversed-desktop', 'is-alternating'])
             for (const extra of ['none', 'top', 'bottom', 'both', 'mixed', 'alone', 'framed']) {
               const parent = document.createElement('div');
               parent.append(document.createElement('ntl-2col'));
@@ -396,6 +401,35 @@ try {
               cases++;
             }
     }
+
+    // Der aktive Modus hat Vorrang vor dem Container. Ohne Klasse greift wieder mode.
+    const profile = document.createElement('section');
+    profile.className = 'profile';
+    profile.innerHTML = '<ntl-2col class="style-default"><p>Main</p><p slot="aside">Aside</p></ntl-2col>';
+    document.body.append(profile);
+    const example = profile.firstElementChild;
+    await example.updateComplete;
+    const wrapper = example.shadowRoot.getElementById('wrapper');
+    for (const [automatic, explicit, direction] of [
+      ['mobile', '', 'column'],
+      ['desktop', 'is-tablet', 'column'],
+      ['mobile', 'is-desktop', 'row'],
+      ['desktop', 'is-mobile', 'column'],
+      ['desktop', '', 'row'],
+    ]) {
+      example.className = ('style-default ' + explicit).trim();
+      await settle(example, automatic);
+      if (getComputedStyle(wrapper).flexDirection !== direction)
+        issues.push('Falscher Modus: ' + automatic + '/' + explicit);
+      cases++;
+    }
+    const radius = () => getComputedStyle(wrapper).borderTopLeftRadius;
+    if (radius() !== '14px') issues.push('Profilrahmen fehlt');
+    example.style.setProperty('--border-radius', '3px');
+    if (radius() !== '3px') issues.push('Lokaler Radius unwirksam');
+    example.style.removeProperty('--border-radius');
+    if (radius() !== '14px') issues.push('Profilradius nicht wiederhergestellt');
+    profile.remove();
 
     // Dynamisches Entfernen und Wiederbelegen aktualisiert den realen Slot-Leerzustand.
     const dynamic = document.createElement('ntl-2col');

@@ -1,0 +1,79 @@
+@mixin is-sticky() {
+  --nte-navbar-position: sticky;
+  --nte-navbar-top: 0;
+}
+
+@mixin with-border() {
+  border-bottom: var(--nt-border-width) solid var(--nt-border);
+}
+
+@mixin is-dark() {
+  --nte-navbar-background: var(--nt-primary);
+  --nte-navbar-background-at-top: var(--nt-primary);
+  color: var(--nt-text-on-primary);
+
+  > nte-navbar-line {
+    --background: var(--nt-primary);
+    --text-color: var(--nt-text-on-primary);
+  }
+
+  a { color: inherit; }
+  nte-burger { --color: var(--nt-text-on-primary); }
+}
+
+@mixin with-overlay() {
+  &:has(~ main tj-content-pane > ntl-hero.style-image-text:first-child) {
+    position: relative;
+    z-index: 2;
+    margin-block-end: calc(-1 * var(--brand-height, 75px));
+    --nte-navbar-background: transparent;
+    --nte-navbar-background-at-top: transparent;
+
+    > nte-navbar-line {
+      --background: color-mix(in srgb, var(--nt-primary) 90%, transparent);
+    }
+  }
+}
+
+@mixin with-shadow() { box-shadow: var(--nte-navbar-shadow); }
+
+@mixin with-shadow-on-scroll() {
+  &.is-below-threshold { @include with-shadow(); }
+}
+
+@mixin with-transparent-at-top() {
+  &:not(.is-below-threshold) {
+    background: transparent;
+    box-shadow: none;
+  }
+}
+
+@mixin with-overlay-at-top() {
+  &:not(.is-below-threshold) {
+    margin-block-end: calc(-1 * var(--nte-navbar-overlay-offset));
+  }
+}
+
+@mixin with-shrink-on-scroll() {
+  &.is-navbar-below-threshold {
+    block-size: var(--height-scrolled);
+    max-block-size: var(--height-scrolled);
+  }
+}
+
+@mixin collapse-line() {
+  block-size: 0;
+  max-block-size: 0;
+  opacity: 0;
+}
+
+@mixin with-collapse-on-scroll() {
+  &.is-navbar-scrolled {
+    @include collapse-line();
+    transform: translateY(-100%);
+  }
+}
+
+@mixin with-collapse-at-threshold() {
+  &.is-navbar-below-threshold { @include collapse-line(); }
+}

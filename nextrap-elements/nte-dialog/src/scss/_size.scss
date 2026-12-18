@@ -1,20 +1,20 @@
-@mixin size-sm() {
+@mixin is-sm() {
   --nte-dialog-width: min(90vw, 400px);
 }
 
-@mixin size-md() {
+@mixin is-md() {
   --nte-dialog-width: min(90vw, 500px);
 }
 
-@mixin size-lg() {
+@mixin is-lg() {
   --nte-dialog-width: min(90vw, 700px);
 }
 
-@mixin size-xl() {
+@mixin is-xl() {
   --nte-dialog-width: min(90vw, 900px);
 }
 
-@mixin size-fullscreen() {
+@mixin is-fullscreen() {
   --nte-dialog-width: calc(100vw - 2rem);
   --nte-dialog-height: calc(100vh - 2rem);
   --nte-dialog-max-width: none;

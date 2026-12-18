@@ -19,7 +19,7 @@ nte-table.style-brand {
 
 - `default-style()` emits the grid, default header, fixed-caption treatment, footer top border, zero-radius cells and ellipsis overflow baseline.
 - `header-default()`, `header-strong()`, and `header-minimal()` provide composable header treatments.
-- `cell-states()` styles indicators, selections, semantic highlights and border-free cells.
+- `cell-states()` styles indicators, selections, semantic highlights and is-borderless cells.
 - `plugin-controls()` styles sort controls, drag handles, dragging state and drop targets.
 - Preserve the neutral, `aria-hidden`, viewport-clipped drag ghost, hidden-original placeholders, drop-target indicators, and reduced-motion handling used by the animated Pointer Event reorder previews.
 - `nte-table-header()` and `nte-table-search()` style an external connected toolbar.

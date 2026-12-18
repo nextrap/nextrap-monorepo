@@ -1,3 +1,4 @@
+@use 'modes';
 @mixin with-image-auto-objectfit($objectFit: cover) {
   &:has(> p[slot='aside'].auto)::part(aside) {
     padding: 0; // remove padding for auto aside
@@ -11,11 +12,10 @@
       width: 100%;
       height: 100%;
       object-fit: #{$objectFit};
-      object-position: center center;
     }
   }
 
-  &[mode='mobile']:has(> p[slot='aside'].auto) {
+  &#{modes.$mobile}:has(> p[slot='aside'].auto) {
     // Always set the image top
     &::part(main) {
       order: 2;

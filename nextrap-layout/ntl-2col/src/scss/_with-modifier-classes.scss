@@ -13,24 +13,24 @@
 
 // Alle Helper bleiben unter dem Selektor des aufrufenden Styles.
 @mixin with-modifier-classes {
-  &.with-reverse, &.reverse { @include reverse.with-reverse(); }
-  &.with-mobile-reverse, &.reverse-mobile, &.mobile-reverse { @include mobile-reverse.with-mobile-reverse(); }
-  &.with-desktop-reverse, &.reverse-desktop, &.desktop-reverse { @include desktop-reverse.with-desktop-reverse(); }
-  &.with-alternating { @include alternating.with-alternating(); }
-  &.with-breakout-start, &.breakout-start { @include breakout-start.with-breakout-start(); }
-  &.with-breakout-end, &.breakout-end { @include breakout-end.with-breakout-end(); }
+  &.is-reversed { @include reverse.is-reversed(); }
+  &.is-reversed-mobile { @include mobile-reverse.is-reversed-mobile(); }
+  &.is-reversed-desktop { @include desktop-reverse.is-reversed-desktop(); }
+  &.is-alternating { @include alternating.is-alternating(); }
+  &.with-breakout-start { @include breakout-start.with-breakout-start(); }
+  &.with-breakout-end { @include breakout-end.with-breakout-end(); }
   &.with-background-and-divider { @include background-and-divider.with-background-and-divider(); }
   &.with-image-auto-objectfit { @include image-auto-objectfit.with-image-auto-objectfit(); }
   &.with-wrapper-bg-color { @include wrapper-bg-color.with-wrapper-bg-color(); }
-  &.with-justify, &.with-justify-center { @include justify.with-justify(center); }
-  &.with-justify-top { @include justify.with-justify(flex-start); }
-  &.with-justify-bottom { @include justify.with-justify(flex-end); }
+  &.is-centered { @include justify.is-aligned(center); }
+  &.is-aligned-top { @include justify.is-aligned(flex-start); }
+  &.is-aligned-bottom { @include justify.is-aligned(flex-end); }
   &.with-main-sticky-top { @include main-sticky-top.with-main-sticky-top(); }
 
   @each $align in (left, center, right, justify, start, end) {
-    &.with-main-text-#{$align} { @include main-align.with-main-text-align($align); }
+    &.is-main-text-#{$align} { @include main-align.is-main-text-align($align); }
   }
-  &.with-main-top { @include main-align.with-main-justify(flex-start); }
-  &.with-main-center { @include main-align.with-main-justify(center); }
-  &.with-main-bottom { @include main-align.with-main-justify(flex-end); }
+  &.is-main-top { @include main-align.is-main-justify(flex-start); }
+  &.is-main-center { @include main-align.is-main-justify(center); }
+  &.is-main-bottom { @include main-align.is-main-justify(flex-end); }
 }

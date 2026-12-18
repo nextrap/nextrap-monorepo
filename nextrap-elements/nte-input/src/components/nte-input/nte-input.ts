@@ -169,7 +169,7 @@ export class NteInput extends nextrap_element({
 
   override render() {
     const plugin = this.#plugin;
-    const isHoverLabel = this.classList.contains('hoverlabel');
+    const isHoverLabel = this.classList.contains('with-hoverlabel');
 
     const pluginHtml = plugin?.render(this.renderContext);
     const labelTemplate = html`

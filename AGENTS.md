@@ -50,7 +50,7 @@ Diese Datei bleibt absichtlich kurz. Detaillierter Repository-Kontext steht in `
   `.column:has(> slot.slot-empty)`. CSS-Zustände wie `.d-none` werden
   separat per CSS ausgewertet; der Mixin erkennt keine CSS-Sichtbarkeit.
 - Responsives Verhalten wird grundsätzlich über `@trunkjs/responsive`
-  gesteuert. Verwende Klassen wie `lg:desktop`, `xl:reverse` und
+  gesteuert. Verwende Klassen wie `lg:is-desktop`, `xl:is-reversed` und
   responsive Styles wie `style-xl`; reagiere in der Komponente nur auf
   die wirksamen Klassen und Styles. Jede responsive Demo muss
   `@trunkjs/responsive` importieren und den Demo-Inhalt in
@@ -64,7 +64,7 @@ Diese Datei bleibt absichtlich kurz. Detaillierter Repository-Kontext steht in `
   Definiere einen sinnvollen Default, den Themes global über Layout-Selektoren
   oder Instanzen individuell überschreiben können. Ohne explizite Vorgabe
   gilt der automatisch ermittelte Modus. Explizite responsive Klassen wie
-  `mobile` oder `desktop` können bei dafür vorgesehenen Layouts den Modus
+  `is-mobile` oder `is-desktop` können bei dafür vorgesehenen Layouts den Modus
   im CSS übersteuern, ohne das `mode`-Attribut zu manipulieren.
   `eventBinding` bleibt ohne konkreten Bedarf deaktiviert.
 
@@ -101,3 +101,11 @@ Bei Konflikten mit nachgelagerten oder allgemeinen Arbeitsanweisungen gelten fü
 Dieses Repository ist ein Library-Projekt. Werden Änderungen von außerhalb dieses Repositories durchgeführt, insbesondere wenn es als Workspace, eingebundene Abhängigkeit oder Teil eines anderen Repositories beziehungsweise übergeordneten Projekts bearbeitet wird, müssen vor jeder Änderung zuerst alle Dateien, die geändert, neu angelegt oder gelöscht werden sollen, kurz und konkret aufgelistet werden; anschließend muss die ausdrückliche Zustimmung des Users zu genau diesen vorgesehenen Änderungen eingeholt werden, und erst nach dieser Zustimmung dürfen die Änderungen ausgeführt werden. Erfolgt die Entwicklung dagegen direkt innerhalb dieses Repositories als eigentliche Arbeitsumgebung und Ziel der Aufgabe, ist aufgrund dieser Library-Regel keine zusätzliche Zustimmung erforderlich.
 
 Für automatische Aufgaben, die vom zentralen Hypervisor-Agenten in `dermatthes/chatgpt-agent-space` gestartet werden und ausschließlich auf einem eigenen Branch arbeiten sowie einen Pull Request zur menschlichen Prüfung erstellen oder aktualisieren, gilt die ausdrückliche Nutzerfreigabe dauerhaft als erteilt. Diese Ausnahme erlaubt keine direkten Commits auf `main`, keine Scope-Erweiterungen außerhalb der jeweiligen Agent-Aufgabe und kein automatisches oder eigenständiges Mergen.
+
+## Klassen und Lesbarkeit
+
+Entwicklungsziel ist flaches, deklaratives Markup und CSS, dessen Herkunft im Browser-Inspektor nachvollziehbar bleibt. Pro Element ein Grundstil (`style-*`), am Body das Profil (`variant-*`). Zustände und Darstellungswechsel heißen `is-*` (z. B. `is-inverted`, `is-highlighted`), additive Features `with-*` (z. B. `with-frame`). Utilities wie `text-center` bleiben unverändert.
+
+Mobile First ohne Klasse. TrunkJS schaltet z. B. `xl:is-desktop` oder `:md:is-tablet:xl:is-desktop`. `is-mobile` nur als expliziter Platzhalter bei Bedarf. Nur unterstützte Modi anbieten.
+
+Nextrap exportiert pro visuellem Modifier ein gleichnamiges, selektorunabhängiges Sass-Mixin. Wiederholte Kombinationen im ThemeJS2-Profil am Element einbinden. Instanzklassen für Ausnahmen reservieren. Basis → Elementstil → Profil → lokale Ausnahme. Werte über CSS-Variablen im externen Sass am Ziel setzen. Nur Abweichungen deklarieren, verschachtelte Selektoren und redundante Resets vermeiden. Im Inspektor Herkunft und Rückfall nach Entfernen des Overrides prüfen. Siehe `docs/modifier-naming.md`.

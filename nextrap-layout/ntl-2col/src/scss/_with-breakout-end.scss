@@ -1,8 +1,7 @@
+@use 'modes';
 @mixin with-breakout-end {
-  &[mode='mobile'] {
-  }
 
-  &[mode='desktop'] {
+  &#{modes.$desktop} {
     --breakout-container-width: var(--container-width, var(--nt-container-width, 100%));
     --breakout-space: max(0px, calc((100vw - var(--breakout-container-width)) / 2));
     --container-render-width: calc(var(--breakout-container-width) + var(--breakout-space));

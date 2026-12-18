@@ -4,7 +4,7 @@ Minimal input wrapper for Nextrap.
 
 `nte-input` itself only renders the frame around a control:
 
-- a label beside the control by default (above it with `compact`)
+- a label beside the control by default (above it with `is-compact`)
 - a bordered control box
 - a validation area below the control
 - an optional input aid area below the control
@@ -141,34 +141,34 @@ text is omitted for the other state.
 
 ## Label layout and description
 
-By default the label is placed on the left. Without a `label` attribute the label area disappears and the control takes the full row. Explicit `label=""` or whitespace-only labels retain the empty label element and reserve the left column; in `.compact` an empty string reserves no vertical space. Use `aria-label` when the visible label is empty. Textareas, select-radio groups and token inputs align labels at the top. Set `--nte-input-label-columns`
+By default the label is placed on the left. Without a `label` attribute the label area disappears and the control takes the full row. Explicit `label=""` or whitespace-only labels retain the empty label element and reserve the left column; in `.is-compact` an empty string reserves no vertical space. Use `aria-label` when the visible label is empty. Textareas, select-radio groups and token inputs align labels at the top. Set `--nte-input-label-columns`
 (default: `4`) on a theme, container or input to choose its width in a
-12-column grid. The `compact` class stacks the label above the control;
+12-column grid. The `is-compact` class stacks the label above the control;
 both layouts can be used with the existing size classes `sm`, `md`, `lg`,
 `xl` and `xxl`.
 
 ```html
 <nte-input label="Benutzername" type="text"></nte-input>
-<nte-input class="compact sm" label="Benutzername" type="text"></nte-input>
-<nte-input class="inline" type="select" data-options='[{"value":"draft","label":"Entwurf"},{"value":"published","label":"Veröffentlicht"}]'></nte-input>
+<nte-input class="is-compact is-sm" label="Benutzername" type="text"></nte-input>
+<nte-input class="is-inline" type="select" data-options='[{"value":"draft","label":"Entwurf"},{"value":"published","label":"Veröffentlicht"}]'></nte-input>
 <nte-input label="Benutzername" type="text">
   <span slot="description">Dieser Name wird öffentlich angezeigt.</span>
 </nte-input>
 ```
 
-The optional `inline` class makes the host `inline-block` so it takes its content width instead of the full line. Native `select` controls contribute the width required by their options, including in inline layouts, without setting an explicit width. Standard block layouts and `.compact` remain unchanged.
+The optional `is-inline` class makes the host `inline-block` so it takes its content width instead of the full line. Native `select` controls contribute the width required by their options, including in inline layouts, without setting an explicit width. Standard block layouts and `.is-compact` remain unchanged.
 
 The description slot appears in a native popover next to the label, opened
 by the information button on hover or click. It is independent of the
 existing `input-aid` slot underneath the field.
 
-The public `with-compact()` Sass mixin implements the compact layout.
+The public `is-compact()` Sass mixin implements the compact layout.
 `tj-responsive` can toggle the compact class externally, without
 breakpoint logic inside `nte-input`:
 
 ```html
 <tj-responsive>
-  <nte-input class="-xl:compact" label="Benutzername" type="text"></nte-input>
+  <nte-input class="-xl:is-compact" label="Benutzername" type="text"></nte-input>
 </tj-responsive>
 ```
 
@@ -200,7 +200,7 @@ $myTheme: map.merge(
   )
 );
 
-nte-input.default {
+nte-input.style-default {
   @include theme.theme($myTheme);
 }
 ```
@@ -266,7 +266,7 @@ Example:
 ## SCSS mixins
 
 The package exposes its styling mixins from `src/styles/*`.
-The bundled `src/styles/index.scss` applies the same defaults automatically for `nte-input.default`.
+The bundled `src/styles/index.scss` applies the same defaults automatically for `nte-input.style-default`.
 
 ```scss
 @use '@nextrap/nte-input/src/styles/theme';
@@ -274,16 +274,16 @@ The bundled `src/styles/index.scss` applies the same defaults automatically for 
 @use '@nextrap/nte-input/src/styles/select-radio-vertical';
 @use '@nextrap/nte-input/src/styles/size';
 
-nte-input.default {
+nte-input.style-default {
   @include theme.theme(theme.$themeBootstrap);
 }
 
-nte-input.carbon {
+nte-input.style-carbon {
   @include theme.theme(theme.$themeCarbon);
 }
 
-nte-input.default.hoverlabel,
-nte-input.carbon.hoverlabel {
+nte-input.style-default.with-hoverlabel,
+nte-input.style-carbon.with-hoverlabel {
   @include floating-labels.floating-labels();
 }
 
@@ -297,7 +297,7 @@ nte-input.carbon.hoverlabel {
 `theme()` styles the shared nte-input frame, helper bubbles, checkbox/select-radio layout and token presentation based on a theme map.
 The package exports `theme.$themeDefaults`, `theme.$themeBootstrap` and `theme.$themeCarbon`.
 `theme.$themeCarbon` applies a Carbon-like alternative with square corners, neutral filled controls and a stronger bottom-border focus style.
-It uses the same shared scale variables, so `hoverlabel` and the size classes also work there.
+It uses the same shared scale variables, so `with-hoverlabel` and the size classes also work there.
 
 `floating-labels()` turns the normal label into a floating Bootstrap-like label.
 It increases the control height / spacing from the `$minHeight` SCSS argument and floats the label automatically on focus, when a value exists, when a placeholder exists, or when the active plugin returns `true` from `isHoverlabelActive()`.
@@ -313,11 +313,11 @@ The bundled `src/styles/index.scss` already defines example classes: `sm`, `md`,
 ```scss
 @use '@nextrap/nte-input/src/styles/size';
 
-nte-input.sm {
+nte-input.is-sm {
   @include size.size(0.875, 0.875, 0.875);
 }
 
-nte-input.xxl {
+nte-input.is-xxl {
   @include size.size(1.35, 1.15, 1.15);
 }
 ```

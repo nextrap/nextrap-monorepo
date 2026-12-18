@@ -1,0 +1,41 @@
+@use 'with-background-and-divider' as divider;
+@use 'modes';
+
+@mixin is-open() {
+  --inner-padding: 0px;
+  --background: transparent;
+  --border: 0;
+}
+
+@mixin with-frame($surface: var(--nt-surface-raised)) {
+  --inner-padding: var(--nt-spacing-component);
+  --border: var(--nt-border-width) solid var(--nt-border);
+  --border-radius: var(--nt-border-radius-xl);
+  --background: #{$surface};
+}
+
+@mixin is-featured() {
+  @include with-frame(var(--nt-primary-subtle));
+}
+
+@mixin is-primary() {
+  --background: transparent;
+  @include divider.with-background-and-divider(
+    $gap: var(--nt-spacing-layout),
+    $background: var(--nt-primary-subtle),
+    $divider-color: var(--nt-border)
+  );
+}
+
+@mixin is-text-first() {
+  &#{modes.$mobile}:has(> p[slot="aside"].auto) {
+    &::part(main) { order: 1; }
+    &::part(aside) {
+      order: 2;
+      margin-block-start: 0;
+    }
+    &:not(:has(> [slot="bottom"]))::part(aside) {
+      margin-block-end: calc(-1 * var(--inner-padding));
+    }
+  }
+}

@@ -29,7 +29,7 @@
   @include nteInput.theme(nteInput.$themeBootstrap);
 }
 
-.nte-input-demo nte-input.hoverlabel {
+.nte-input-demo nte-input.with-hoverlabel {
   @include nteInput.floating-labels();
 }
 

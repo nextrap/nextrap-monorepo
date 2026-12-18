@@ -1,3 +1,4 @@
+@use '../../scss/modes';
 :host {
   --gap: var(--nt-spacing-layout);
   --container-width: var(--nt-container-width, 100%);
@@ -74,7 +75,7 @@
   flex: 0 0 auto;
 }
 
-:host([mode='mobile']) {
+:host(#{modes.$mobile}) {
   #container {
     margin-left: 0;
     margin-right: 0;
@@ -85,27 +86,11 @@
   #main,
   #aside {
     width: 100%;
-    flex: 0 0 100%;
+    flex: 0 0 auto;
   }
 }
 
-:host([mode='mobile'].mobile-reverse) {
-  #aside {
-    order: 1;
-  }
-
-  #main {
-    order: 2;
-  }
-}
-
-:host([mode='desktop'].desktop-reverse) {
-  #wrapper {
-    flex-direction: row-reverse;
-  }
-}
-
-:host([mode='desktop']) {
+:host(#{modes.$desktop}) {
   #wrapper {
     flex-direction: row;
     --main-width: calc(100% * var(--cols, 1) / 12);
@@ -120,27 +105,12 @@
     #main {
       width: var(--main-width);
       flex: 0 0 var(--main-width);
-      box-sizing: border-box;
       display: flex;
       flex-direction: column;
-      justify-content: flex-start;
     }
     #aside {
       // Eine positive Basis verhindert, dass Aside bei Gap null neben einer vollen Top-Zeile kollabiert.
       flex: 1 1 1px;
-      box-sizing: border-box;
-    }
-  }
-
-  #aside {
-    width: auto;
-    min-width: 0;
-    // Eine positive Basis verhindert, dass Aside bei Gap null neben einer vollen Top-Zeile kollabiert.
-    flex: 1 1 1px;
-    box-sizing: border-box;
-
-    &:has(.slot-empty) {
-      display: none;
     }
   }
 }

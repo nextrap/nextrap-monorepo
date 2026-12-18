@@ -1,3 +1,5 @@
+@use '../../scss/appearance';
+
 :host {
   --height: auto;
   --height-scrolled: var(--height);
@@ -16,11 +18,8 @@
   transition:
     block-size 0.2s ease-in-out,
     max-block-size 0.2s ease-in-out,
-    opacity 0.2s ease-in-out;
-}
-
-:host(.with-shrink-on-scroll) {
-  max-block-size: var(--height);
+    opacity 0.2s ease-in-out,
+    transform 0.2s ease-in-out;
 }
 
 :host(.is-navbar-below-threshold.with-shrink-on-scroll) {
@@ -28,17 +27,13 @@
   max-block-size: var(--height-scrolled);
 }
 
-:host(.with-collapse-on-scroll),
-:host(.hide-on-scroll) {
-  max-block-size: var(--height);
+:host(.is-navbar-scrolled.with-collapse-on-scroll),
+:host(.is-navbar-below-threshold.with-collapse-at-threshold) {
+  @include appearance.collapse-line();
 }
 
-// Collapses opt-in lines when the navbar propagates its configured scroll threshold state.
-:host(.is-navbar-below-threshold.with-collapse-on-scroll),
-:host(.is-navbar-below-threshold.hide-on-scroll) {
-  block-size: 0;
-  max-block-size: 0;
-  opacity: 0;
+:host(.is-navbar-scrolled.with-collapse-on-scroll) {
+  transform: translateY(-100%);
 }
 
 #line {

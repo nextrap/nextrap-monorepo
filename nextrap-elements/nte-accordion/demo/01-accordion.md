@@ -45,7 +45,7 @@ Beim Öffnen bleibt der vorherige Eintrag ebenfalls offen.
 {: layout=".demo-card"}
 
 ---
-{: layout="nte-accordion.marker-start.marker-plus[initial-open-index='0'][marker-position='start'][marker-icon='plus']"}
+{: layout="nte-accordion.with-marker-start.with-marker-plus[initial-open-index='0'][marker-position='start'][marker-icon='plus']"}
 
 ### Versand
 

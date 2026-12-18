@@ -29,3 +29,11 @@
     }
   }
 }
+
+@mixin with-image-bleed() { @include with-region-bleed(image); }
+
+@mixin with-header-bleed() { @include with-region-bleed(header); }
+
+@mixin with-content-bleed() { @include with-region-bleed(content); }
+
+@mixin with-footer-bleed() { @include with-region-bleed(footer); }

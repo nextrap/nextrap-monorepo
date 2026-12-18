@@ -1,5 +1,6 @@
-@mixin with-alternating {
-  &[mode='desktop']:nth-of-type(even) {
+@use 'modes';
+@mixin is-alternating {
+  &#{modes.$desktop}:nth-of-type(even) {
     &::part(main) {
       order: 2;
     }

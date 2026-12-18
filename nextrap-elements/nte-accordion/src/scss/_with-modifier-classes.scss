@@ -3,15 +3,15 @@
 @use 'with-marker-start' as marker-start;
 
 @mixin with-modifier-classes {
-  &.details-end {
+  &.with-details-end {
     @include details-end.with-details-end;
   }
 
-  &.marker-plus {
+  &.with-marker-plus {
     @include marker-plus.with-marker-plus;
   }
 
-  &.marker-start {
+  &.with-marker-start {
     @include marker-start.with-marker-start;
   }
 }

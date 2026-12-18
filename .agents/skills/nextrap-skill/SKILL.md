@@ -37,7 +37,6 @@ Die lokale Installation für Unit-Tests, Demos, Typprüfung und Builds wird zent
 - Selektoren ohne `style-*` Klasse, z. B. nur `ntl-demo { ... }`, dürfen keine visuellen Default-Styles enthalten; ein Element ohne `style-*` Klasse sollte ungestyled bleiben.
 - Pro Element darf immer nur eine `style-*` Klasse gesetzt sein.
 - Style-Varianten müssen mit `style-` beginnen, z. B. `style-testimonial`, und ihre vollständige visuelle Baseline selbst enthalten.
-- Feature-/Modifier-Varianten sollen über semantische `with-*` Klassen am Custom Element aktiviert werden, z. B. `ntl-2col.with-background-and-divider`.
 - Styling von Shadow-DOM-Inhalten in Demo-/Theme-SCSS soll bevorzugt über `::part(...)` erfolgen.
 - Alle Code-Dateien werden nach funktionalen Blöcken kommentiert. Das gilt insbesondere für SCSS, CSS, TypeScript, JavaScript, HTML, PHP sowie Konfigurations- und Markup-Dateien.
 - Vor jedem zusammengehörigen Code-Block, jeder Funktion, Methode, Klasse, Komponente, Regelgruppe oder jedem Mixin steht ein kurzer deutscher Kommentar, der den Zweck, das gesteuerte Verhalten und — sofern relevant — den betroffenen Zustand oder die Variante beschreibt. Einzelne Anweisungen oder Deklarationen innerhalb eines zusammengehörigen Blocks benötigen keinen eigenen Kommentar; technische Folge- oder Hilfsanweisungen dürfen mit dem übergeordneten Kommentar gruppiert werden.
@@ -46,7 +45,6 @@ Die lokale Installation für Unit-Tests, Demos, Typprüfung und Builds wird zent
 - Bei Layout-Varianten immer mobile/desktop-Modi beachten. Desktop-only Styling über `[mode='desktop']` scopen.
 - SCSS-Feature-Mixins sollen keine konkreten Demo-/Modifier-Klassennamen enthalten. Das Mixin beschreibt nur das Feature; die Klasse oder der Zielselektor bindet das Mixin ein.
 - Jedes Mixin wird in einer eigenen SCSS-Datei unter src/scss/ definiert und in index.scss exportiert.
-- Der Name für Feature-/Modifier-Mixins startet mit `with-<feature>` und beschreibt das Feature, z. B. `with-background-and-divider`.
 - Layout-Beispiele in Dokumentation und Demos immer im `trunkjs/content-pane` Markdown-Format mit `{: layout="..."}` schreiben, nicht als direktes HTML. Kramdown-Blockattribute müssen ohne Leerzeile direkt auf den zugehörigen Block folgen; das gilt für horizontale Linien (`---`), Tabellen, Absätze und alle anderen Blöcke, zum Beispiel `---` unmittelbar gefolgt von `{: layout="..."}`.
 - Verwende in Markdown für Codeblöcke immer dreifache Backticks und niemals Tilden-Fences.
 - Jedes Package mit einer Element-/Markup-API, das in Layout-Komponenten eingesetzt werden kann oder dafür vorgesehen ist, erhält als primäres Beispiel eine Markdown-zentrierte `.demo.ts`. Nur rein programmatische APIs sind davon ausgenommen. Die Demo muss `@trunkjs/content-pane` importieren und das gerenderte Markdown über `wrapper_html: '<tj-content-pane>{{content}}</tj-content-pane>'` durch Content Pane verarbeiten; befolge dafür den package-lokalen `content-pane-demo` Skill von `@trunkjs/content-pane`.
@@ -399,3 +397,11 @@ A theme may either map individual mixins to semantic selectors or register whole
 - Ändere keine Dateien außerhalb der `nextrap-base/`, `nextrap-layout/` und `nextrap-elements/` Verzeichnisse außer es wird explizit im Prompt verlangt.
 - Füge keine Css Variablen in den shadow dom hinzu ohne vorher den User zu fragen.
 - Führe nie Git Befehle dirket aus ohne zu fragen.
+
+## Klassen und Lesbarkeit
+
+Entwicklungsziel ist flaches, deklaratives Markup und CSS, dessen Herkunft im Browser-Inspektor nachvollziehbar bleibt. Pro Element ein Grundstil (`style-*`), am Body das Profil (`variant-*`). Zustände und Darstellungswechsel heißen `is-*` (z. B. `is-inverted`, `is-highlighted`), additive Features `with-*` (z. B. `with-frame`). Utilities wie `text-center` bleiben unverändert.
+
+Mobile First ohne Klasse. TrunkJS schaltet z. B. `xl:is-desktop` oder `:md:is-tablet:xl:is-desktop`. `is-mobile` nur als expliziter Platzhalter bei Bedarf. Nur unterstützte Modi anbieten.
+
+Nextrap exportiert pro visuellem Modifier ein gleichnamiges, selektorunabhängiges Sass-Mixin. Wiederholte Kombinationen im ThemeJS2-Profil am Element einbinden. Instanzklassen für Ausnahmen reservieren. Basis → Elementstil → Profil → lokale Ausnahme. Werte über CSS-Variablen im externen Sass am Ziel setzen. Nur Abweichungen deklarieren, verschachtelte Selektoren und redundante Resets vermeiden. Im Inspektor Herkunft und Rückfall nach Entfernen des Overrides prüfen. Siehe `docs/modifier-naming.md`.

@@ -1,10 +1,10 @@
 // Richtet ausschließlich den Text im Main aus; logische Werte unterstützen RTL.
-@mixin with-main-text-align($align: start) {
+@mixin is-main-text-align($align: start) {
   &::part(main) { text-align: $align; }
 }
 
 // Positioniert den Main-Inhalt vertikal, ohne Aside oder die äußeren Abstände zu ändern.
-@mixin with-main-justify($justify: center) {
+@mixin is-main-justify($justify: center) {
   &::part(main) {
     display: flex;
     flex-direction: column;
@@ -12,3 +12,21 @@
     justify-content: $justify;
   }
 }
+
+@mixin is-main-text-left() { @include is-main-text-align(left); }
+
+@mixin is-main-text-center() { @include is-main-text-align(center); }
+
+@mixin is-main-text-right() { @include is-main-text-align(right); }
+
+@mixin is-main-text-justify() { @include is-main-text-align(justify); }
+
+@mixin is-main-text-start() { @include is-main-text-align(start); }
+
+@mixin is-main-text-end() { @include is-main-text-align(end); }
+
+@mixin is-main-center() { @include is-main-justify(center); }
+
+@mixin is-main-top() { @include is-main-justify(flex-start); }
+
+@mixin is-main-bottom() { @include is-main-justify(flex-end); }

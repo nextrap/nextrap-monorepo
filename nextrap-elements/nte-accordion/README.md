@@ -65,8 +65,8 @@ Accordions are intended to be used inside parent layouts/cards/content sections.
 
 `default-style()` includes the modifier classes by default:
 
-- `.details-end`
-- `.marker-start`
-- `.marker-plus`
+- `.with-details-end`
+- `.with-marker-start`
+- `.with-marker-plus`
 
 The package also provides `default.scss` with a `.default` class for demos/simple usage.

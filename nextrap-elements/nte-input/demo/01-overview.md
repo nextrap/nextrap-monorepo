@@ -32,17 +32,17 @@ Der eigentliche Feldtyp kommt aus statisch registrierten Plugins.
 ## Schnellstart
 
 ```html
-<nte-input class="default hoverlabel" label="E-Mail" type="email" required></nte-input>
+<nte-input class="style-default with-hoverlabel" label="E-Mail" type="email" required></nte-input>
 
 <nte-input
-  class="default hoverlabel"
+  class="style-default with-hoverlabel"
   label="Status"
   type="select"
   data-options="draft|Entwurf;active|Aktiv"
 ></nte-input>
 
 <nte-input
-  class="default hoverlabel"
+  class="style-default with-hoverlabel"
   label="Tags"
   type="token-input"
   value='["news"]'

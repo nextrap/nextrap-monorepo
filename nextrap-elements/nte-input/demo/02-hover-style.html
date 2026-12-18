@@ -24,7 +24,7 @@
           <p slot="input-aid">This is some text to display on focus</p>
         </nte-input>
         <nte-input
-          class="default"
+          class="style-default"
           label="Name"
           type="text"
           required
@@ -33,9 +33,9 @@
         >
           <p slot="input-aid">This is some text to display on focus</p>
         </nte-input>
-        <nte-input class="default hoverlabel" label="Default mit Hoverlabel" type="text"></nte-input>
+        <nte-input class="style-default with-hoverlabel" label="Default mit Hoverlabel" type="text"></nte-input>
         <nte-input
-          class="carbon"
+          class="style-carbon"
           label="Name"
           type="text"
           required
@@ -44,7 +44,7 @@
         >
           <p slot="input-aid">This is some text to display on focus</p>
         </nte-input>
-        <nte-input class="carbon hoverlabel" label="Carbon mit Hoverlabel" type="text"></nte-input>
+        <nte-input class="style-carbon with-hoverlabel" label="Carbon mit Hoverlabel" type="text"></nte-input>
       </section>
 
       <section>
@@ -54,40 +54,40 @@
           <span slot="description">Der Benutzername ist öffentlich sichtbar.</span>
         </nte-input>
         <nte-input type="text" placeholder="Feld ohne Label: volle Breite"></nte-input>
-        <nte-input class="compact" label="Benutzername (Compact)" type="text" placeholder="max.mustermann">
+        <nte-input class="is-compact" label="Benutzername (Compact)" type="text" placeholder="max.mustermann">
           <span slot="description">Die Beschreibung erscheint am Info-Button neben dem Label.</span>
         </nte-input>
         <p>tj-responsive kann compact bei kleinen Breiten automatisch einschalten:</p>
         <tj-responsive>
-          <nte-input class="-xl:compact" label="Responsives Label" type="text" placeholder="max.mustermann"></nte-input>
+          <nte-input class="-xl:is-compact" label="Responsives Label" type="text" placeholder="max.mustermann"></nte-input>
         </tj-responsive>
       </section>
 
       <section>
         <h3>Größen</h3>
         <p>This is the way the elements look with no styling applied</p>
-        <nte-input class="default sm" label="default sm" type="text" placeholder="Max Mustermann"></nte-input>
-        <nte-input class="default hoverlabel sm" label="default sm" type="text"></nte-input>
+        <nte-input class="style-default sm" label="default sm" type="text" placeholder="Max Mustermann"></nte-input>
+        <nte-input class="style-default with-hoverlabel sm" label="default sm" type="text"></nte-input>
 
-        <nte-input class="default" label="default" type="text" placeholder="Max Mustermann"></nte-input>
-        <nte-input class="default hoverlabel" label="default" type="text"></nte-input>
+        <nte-input class="style-default" label="default" type="text" placeholder="Max Mustermann"></nte-input>
+        <nte-input class="style-default with-hoverlabel" label="default" type="text"></nte-input>
 
-        <nte-input class="default lg" label="default lg" type="text" placeholder="Max Mustermann"></nte-input>
-        <nte-input class="default hoverlabel lg" label="default lg" type="text"></nte-input>
+        <nte-input class="style-default lg" label="default lg" type="text" placeholder="Max Mustermann"></nte-input>
+        <nte-input class="style-default with-hoverlabel lg" label="default lg" type="text"></nte-input>
 
-        <nte-input class="default xl" label="default lg" type="text" placeholder="Max Mustermann"></nte-input>
+        <nte-input class="style-default xl" label="default lg" type="text" placeholder="Max Mustermann"></nte-input>
       </section>
 
       <hr />
 
       <section>
         <h2>Text</h2>
-        <nte-input class="hoverlabel" label="Name" type="text" placeholder="Max Mustermann"></nte-input>
+        <nte-input class="with-hoverlabel" label="Name" type="text" placeholder="Max Mustermann"></nte-input>
       </section>
 
       <section>
         <h2>Start / End Slot</h2>
-        <nte-input class="default hoverlabel" label="Suche" type="text" placeholder="Begriff eingeben">
+        <nte-input class="style-default with-hoverlabel" label="Suche" type="text" placeholder="Begriff eingeben">
           <svg
             slot="start"
             xmlns="http://www.w3.org/2000/svg"
@@ -127,12 +127,12 @@
       <section>
         <h2>Textarea</h2>
         <nte-input label="Kommentar (Label obenbündig)" type="textarea" value="Erster Text"></nte-input>
-        <nte-input class="hoverlabel" label="Kommentar" type="textarea" value="Erster Text"></nte-input>
+        <nte-input class="with-hoverlabel" label="Kommentar" type="textarea" value="Erster Text"></nte-input>
       </section>
 
       <section>
         <h2>Select</h2>
-        <nte-input class="hoverlabel" label="Status" type="select" value="inprogress">
+        <nte-input class="with-hoverlabel" label="Status" type="select" value="inprogress">
           <options>
             <option value="wrust">Wartet auf Rückmeldung</option>
             <option value="inprogress">In Bearbeitung</option>
@@ -143,7 +143,7 @@
       <section>
         <h2>Select via data-options</h2>
         <nte-input
-          class="hoverlabel"
+          class="with-hoverlabel"
           label="Status (data-options)"
           type="select"
           value="active"
@@ -163,7 +163,7 @@
 
       <section>
         <h2>Select-Radio Vertical</h2>
-        <nte-input label="Status" type="select-radio" value="inprogress" class="default vertical">
+        <nte-input label="Status" type="select-radio" value="inprogress" class="style-default is-vertical">
           <options>
             <option value="wrust">Wartet auf Rückmeldung</option>
             <option value="inprogress">In Bearbeitung</option>
@@ -187,7 +187,7 @@
       <section>
         <h2>Token Input</h2>
         <nte-input
-          class="hoverlabel"
+          class="with-hoverlabel"
           label="Schlagworte"
           type="token-input"
           value='["news"]'
@@ -198,7 +198,7 @@
       <section>
         <h2>Token Input (strict)</h2>
         <nte-input
-          class="hoverlabel"
+          class="with-hoverlabel"
           label="Schlagworte"
           type="token-input"
           value='["news"]'
@@ -228,7 +228,7 @@
 
       <section>
         <h2>Input Aid</h2>
-        <nte-input class="hoverlabel" label="Benutzername" type="text" placeholder="max.mustermann">
+        <nte-input class="with-hoverlabel" label="Benutzername" type="text" placeholder="max.mustermann">
           <span slot="input-aid">Nur Kleinbuchstaben, Zahlen, Punkt und Bindestrich verwenden.</span>
         </nte-input>
       </section>
@@ -236,7 +236,7 @@
       <section>
         <h2>Validation</h2>
         <nte-input
-          class="hoverlabel"
+          class="with-hoverlabel"
           label="E-Mail"
           type="email"
           invalid
@@ -247,7 +247,7 @@
       <section>
         <h2>Validation + Input Aid</h2>
         <nte-input
-          class="hoverlabel"
+          class="with-hoverlabel"
           label="Passwort"
           type="password"
           invalid
@@ -259,7 +259,7 @@
 
       <section>
         <h2>Custom validation slot</h2>
-        <nte-input class="hoverlabel" label="Passwort" type="password">
+        <nte-input class="with-hoverlabel" label="Passwort" type="password">
           <span slot="validation">Mindestens 12 Zeichen und 1 Sonderzeichen.</span>
         </nte-input>
       </section>

@@ -1,49 +1,29 @@
 @use 'index' as nte-input;
 
-nte-input:not(.skip-style) {
+nte-input:where(:not(.skip-style, .style-carbon)),
+nte-input.style-default {
   @include nte-input.default-style(nte-input.$themeBootstrap);
 }
 
-nte-input.default {
-  @include nte-input.default-style(nte-input.$themeBootstrap);
-}
-
-nte-input.carbon {
+nte-input.style-carbon {
   @include nte-input.default-style(nte-input.$themeCarbon);
 }
 
 // Aktiviert das vertikale Label-Layout unabhängig vom Theme über den Compact-Modifier.
-nte-input.compact {
-  @include nte-input.with-compact();
+nte-input.is-compact {
+  @include nte-input.is-compact();
 }
 
-nte-input.hoverlabel {
-  @include nte-input.floating-labels();
+nte-input.with-hoverlabel {
+  @include nte-input.with-hoverlabel();
 }
 
-nte-input[type='select-radio'].vertical {
-  @include nte-input.select-radio-vertical();
+nte-input[type='select-radio'].is-vertical {
+  @include nte-input.is-vertical();
 }
 
-// Kleine Eingaben reduzieren Innenabstand und Gaps stärker als die Schriftgröße.
-nte-input.sm {
-  @include nte-input.size(0.75, 0.875, 0.875);
-  // Innenabstand separat noch kompakter; Gap und Typografie bleiben unverändert.
-  --nte-input-scale-padding: 0.6;
-}
-
-nte-input.md {
-  @include nte-input.size(1, 1, 1);
-}
-
-nte-input.lg {
-  @include nte-input.size(1.125, 1.05, 1.05);
-}
-
-nte-input.xl {
-  @include nte-input.size(1.25, 1.1, 1.1);
-}
-
-nte-input.xxl {
-  @include nte-input.size(1.35, 1.15, 1.15);
-}
+nte-input.is-sm { @include nte-input.is-sm(); }
+nte-input.is-md { @include nte-input.is-md(); }
+nte-input.is-lg { @include nte-input.is-lg(); }
+nte-input.is-xl { @include nte-input.is-xl(); }
+nte-input.is-xxl { @include nte-input.is-xxl(); }

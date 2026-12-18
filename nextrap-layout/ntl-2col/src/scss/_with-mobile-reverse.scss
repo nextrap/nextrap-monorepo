@@ -1,6 +1,7 @@
+@use 'modes';
 // Tauscht nur mobil Main und Aside; Top und Bottom behalten ihre äußeren Positionen.
-@mixin with-mobile-reverse {
-  &[mode='mobile'] {
+@mixin is-reversed-mobile {
+  &#{modes.$mobile} {
     &::part(aside) {
       order: 1;
     }

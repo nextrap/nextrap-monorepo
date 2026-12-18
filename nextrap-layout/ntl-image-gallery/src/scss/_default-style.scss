@@ -10,7 +10,7 @@
 
 // Responsive state is supplied by tj-responsive / BreakPointMixin.
 @mixin desktop() {
-  &:not(.mobile):is(.desktop, [mode='tablet'], [mode='desktop']) {
+  &:not(.is-mobile):is(.is-tablet, .is-desktop, [mode='tablet'], [mode='desktop']) {
     @content;
   }
 }

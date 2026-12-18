@@ -9,7 +9,7 @@
   }
   &::part(wrapper) { gap: $gap-mobile; }
 
-  &:not(.mobile):is(.desktop, [mode='desktop'])::part(wrapper) {
+  &:not(.is-mobile, .is-tablet):is(.is-desktop, [mode='desktop'])::part(wrapper) {
     gap: $gap;
   }
 

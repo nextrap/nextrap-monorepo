@@ -4,9 +4,8 @@
 
 // Registriert alle Card-Helper ausschließlich unter dem aktuellen Style-Selektor.
 @mixin with-modifier-classes {
-  &.with-image-fullsize, &.img-fullsize { @include image-fullsize.with-image-fullsize(); }
-  &.with-image-overlay, &.img-overlay { @include image-overlay.with-image-overlay(); }
-  &.with-region-bleed { @include bleed.with-region-bleed(); }
+  &.with-image-fullsize { @include image-fullsize.with-image-fullsize(); }
+  &.with-image-overlay { @include image-overlay.with-image-overlay(); }
   @each $region in (image, header, content, footer) {
     &.with-#{$region}-bleed { @include bleed.with-region-bleed($region); }
   }

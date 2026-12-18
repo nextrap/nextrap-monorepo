@@ -1,0 +1,20 @@
+@use 'horizontal';
+@use 'vertical';
+@use 'sizes';
+
+@mixin is-horizontal() { @include horizontal.horizontal(); }
+@mixin is-vertical() { @include vertical.vertical(); }
+
+@mixin is-dark() {
+  --nav-color: var(--nt-text-on-primary);
+  --nav-hover-color: var(--nt-accent);
+  --nav-current-background: var(--nt-accent);
+  --nav-current-color: var(--nt-text-on-accent);
+  --nav-focus-color: var(--nt-accent);
+}
+
+@mixin is-compact() {
+  @include sizes.size-small();
+  font-size: var(--nt-font-size-small);
+  font-weight: var(--nt-font-weight-header);
+}

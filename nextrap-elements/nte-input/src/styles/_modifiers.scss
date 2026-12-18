@@ -1,0 +1,14 @@
+@use 'size';
+@use 'floating-labels';
+@use 'select-radio-vertical' as options;
+
+@mixin is-vertical() { @include options.select-radio-vertical(); }
+@mixin with-hoverlabel() { @include floating-labels.floating-labels(); }
+@mixin is-sm() {
+  @include size.size(0.75, 0.875, 0.875);
+  --nte-input-scale-padding: 0.6;
+}
+@mixin is-md() { @include size.size(1); }
+@mixin is-lg() { @include size.size(1.125, 1.05, 1.05); }
+@mixin is-xl() { @include size.size(1.25, 1.1, 1.1); }
+@mixin is-xxl() { @include size.size(1.35, 1.15, 1.15); }

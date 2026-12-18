@@ -30,7 +30,7 @@ export default defineDemo({
           <nte-table id="people-table" height="20rem" pinned-columns="1" scroll-label="Teammitglieder">
             <table>
               <thead><tr>
-                <th class="border-free" data-column-id="id" data-width="6rem">ID</th>
+                <th class="is-borderless" data-column-id="id" data-width="6rem">ID</th>
                 <th data-column-id="name" data-width="15rem">Name <span class="indicator">A–Z</span></th>
                 <th data-column-id="team" data-width="12rem">Team</th>
                 <th data-column-id="status" data-width="10rem">Status <span class="indicator">●</span></th>

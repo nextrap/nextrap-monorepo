@@ -2,7 +2,7 @@
 @use 'with-desktop-reverse' as desktop;
 
 // Kombiniert die modusspezifischen Umkehrungen ohne abweichende zweite Implementierung.
-@mixin with-reverse {
-  @include mobile.with-mobile-reverse();
-  @include desktop.with-desktop-reverse();
+@mixin is-reversed {
+  @include mobile.is-reversed-mobile();
+  @include desktop.is-reversed-desktop();
 }
