@@ -230,9 +230,12 @@ $themeCarbon: map.merge(
     min-height: auto;
     padding: 0;
     background: transparent;
-    border: 1px solid transparent;
     border-radius: map.get($theme, border-radius);
     box-shadow: none;
+  }
+
+  &[type='switch']::part(control) {
+    border: 1px solid transparent;
   }
 
   &:is([type='checkbox'], [type='switch'])::part(control-inner) {
@@ -245,8 +248,8 @@ $themeCarbon: map.merge(
     box-shadow: map.get($theme, control-focus-shadow);
   }
 
-  // Stellt einen sichtbaren Tastaturfokus um die komplette Checkbox-Control sicher.
-  &:is([type='checkbox'], [type='switch']):focus-within::part(control) {
+  // Bei Checkboxen bleibt der native Fokus direkt am Kästchen.
+  &[type='switch']:focus-within::part(control) {
     border-color: map.get($theme, border-color-focus);
     box-shadow: map.get($theme, control-focus-shadow);
   }
