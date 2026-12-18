@@ -16,6 +16,12 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
+  // Skaliert den Abstand zwischen einem direkten Icon und dem Label mit der Schriftgröße.
+  &:has(> nte-icon) {
+    gap: var(--btn-gap, 0.4em);
+  }
+
   appearance: none;
   -webkit-appearance: none;
   padding: var(--nt-btn-padding-y, 0.5rem) var(--btn-padding-x);
