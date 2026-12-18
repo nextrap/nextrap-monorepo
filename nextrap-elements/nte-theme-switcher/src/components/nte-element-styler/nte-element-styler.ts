@@ -38,22 +38,62 @@ export class NteElementStyler extends LitElement {
   // Das eigenständige Panel belegt keinen Platz im Seitenlayout.
   static override styles = [unsafeCSS(resetStyle), css`
     :host { position: fixed; top: 1rem; right: 1rem; z-index: 9999; }
+    /* Nur die Optionen scrollen. Titel und Aktionen bleiben erreichbar. */
     [part=panel] {
       display: grid;
       grid-template-columns: minmax(0, 1fr);
-      gap: .5rem;
-      width: min(22rem, 100vw - 2rem);
-      max-height: 65vh;
-      overflow: auto;
+      grid-template-rows: auto minmax(0, 1fr) auto;
+      width: min(23rem, 100vw - 2rem);
+      max-height: min(42rem, 100dvh - 2rem);
+      overflow: hidden;
       box-sizing: border-box;
-      padding: .75rem;
       background: Canvas;
       color: CanvasText;
       font: .875rem system-ui;
+      border: 1px solid color-mix(in srgb, currentColor 20%, transparent);
+      border-radius: .75rem;
+      box-shadow: 0 .5rem 1.75rem #0003, 0 2px 6px #0001;
     }
-    header, label { display: flex; align-items: center; gap: .5rem; }
-    header { justify-content: space-between; }
+    /* Der Griff umfasst den Titel, das Schließen bleibt eine eigene Aktion. */
+    header, footer, label, [part=handle] { display: flex; align-items: center; gap: .5rem; }
+    header, footer { padding: .25rem .5rem; background: color-mix(in srgb, currentColor 5%, Canvas); }
+    [part=handle] {
+      flex: 1;
+      min-width: 0;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+      font-weight: 600;
+      min-height: 2rem;
+    }
+    [part=handle]:active { cursor: grabbing; }
+    [part=handle]::before { content: '⠿'; opacity: .55; }
+    [part=handle] span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    /* Dezente Aktionen lassen den Eingaben den Vorrang. */
+    footer { justify-content: flex-end; }
+    button {
+      background: transparent;
+      color: inherit;
+      border: 0;
+      border-radius: .375rem;
+      font: .8125rem system-ui;
+      padding: .375rem .5rem;
+      cursor: pointer;
+    }
+    button:hover, button:focus-visible { background: color-mix(in srgb, currentColor 10%, transparent); }
+    [part=close] { width: 2rem; height: 2rem; padding: 0; font-size: 1.25rem; }
+    /* Lange Variablennamen dürfen die Wertefelder nicht verdrängen. */
+    [part=controls] {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: .5rem;
+      overflow: auto;
+      overscroll-behavior: contain;
+      padding: .75rem;
+      overflow-wrap: anywhere;
+    }
     input[type=text], select { min-width: 0; flex: 1; }
+    [part=variable] { flex: 0 0 40%; margin-left: auto; box-sizing: border-box; }
     [readonly] { box-sizing: border-box; width: 100%; font: .8125rem monospace; }
     textarea { resize: vertical; white-space: pre; overflow: auto; }
   `];
@@ -64,10 +104,111 @@ export class NteElementStyler extends LitElement {
   private readonly url = new ElementStyleUrl();
   private firstMatch?: HTMLElement;
   private highlight?: Animation;
+  private readonly original = new Map<HTMLElement, string>();
+  private readonly frames = new Map<HTMLElement, Animation>();
+
+  // Nur freigegebene Klassen und Inline-Werte bestimmen, ob ein Rahmen nötig ist.
+  private snapshot(element: HTMLElement, definition: ElementStyles) {
+    const { active, modifiers, variables } = this.options(element, definition);
+    return JSON.stringify([
+      active,
+      modifiers.filter(name => element.classList.contains(name)),
+      variables.map(name => [name, element.style.getPropertyValue(name)]),
+    ]);
+  }
+
+  // Vor dem ersten Eingriff auch die Vorgaben einer geladenen Vorschau festhalten.
+  private rememberOriginal(element: HTMLElement, definition: ElementStyles) {
+    if (!this.original.has(element)) {
+      this.original.set(element, this.snapshot(element, definition));
+    }
+  }
+
+  // Beim Wechsel die bisherige Auswahl gestrichelt markieren, falls sie geändert wurde.
+  private updateFrame(element: HTMLElement) {
+    this.frames.get(element)?.cancel();
+    this.frames.delete(element);
+    if (!element.isConnected) {
+      this.original.delete(element);
+      return;
+    }
+    const definition = this.discover?.(element);
+    if (!definition || element === this.selected) return;
+    if (this.original.get(element) === this.snapshot(element, definition)) {
+      this.original.delete(element);
+      return;
+    }
+    const frame = { outline: '2px dashed Highlight', outlineOffset: '-2px' };
+    this.frames.set(element, element.animate([frame, frame], { duration: 1, fill: 'forwards' }));
+  }
+
+  // Nur die Fensterposition gehört zum Tab. Die Vorschau bleibt über die URL teilbar.
+  private readonly positionKey = 'nte-element-styler.position';
+  private position?: { x: number; y: number };
+  private drag?: { id: number; dx: number; dy: number };
+  private panelObserver?: ResizeObserver;
+
+  // Bei gesperrtem Session Storage funktioniert das Verschieben weiterhin im Speicher.
+  private readPosition() {
+    try {
+      const point = JSON.parse(sessionStorage.getItem(this.positionKey) ?? 'null');
+      if (Number.isFinite(point?.x) && Number.isFinite(point?.y)) {
+        this.position = { x: point.x, y: point.y };
+      }
+    } catch {
+      // Ohne gültige Position gilt die Vorgabe oben rechts.
+    }
+  }
+
+  // Bei größeren Formularen nur die Anzeige begrenzen, die Wunschposition erhalten.
+  private fitPanel = () => {
+    if (!this.position || !this.selected) return;
+    const { width, height } = this.getBoundingClientRect();
+    const { clientWidth, clientHeight } = document.documentElement;
+    const x = Math.max(0, Math.min(this.position.x, clientWidth - width));
+    const y = Math.max(0, Math.min(this.position.y, clientHeight - height));
+    this.style.right = 'auto';
+    this.style.left = x + 'px';
+    this.style.top = y + 'px';
+    return { x, y };
+  };
+
+  // Pointer Capture hält Maus, Stift oder Finger auch außerhalb des Griffs fest.
+  private startDrag(event: PointerEvent) {
+    if (this.drag || !event.isPrimary || event.button !== 0) return;
+    const { left, top } = this.getBoundingClientRect();
+    (event.currentTarget as HTMLElement).setPointerCapture(event.pointerId);
+    this.drag = { id: event.pointerId, dx: event.clientX - left, dy: event.clientY - top };
+  }
+
+  // Der Abstand zum Griff bleibt während der Bewegung konstant.
+  private movePanel(event: PointerEvent) {
+    if (this.drag?.id !== event.pointerId) return;
+    this.position = { x: event.clientX - this.drag.dx, y: event.clientY - this.drag.dy };
+    this.position = this.fitPanel();
+  }
+
+  // Erst beim Loslassen schreiben, auch wenn der Browser die Geste abbricht.
+  private endDrag(event: PointerEvent) {
+    if (this.drag?.id !== event.pointerId) return;
+    this.drag = undefined;
+    if (!this.position) return;
+    try {
+      sessionStorage.setItem(this.positionKey, JSON.stringify(this.position));
+    } catch {
+      // Die aktuelle Instanz behält die Position ohne Storage-Zugriff.
+    }
+  }
 
   // Vor Link-Navigation und Click-Handlern der Seite auswählen.
   override async connectedCallback() {
     super.connectedCallback();
+    this.readPosition();
+    window.addEventListener('resize', this.fitPanel);
+    if (typeof ResizeObserver !== 'undefined') {
+      this.panelObserver = new ResizeObserver(this.fitPanel);
+      this.panelObserver.observe(this);
+    }
     document.addEventListener('click', this.pick, true);
     document.addEventListener('keydown', this.onKeyDown);
 
@@ -81,6 +222,12 @@ export class NteElementStyler extends LitElement {
     if (this.isConnected && this.discover) {
       this.url.restore((element, entry) => this.restoreElement(element, entry));
     }
+  }
+
+  // Nach dem Öffnen auch bei unveränderter Panelgröße die Position wiederherstellen.
+  protected override updated(changed: Map<PropertyKey, unknown>) {
+    super.updated(changed);
+    if (changed.has('selected')) this.fitPanel();
   }
 
   // Alle Definitionen müssen vor der Wiederherstellung verfügbar sein.
@@ -100,6 +247,9 @@ export class NteElementStyler extends LitElement {
   override disconnectedCallback() {
     document.removeEventListener('click', this.pick, true);
     document.removeEventListener('keydown', this.onKeyDown);
+    window.removeEventListener('resize', this.fitPanel);
+    this.panelObserver?.disconnect();
+    this.original.clear();
     this.url.disconnect();
     this.clearSelection();
     super.disconnectedCallback();
@@ -112,8 +262,11 @@ export class NteElementStyler extends LitElement {
 
   // Die Animation hinterlässt keine Inline-Styles und folgt Layoutänderungen automatisch.
   private clearSelection() {
+    this.drag = undefined;
     this.highlight?.cancel();
     this.highlight = undefined;
+    for (const frame of this.frames.values()) frame.cancel();
+    this.frames.clear();
     this.firstMatch = this.selected = undefined;
   }
 
@@ -136,8 +289,11 @@ export class NteElementStyler extends LitElement {
     const index = first === this.firstMatch && this.selected
       ? matches.indexOf(this.selected) + 1 : 0;
     this.clearSelection();
+    const controls = this.renderRoot.querySelector('[part=controls]');
+    if (controls) controls.scrollTop = 0;
     this.firstMatch = first;
     this.selected = matches[index] ?? first;
+    for (const element of this.original.keys()) this.updateFrame(element);
     const frame = { outline: '3px solid Highlight', outlineOffset: '-3px' };
     this.highlight = this.selected.animate([frame, frame], { duration: 1, fill: 'forwards' });
   };
@@ -146,6 +302,7 @@ export class NteElementStyler extends LitElement {
   private restoreElement(element: HTMLElement, entry: ElementOverride): boolean {
     const definition = this.discover?.(element);
     if (!definition) return false;
+    this.rememberOriginal(element, definition);
     if (entry.style) {
       if (!definition.styles || !Object.hasOwn(definition.styles, entry.style)) return true;
       this.changeStyle(element, definition, entry.style);
@@ -167,6 +324,7 @@ export class NteElementStyler extends LitElement {
         element.style.setProperty(name, value);
       }
     }
+    if (this.selected) this.updateFrame(element);
     return true;
   }
 
@@ -276,12 +434,20 @@ export class NteElementStyler extends LitElement {
     const computed = getComputedStyle(element);
     return html`
       <section part="panel">
-        <header>${definition.label}
-          <button type="button" aria-label="Schließen" @click=${this.clearSelection}>×</button>
+        <header part="header">
+          <div part="handle" title="Zum Verschieben ziehen"
+            @pointerdown=${this.startDrag} @pointermove=${this.movePanel}
+            @lostpointercapture=${this.endDrag}>
+            <span>${definition.label}</span>
+          </div>
+          <button type="button" part="close" aria-label="Schließen"
+            @click=${this.clearSelection}>×</button>
         </header>
+        <div part="controls">
         ${names.length ? html`
           <label>Style
             <select part="style" @change=${(event: Event) => {
+              this.rememberOriginal(element, definition);
               this.changeStyle(element, definition, (event.target as HTMLSelectElement).value);
               this.saveElement(element);
             }}>
@@ -294,6 +460,7 @@ export class NteElementStyler extends LitElement {
           <label>
             <input part="modifier" type="checkbox" .checked=${live(element.classList.contains(name))}
               @change=${(event: Event) => {
+                this.rememberOriginal(element, definition);
                 this.toggleModifier(element, definition, modifiers, name, (event.target as HTMLInputElement).checked);
                 this.saveElement(element);
                 this.requestUpdate();
@@ -309,6 +476,7 @@ export class NteElementStyler extends LitElement {
               list=${definition.suggestions?.[name]?.length ? 'values-' + name : nothing}
               placeholder=${computed.getPropertyValue(name).trim()}
               @input=${(event: Event) => {
+                this.rememberOriginal(element, definition);
                 const value = (event.target as HTMLInputElement).value.trim();
                 if (value) element.style.setProperty(name, value);
                 else element.style.removeProperty(name);
@@ -327,9 +495,12 @@ export class NteElementStyler extends LitElement {
           placeholder="Keine CSS-Variablen gesetzt"
           .value=${live(this.cssText(element, variables))}
           @focus=${this.selectSource} @click=${this.selectSource}></textarea>
-        <button type="button" part="reset" @click=${() => this.url.reset()}>
-          Alle Elemente zurücksetzen
-        </button>
+        </div>
+        <footer part="actions">
+          <button type="button" part="reset" @click=${() => this.url.reset()}>
+            Alle Elemente zurücksetzen
+          </button>
+        </footer>
       </section>
     `;
   }
