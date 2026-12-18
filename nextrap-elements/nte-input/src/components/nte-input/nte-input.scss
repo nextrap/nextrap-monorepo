@@ -80,7 +80,7 @@
   max-height: 100%;
 }
 
-:where(#control-shell:focus-within) {
+:host(:not([type='checkbox'])) :where(#control-shell:focus-within) {
   border-color: #0d6efd;
 }
 
