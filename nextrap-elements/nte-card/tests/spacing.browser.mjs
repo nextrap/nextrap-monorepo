@@ -22,6 +22,17 @@ const css = compile(`
   .theme-test { --nt-spacing-text: 16px; }
   .theme-test nte-card.style-token-gap { @include card.default-style($innerPadding: 24px, $border: 2px solid black, $border-radius: 0); }
   .theme-test ntl-card-row { @include row.default-style($container-width: 100%); }
+  .theme-test ntl-card-row.aligned { @include row.with-aligned-headers(); }
+  .theme-test nte-card.alignment-card::part(header) {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 8px;
+    align-items: start;
+  }
+  .theme-test nte-card.alignment-card > [slot='header'] { min-height: 0; font: 16px/20px sans-serif; }
+  .theme-test nte-card.alignment-card > h3[slot='header'],
+  .theme-test nte-card.alignment-card > p[slot='header'] { grid-column: 2; }
+  .theme-test nte-card.alignment-card > .marker[slot='header'] { grid-column: 1; grid-row: 1 / span 2; width: 40px; height: 40px; }
   .theme-test nte-card.style-default { @include card.default-style($innerPadding: 24px, $gap: 16px, $border: 2px solid black, $border-radius: 0); }
   .theme-test nte-card.all-bleed { @each $region in (image, header, content, footer) { @include card.with-region-bleed($region); } }
   .theme-test nte-card.header-inline { @include card.with-region-bleed(header, inline); }
@@ -193,6 +204,207 @@ try {
         row.remove(); cases++;
       }
     }
+    // Header werden innerhalb realer Flex-Reihen ausgerichtet, einschließlich Grid-Inhalten und Link-Wrappern.
+    document.body.style.width = '1000px';
+    const alignmentErrors = [];
+    const onAlignmentError = event => {
+      if (/ResizeObserver loop/.test(event.message)) alignmentErrors.push(event.message);
+    };
+    window.addEventListener('error', onAlignmentError);
+    const alignmentRow = document.createElement('ntl-card-row');
+    alignmentRow.style.cssText = '--breakpoint:initial;--cols:6;--gutter-x:24px;--gutter-y:24px';
+    const makeHeaderCard = (title, intro, linked = false) => {
+      const card = document.createElement('nte-card');
+      card.className = 'style-default alignment-card';
+      if (title) {
+        const marker = document.createElement('span');
+        marker.className = 'marker';
+        marker.slot = 'header';
+        marker.setAttribute('aria-hidden', 'true');
+        const heading = document.createElement('h3');
+        heading.slot = 'header';
+        heading.textContent = title;
+        card.append(marker, heading);
+        if (intro !== undefined) {
+          const paragraph = document.createElement('p');
+          paragraph.slot = 'header';
+          paragraph.textContent = intro;
+          card.append(paragraph);
+        }
+      }
+      const content = document.createElement('div');
+      content.textContent = 'Inhalt';
+      card.append(content);
+      if (linked) {
+        const link = document.createElement('a');
+        link.slot = 'link';
+        link.href = '#alignment-target';
+        card.append(link);
+      }
+      return card;
+    };
+    const alignmentCards = [
+      makeHeaderCard('Vorsorge', 'Kurz'),
+      makeHeaderCard('Diagnostik', 'Eine längere Einführung zu den möglichen Untersuchungen. '.repeat(6), true),
+      makeHeaderCard('Labor', 'Kurz'),
+      makeHeaderCard('Beratung', 'Zusätzliche Informationen zur Untersuchung. '.repeat(2)),
+      makeHeaderCard('Einzelne Card'),
+      makeHeaderCard(),
+    ];
+    alignmentCards[2].style.cssText = '--cols:4;--min-width:280px;--max-width:300px';
+    alignmentCards[3].style.setProperty('--cols', '8');
+    alignmentRow.append(...alignmentCards);
+    document.body.append(alignmentRow);
+    const settleAlignment = async row => {
+      await row.updateComplete;
+      await Promise.all(Array.from(row.querySelectorAll('nte-card'), card => card.updateComplete));
+      for (let frame = 0; frame < 4; frame++) await new Promise(resolve => requestAnimationFrame(resolve));
+    };
+    await settleAlignment(alignmentRow);
+    alignmentRow.setAttribute('mode', 'desktop');
+    const headerPart = card => card.shadowRoot.getElementById('header');
+    const headerHeight = card => headerPart(card).getBoundingClientRect().height;
+    // Gemischte Boxmodelle decken insbesondere Headerbänder mit Padding und Rahmen ab.
+    headerPart(alignmentCards[0]).style.cssText = 'box-sizing:content-box;padding-block:4px;border-block:1px solid';
+    headerPart(alignmentCards[1]).style.cssText = 'box-sizing:border-box;padding-block:10px;border-block:2px solid';
+    await settleAlignment(alignmentRow);
+    const naturalHeaders = alignmentCards.map(headerHeight);
+    const naturalWidths = alignmentCards.map(card => card.offsetWidth);
+    const naturalTops = alignmentCards.map(card => card.offsetTop);
+    if (naturalHeaders[1] <= naturalHeaders[0] || naturalHeaders[1] <= Math.max(naturalHeaders[2], naturalHeaders[3])) {
+      issues.push('Header-Test benötigt unterschiedlich hohe natürliche Reihen');
+    }
+    alignmentRow.classList.add('aligned');
+    await settleAlignment(alignmentRow);
+    for (const [left, right] of [[0, 1], [2, 3]]) {
+      const maximum = Math.max(naturalHeaders[left], naturalHeaders[right]);
+      near(headerHeight(alignmentCards[left]), maximum, 'Header-Reihe/linke Card');
+      near(headerHeight(alignmentCards[right]), maximum, 'Header-Reihe/rechte Card');
+    }
+    near(headerHeight(alignmentCards[4]), naturalHeaders[4], 'Einzelner Header behält natürliche Höhe');
+    if (getComputedStyle(headerPart(alignmentCards[5])).display !== 'none') issues.push('Leerer Header wird sichtbar');
+    alignmentCards.forEach((card, index) => {
+      near(card.offsetWidth, naturalWidths[index], 'Ausrichtung erhält Card-Breite');
+      near(card.offsetTop, naturalTops[index], 'Ausrichtung erhält Flex-Reihen');
+    });
+    if (!alignmentCards[1].shadowRoot.querySelector('a[part="link"][href="#alignment-target"]')) {
+      issues.push('Headerausrichtung verändert den Link-Wrapper');
+    }
+    cases++;
+
+    // Layoutkoordinaten dürfen nicht mit optischen Transforms verwechselt werden.
+    alignmentCards[1].style.transform = 'translateY(17px)';
+    await settleAlignment(alignmentRow);
+    near(headerHeight(alignmentCards[0]), headerHeight(alignmentCards[1]), 'Transform-unabhängige Reihenzuordnung');
+    alignmentCards[1].style.removeProperty('transform');
+    const paragraph = alignmentCards[1].querySelector('p[slot="header"]');
+    paragraph.textContent = 'Kurz';
+    await settleAlignment(alignmentRow);
+    const shrunken = headerHeight(alignmentCards[0]);
+    near(shrunken, headerHeight(alignmentCards[1]), 'Kürzerer Untertitel bleibt ausgerichtet');
+    if (shrunken >= naturalHeaders[1] - 1) issues.push('Kürzerer Untertitel behält alte Mindesthöhe');
+    const marker = alignmentCards[0].querySelector('.marker');
+    marker.style.height = '180px';
+    await settleAlignment(alignmentRow);
+    near(headerHeight(alignmentCards[0]), headerHeight(alignmentCards[1]), 'Gewachsenes Icon');
+    if (headerHeight(alignmentCards[1]) < 180) issues.push('Iconhöhe wird nicht berücksichtigt');
+    marker.style.removeProperty('height');
+    await settleAlignment(alignmentRow);
+    near(headerHeight(alignmentCards[0]), shrunken, 'Geschrumpftes Icon gibt Mindesthöhe frei');
+    paragraph.textContent = 'Eine neue lange Einführung verändert die natürliche Headerhöhe. '.repeat(7);
+    await settleAlignment(alignmentRow);
+    near(headerHeight(alignmentCards[0]), headerHeight(alignmentCards[1]), 'Gewachsener Untertitel');
+    if (headerHeight(alignmentCards[0]) <= shrunken + 1) issues.push('Gewachsener Untertitel wird nicht berücksichtigt');
+    cases++;
+
+    // Bei schmalerer Breite erzwingen vorhandene Min-/Max-Breiten andere Umbrüche; einzelne Reihen lösen sich.
+    document.body.style.width = '720px';
+    await settleAlignment(alignmentRow);
+    if (alignmentCards[2].offsetTop === alignmentCards[3].offsetTop) issues.push('Min-Breite erzwingt im Test keinen Umbruch');
+    for (const index of [2, 3]) {
+      if (headerPart(alignmentCards[index]).style.minBlockSize) issues.push('Umgebrochene einzelne Card behält Mindesthöhe');
+    }
+    near(alignmentCards[2].offsetWidth, 280, 'Card-Min-Breite bleibt aktiv');
+    document.body.style.width = '1000px';
+    await settleAlignment(alignmentRow);
+    near(headerHeight(alignmentCards[2]), headerHeight(alignmentCards[3]), 'Wieder gemeinsame Reihe');
+    near(alignmentCards[2].offsetWidth, 300, 'Card-Max-Breite bleibt aktiv');
+    cases++;
+
+    // Unsichtbare Cards, mobile Stapel und deaktivierte Styles geben nur eigene Mindesthöhen frei.
+    alignmentCards[1].style.visibility = 'hidden';
+    await settleAlignment(alignmentRow);
+    if (headerPart(alignmentCards[0]).style.minBlockSize) issues.push('Einziger sichtbarer Header behält Mindesthöhe');
+    alignmentCards[1].style.removeProperty('visibility');
+    await settleAlignment(alignmentRow);
+    alignmentRow.style.display = 'none';
+    await settleAlignment(alignmentRow);
+    if (alignmentCards.some(card => headerPart(card).style.minBlockSize)) issues.push('Verborgene Row behält Mindesthöhen');
+    alignmentRow.style.removeProperty('display');
+    await settleAlignment(alignmentRow);
+    alignmentRow.setAttribute('mode', 'mobile');
+    await settleAlignment(alignmentRow);
+    if (alignmentCards.some(card => headerPart(card).style.minBlockSize)) issues.push('Mobiler Stapel behält Mindesthöhen');
+    alignmentRow.setAttribute('mode', 'desktop');
+    await settleAlignment(alignmentRow);
+    alignmentRow.classList.remove('aligned');
+    await settleAlignment(alignmentRow);
+    if (alignmentCards.some(card => headerPart(card).style.minBlockSize)) issues.push('Deaktivierter Style behält Mindesthöhen');
+    alignmentRow.classList.add('aligned');
+    await settleAlignment(alignmentRow);
+    cases++;
+
+    // Verschachtelte Rows erben den Schalter nicht und werden vom äußeren Controller nicht mitgemessen.
+    const nestedRow = document.createElement('ntl-card-row');
+    nestedRow.style.cssText = '--breakpoint:initial;--cols:6;--gutter-x:16px;--gutter-y:16px';
+    const nestedCards = [makeHeaderCard('Innen', 'Kurz'), makeHeaderCard('Innen', 'Längere innere Einführung. '.repeat(4))];
+    nestedRow.append(...nestedCards);
+    alignmentCards[0].append(nestedRow);
+    await settleAlignment(nestedRow);
+    nestedRow.setAttribute('mode', 'desktop');
+    await settleAlignment(alignmentRow);
+    if (getComputedStyle(nestedRow).getPropertyValue('--card-header-alignment').trim() !== 'none') {
+      issues.push('Verschachtelte Row erbt die Aktivierung');
+    }
+    if (nestedCards.some(card => headerPart(card).style.minBlockSize)) issues.push('Äußere Row richtet verschachtelte Cards aus');
+    near(headerHeight(alignmentCards[0]), headerHeight(alignmentCards[1]), 'Äußerer Header bleibt unabhängig');
+    nestedRow.remove();
+    cases++;
+
+    // Entfernen, Reconnect und fremde Inline-Werte dürfen keine veralteten Mindesthöhen hinterlassen.
+    const removedHeader = headerPart(alignmentCards[0]);
+    alignmentCards[0].remove();
+    await settleAlignment(alignmentRow);
+    if (removedHeader.style.minBlockSize) issues.push('Entfernte Card behält eigene Mindesthöhe');
+    alignmentRow.prepend(alignmentCards[0]);
+    await settleAlignment(alignmentRow);
+    alignmentRow.remove();
+    if (alignmentCards.some(card => headerPart(card).style.minBlockSize)) issues.push('Disconnect behält Mindesthöhen');
+    document.body.append(alignmentRow);
+    await settleAlignment(alignmentRow);
+    near(headerHeight(alignmentCards[0]), headerHeight(alignmentCards[1]), 'Reconnect richtet wieder aus');
+    alignmentRow.classList.remove('aligned');
+    await settleAlignment(alignmentRow);
+    const ownedHeader = headerPart(alignmentCards[0]);
+    ownedHeader.style.setProperty('min-block-size', '31px', 'important');
+    alignmentRow.classList.add('aligned');
+    await settleAlignment(alignmentRow);
+    alignmentRow.classList.remove('aligned');
+    await settleAlignment(alignmentRow);
+    if (ownedHeader.style.minBlockSize !== '31px' || ownedHeader.style.getPropertyPriority('min-block-size') !== 'important') {
+      issues.push('Ursprünglicher Inline-Wert wird nicht wiederhergestellt');
+    }
+    alignmentRow.classList.add('aligned');
+    await settleAlignment(alignmentRow);
+    ownedHeader.style.minBlockSize = '43px';
+    alignmentRow.classList.remove('aligned');
+    await settleAlignment(alignmentRow);
+    if (ownedHeader.style.minBlockSize !== '43px') issues.push('Fremde Inline-Änderung wird überschrieben');
+    alignmentRow.remove();
+    window.removeEventListener('error', onAlignmentError);
+    issues.push(...alignmentErrors);
+    cases++;
+
     // Dynamische Textknoten sowie verschachtelte leere Slots dürfen äußeren Content nicht ausblenden.
     const el=make(0,'with-content-bleed',16,false); await settle(el);
     el.append(document.createTextNode('Text')); await settle(el);
@@ -205,7 +417,7 @@ try {
     return {cases,issues};
   });
   assert.deepEqual(result.issues, [], JSON.stringify(result.issues.slice(0,40),null,2));
-  console.log(`OK: ${result.cases} Card-Geometriefälle einschließlich Bleed/Overlay sowie dynamische Slots`);
+  console.log(`OK: ${result.cases} Card-Geometriefälle einschließlich Bleed/Overlay sowie dynamische Slots und ausgerichtete Card-Header`);
 } finally {
   await browser?.close();
   await server.close();

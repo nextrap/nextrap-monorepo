@@ -1,6 +1,7 @@
 import { nextrap_element } from '@nextrap/nt-core';
 import { html, unsafeCSS } from 'lit';
 import { customElement } from 'lit/decorators.js';
+import { CardHeaderAlignmentController } from '../../lib/CardHeaderAlignmentController';
 
 // Styles for the light DOM
 import { resetStyle } from '@nextrap/style-reset';
@@ -15,6 +16,12 @@ export class NtlCardRowElement extends nextrap_element({
   slotVisibility: true,
 }) {
   static override styles = [unsafeCSS(style), unsafeCSS(resetStyle)];
+
+  // Der Controller koordiniert nur die vom Theme aktivierte Headerausrichtung.
+  constructor() {
+    super();
+    new CardHeaderAlignmentController(this);
+  }
 
   beforeLayoutCallback(sourceElement: HTMLElement) {
     const slottedHeader = sourceElement.querySelector(':scope > section > [slot="header"]');

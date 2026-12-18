@@ -1,0 +1,10 @@
+// Aktiviert gleiche Headerhöhen je sichtbarer Flex-Reihe, ohne einen neuen Markup-Modifier vorzugeben.
+@mixin with-aligned-headers() {
+  --card-header-alignment: rows;
+
+  // Inhalte bleiben natürlich hoch; zusätzliche Höhe gehört ausschließlich der Headerregion.
+  > nte-card::part(header) {
+    align-content: start;
+    justify-content: start;
+  }
+}

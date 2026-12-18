@@ -7,6 +7,8 @@
   --gutter-x: var(--nt-spacing-layout);
   --gutter-y: var(--nt-spacing-layout);
   --breakpoint: xl;
+  // Verschachtelte Rows übernehmen die Ausrichtung nicht vom äußeren Layout.
+  --card-header-alignment: none;
 
   display: block;
   box-sizing: border-box;

@@ -23,6 +23,7 @@ Nutze diesen Skill für Theme-SCSS und visuelle Varianten. Für Markup und Card-
 | Mixin | Zweck |
 |---|---|
 | `default-style()` | Vollständige visuelle Baseline; optionaler `$cols`-Fallback |
+| `with-aligned-headers()` | Natürliche Headerhöhen je sichtbarer Desktop-Reihe im vorhandenen Flexlayout ausrichten |
 | `with-borderless-cards()` | Card-Rahmen und Innenabstand entfernen |
 | `with-footer-separators()` | Desktop-Trenner für Footer-Cards |
 | `with-horizontal-flow()` | Opt-in Horizontal-Scroll mit nativer Snap-Logik ausschließlich im Mobile-Modus |
@@ -43,3 +44,20 @@ ntl-card-row.timeline {
 ```
 
 `default-style()` registriert zusätzlich `.with-horizontal-flow` mit den Defaults. Öffentliche Instanzwerte sind `--visible-cols-mobile`, `--horizontal-flow-gap` und `--horizontal-flow-snap`; der vorhandene `main`-Part bleibt die Scrollfläche.
+
+## Header je Reihe ausrichten
+
+```scss
+ntl-card-row.style-default,
+ntl-card-row.style-pricing {
+  @include cardRow.with-aligned-headers();
+}
+```
+
+Das selektorunabhängige Mixin setzt `--card-header-alignment: rows` und lässt die Inhalte der Headerregion natürlich hoch. Es registriert keine neue Instanzklasse. Der Row-Host initialisiert die Variable mit `none`, damit verschachtelte Rows nicht unbeabsichtigt mitziehen. Die Variable ist ein Vertrag zwischen Theme und Komponente und kein Styler-Control.
+
+Der gemeinsame Controller ermittelt zuerst die sichtbaren Flex-Reihen über Layoutkoordinaten, liest anschließend die natürlichen Headergrößen und setzt nur erforderliche Mindesthöhen auf dem vorhandenen Card-Header-Part. Block-Padding und Border werden bei `content-box` berücksichtigt. Breiten, Zwölfspaltenmodell, Umbrüche, Link-Wrapper, leere Regionen und Slot-Zuordnung bleiben unverändert.
+
+Mobile, einzelne Cards in einer Reihe, ausgeblendete oder entfernte Cards, ein Stylewechsel ohne Mixin und Disconnect geben die eigenen Mindesthöhen wieder frei. Inhalts- und Schriftänderungen werden auch bei schrumpfenden Headern neu ausgewertet. Fremde Inline-Werte werden beim Freigeben nicht überschrieben.
+
+Nur bei den gewünschten vorhandenen Theme-Styles einbinden; Timeline-, Story- oder horizontale Mobile-Kompositionen aktivieren das Verhalten nicht automatisch. Keine festen Headerhöhen, Theme-eigene Messlogik oder zusätzlichen Wrapper einführen.

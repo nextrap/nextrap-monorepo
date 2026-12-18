@@ -5,6 +5,7 @@ on:
   pull_request:
     paths:
       - 'nextrap-elements/nte-card/**'
+      - 'nextrap-layout/ntl-card-row/**'
       - '.github/workflows/nte-card-spacing.yml'
 
 permissions:
@@ -22,7 +23,7 @@ jobs:
       # Installations-Hooks sind für diesen isolierten Layout-Test nicht erforderlich.
       - run: npm ci --ignore-scripts --no-audit --no-fund
       # Der Runner stellt Chrome bereit; der Test verändert weder Browser noch Systemkonfiguration.
-      - name: Check spacing, bleed and overlay mixins in Chrome
+      - name: Check card regions and row header alignment in Chrome
         env:
           NTL_CHROME_ARGS: '["--no-sandbox", "--disable-dev-shm-usage"]'
         run: CHROME_BIN="$(command -v google-chrome)" node nextrap-elements/nte-card/tests/spacing.browser.mjs
