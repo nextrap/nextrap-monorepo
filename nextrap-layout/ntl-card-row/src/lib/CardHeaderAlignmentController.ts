@@ -165,7 +165,7 @@ export class CardHeaderAlignmentController implements ReactiveController {
 
     if (active) {
       // Reihenzugehörigkeit vor dem Zurücksetzen erfassen: spätere Reihen würden sich sonst bereits verschieben.
-      for (const child of this.host.children) {
+      for (const child of Array.from(this.host.children)) {
         if (!(child instanceof HTMLElement) || child.localName !== 'nte-card' || child.slot) continue;
         targets.set(child, false);
         const header = child.shadowRoot?.querySelector<HTMLElement>('[part~="header"]');
