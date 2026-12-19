@@ -1,11 +1,8 @@
-@use 'modes';
-@use '@nextrap/style-flow' as flow;
-@use 'with-image-auto-objectfit' as image-auto-objectfit;
-@use 'with-justify' as justify;
+@use 'style-base';
+@use 'style-config';
 @use 'with-modifier-classes' as modifier-classes;
-@use 'with-wrapper-bg-color' as wrapper-bg;
 
-// Stellt die vollständige visuelle Baseline mit getrenntem Randabstand und Gap bereit.
+// Vollständiger Einzelstyle; Themes mit mehreren Styles können die Baseline teilen.
 @mixin default-style(
   $innerPadding: var(--nt-space-3),
   $gap: var(--nt-spacing-layout),
@@ -20,78 +17,21 @@
   $gap-mobile: null,
   $content-gap: var(--nt-spacing-text)
 ) {
-  // Die Richtungsfaktoren werden pro Instanz zurückgesetzt, auch bei verschachtelten Layouts.
-  --_ntl-2col-row-direction: 1;
-  --_ntl-2col-column-order: 1;
-  --background: #{$background};
-  --border: #{$border};
-  --border-radius: #{$border-radius};
-  --inner-padding: #{$innerPadding};
-  // Null bleibt auch in den Längenberechnungen des Dividers gültig.
-  @if $gap == 0 {
-    $gap: 0px;
-  }
-  --gap: #{$gap};
-  // Standard-Spalten stapeln sich mit dem Textrhythmus; explizite Gaps bleiben erhalten.
-  @if $gap-mobile == null {
-    $gap-mobile: $gap;
-    @if $gap == var(--nt-spacing-layout) { $gap-mobile: var(--nt-spacing-text); }
-  }
-  @if $gap-mobile == 0 { $gap-mobile: 0px; }
-  --gap-mobile: #{$gap-mobile};
-  &#{modes.$mobile} { --gap: var(--gap-mobile); }
-
-  // Header und Footer besitzen den gleichen Anschlussabstand wie die sichtbaren Regionen.
-  &::part(container) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--gap);
-  }
-
-  @include flow.slot-flow(header, header, $content-gap);
-  @include flow.slot-flow(top, top, $content-gap);
-  @include flow.slot-flow(main, null, $content-gap);
-  @include flow.slot-flow(aside, aside, $content-gap);
-  @include flow.slot-flow(bottom, bottom, $content-gap);
-  @include flow.slot-flow(footer, footer, $content-gap);
-
-  @include wrapper-bg.with-wrapper-bg-color($wrapper-bg-color);
-
-  @if ($justify != none) {
-    @include justify.is-aligned($justify);
-  }
-
-  @if ($aspectRatio != none) {
-    --aspectRatio: #{$aspectRatio};
-    &::part(aside) {
-      aspect-ratio: #{$aspectRatio};
-    }
-  }
-
-  @if ($objectFit != none) {
-    // Object-Fit für Bilder, die automatisch in den Aside Bereich geladen werden
-
-    @include image-auto-objectfit.with-image-auto-objectfit($objectFit);
-  }
+  @include style-base.style-base($content-gap);
+  @include style-config.style-config(
+    $innerPadding: $innerPadding,
+    $gap: $gap,
+    $background: $background,
+    $border: $border,
+    $border-radius: $border-radius,
+    $objectFit: $objectFit,
+    $aspectRatio: $aspectRatio,
+    $wrapper-bg-color: $wrapper-bg-color,
+    $justify: $justify,
+    $gap-mobile: $gap-mobile
+  );
 
   @if ($modifierClasses != false and $modifierClasses != none) {
     @include modifier-classes.with-modifier-classes();
-  }
-
-  // Der Wrapper trägt den Randabstand genau einmal; zwischen sichtbaren Regionen wirkt nur der Gap.
-  &::part(wrapper) {
-    border: var(--border);
-    border-radius: var(--border-radius);
-    overflow: hidden;
-    padding: var(--inner-padding);
-    gap: var(--gap);
-  }
-
-  // Regionsabstände bleiben unabhängig von Belegung, Bildautomatik und visueller Reihenfolge.
-  &::part(top),
-  &::part(main),
-  &::part(aside),
-  &::part(bottom) {
-    padding: 0;
   }
 }

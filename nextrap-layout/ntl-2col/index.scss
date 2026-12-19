@@ -1,4 +1,6 @@
 @forward 'src/scss/default-style';
+@forward 'src/scss/style-base';
+@forward 'src/scss/style-config';
 @forward 'src/scss/with-alternating';
 @forward 'src/scss/with-background-and-divider';
 @forward 'src/scss/with-breakout-end';

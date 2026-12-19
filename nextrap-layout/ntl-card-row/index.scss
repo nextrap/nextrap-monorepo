@@ -1,5 +1,7 @@
 // Veröffentlicht die selektorunabhängigen Styling- und Feature-Mixins des Packages.
 @forward 'src/scss/default-style';
+@forward 'src/scss/style-base';
+@forward 'src/scss/style-config';
 @forward 'src/scss/with-borderless-cards';
 @forward 'src/scss/with-footer-separators';
 @forward 'src/scss/with-horizontal-flow';

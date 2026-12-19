@@ -1,0 +1,51 @@
+@use 'with-image-auto-objectfit' as image-auto-objectfit;
+@use 'with-justify' as justify;
+@use 'with-wrapper-bg-color' as wrapper-bg;
+
+// Setzt die Parameter eines Styles, ohne die gemeinsame Layout- und Modifier-Baseline.
+@mixin style-config(
+  $innerPadding: var(--nt-space-3),
+  $gap: var(--nt-spacing-layout),
+  $background: transparent,
+  $border: 1px solid var(--nt-dark),
+  $border-radius: var(--nt-border-radius),
+  $objectFit: cover,
+  $aspectRatio: none,
+  $wrapper-bg-color: transparent,
+  $justify: center,
+  $gap-mobile: null
+) {
+  --background: #{$background};
+  --border: #{$border};
+  --border-radius: #{$border-radius};
+  --inner-padding: #{$innerPadding};
+  // Null bleibt auch in den Längenberechnungen des Dividers gültig.
+  @if $gap == 0 {
+    $gap: 0px;
+  }
+  --gap: #{$gap};
+  // Standard-Spalten stapeln sich mit dem Textrhythmus; explizite Gaps bleiben erhalten.
+  @if $gap-mobile == null {
+    $gap-mobile: $gap;
+    @if $gap == var(--nt-spacing-layout) { $gap-mobile: var(--nt-spacing-text); }
+  }
+  @if $gap-mobile == 0 { $gap-mobile: 0px; }
+  --gap-mobile: #{$gap-mobile};
+  @include wrapper-bg.with-wrapper-bg-color($wrapper-bg-color);
+
+  @if ($justify != none) {
+    @include justify.is-aligned($justify);
+  }
+
+  @if ($aspectRatio != none) {
+    --aspectRatio: #{$aspectRatio};
+    &::part(aside) {
+      aspect-ratio: #{$aspectRatio};
+    }
+  }
+
+  @if ($objectFit != none) {
+    // Object-Fit für Bilder, die automatisch in den Aside Bereich geladen werden
+    @include image-auto-objectfit.with-image-auto-objectfit($objectFit);
+  }
+}
