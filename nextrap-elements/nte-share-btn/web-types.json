@@ -1,0 +1,28 @@
+{
+    "name": "nte-share-btn",
+    "version": "1.0.0",
+    "contributions": {
+        "html": {
+            "elements": [
+                {
+                    "name": "nte-share-btn",
+                    "description": "Öffnet den nativen Teilen-Dialog.",
+                    "attributes": [
+                        {
+                            "name": "url",
+                            "description": "Ziel-URL, standardmäßig die aktuelle Seite."
+                        },
+                        {
+                            "name": "title",
+                            "description": "Geteilter Titel, standardmäßig der Seitentitel."
+                        },
+                        {
+                            "name": "text",
+                            "description": "Nachricht für den Empfänger."
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

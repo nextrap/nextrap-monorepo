@@ -45,6 +45,7 @@
             "@nextrap/nte-progress": ["nextrap-elements/nte-progress/src/index.ts"],
             "@nextrap/nte-scroll-to-top": ["nextrap-elements/nte-scroll-to-top/src/index.ts"],
             "@nextrap/nte-scrollspy": ["nextrap-elements/nte-scrollspy/src/index.ts"],
+            "@nextrap/nte-share-btn": ["nextrap-elements/nte-share-btn/index.ts"],
             "@nextrap/nte-slider": ["nextrap-elements/nte-slider/src/index.ts"],
             "@nextrap/nte-spinner": ["nextrap-elements/nte-spinner/index.ts"],
             "@nextrap/nte-split-view": ["nextrap-elements/nte-split-view/src/index.ts"],
