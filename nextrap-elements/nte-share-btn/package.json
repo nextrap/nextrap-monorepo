@@ -1,0 +1,32 @@
+{
+    "name": "@nextrap/nte-share-btn",
+    "version": "1.0.0",
+    "description": "Unstyled Web Share button for the native device share dialog.",
+    "license": "MIT",
+    "type": "module",
+    "main": "./index.js",
+    "types": "./index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./index.d.ts",
+            "import": "./index.js",
+            "default": "./index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "*.*",
+        "src",
+        ".agents"
+    ],
+    "repository": {
+        "directory": "nextrap-elements/nte-share-btn",
+        "type": "git",
+        "url": "https://github.com/nextrap/nextrap-monorepo"
+    },
+    "devDependencies": {
+        "@nextrap/style-base": "^2.0.1",
+        "@nextrap/style-button": "^2.0.2"
+    },
+    "web-types": "./web-types.json"
+}
