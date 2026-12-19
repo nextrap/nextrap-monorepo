@@ -1,5 +1,5 @@
 // Optional progressive enhancement for btn-glow(). It starts the time-based
-// glow when the button enters view and retriggers on later re-entry, without JavaScript.
+// glow on viewport entry. Without CSS animation triggers, it plays once after load.
 
 @mixin btn-glow-on-view() {
   @media (prefers-reduced-motion: no-preference) {
@@ -15,15 +15,25 @@
         animation-delay: var(--btn-glow-on-view-delay, 2s);
         animation-trigger: --nt-btn-glow-on-view replay reset;
       }
+    }
 
-      @keyframes nt-btn-glow-on-view {
-        from {
-          transform: translateX(var(--btn-glow-start, -175%)) skewX(var(--btn-glow-angle, -18deg));
-        }
+    @supports not (
+      (timeline-trigger: --nt-btn-glow-on-view view()) and
+      (animation-trigger: --nt-btn-glow-on-view replay reset)
+    ) {
+      &::before {
+        animation: nt-btn-glow-on-view var(--btn-glow-duration, 800ms) var(--btn-glow-easing, ease-out);
+        animation-delay: var(--btn-glow-fallback-delay, 1s);
+      }
+    }
 
-        to {
-          transform: translateX(var(--btn-glow-end, 360%)) skewX(var(--btn-glow-angle, -18deg));
-        }
+    @keyframes nt-btn-glow-on-view {
+      from {
+        transform: translateX(var(--btn-glow-start, -175%)) skewX(var(--btn-glow-angle, -18deg));
+      }
+
+      to {
+        transform: translateX(var(--btn-glow-end, 360%)) skewX(var(--btn-glow-angle, -18deg));
       }
     }
   }
