@@ -9,6 +9,7 @@ describe('nte-share-btn', () => {
   beforeEach(() => {
     share.mockReset().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { share });
+    vi.stubGlobal('isSecureContext', true);
     button = document.createElement('nte-share-btn');
     document.body.append(button);
   });
@@ -61,13 +62,20 @@ describe('nte-share-btn', () => {
     expect(share).toHaveBeenCalledTimes(2);
   });
 
-  it('hides the action without Web Share', () => {
-    button.remove();
-    vi.stubGlobal('navigator', {});
-    document.body.append(button);
-    expect(button.hidden).toBe(true);
-    expect(button.style.display).toBe('none');
+  it.each([false, true])('falls back to email (secure context: %s)', (secure) => {
+    if (secure) vi.stubGlobal('navigator', {});
+    vi.stubGlobal('isSecureContext', secure);
+    const location = { origin: 'https://example.com', href: 'https://example.com/' };
+    vi.stubGlobal('location', location);
+    button.setAttribute('title', 'Fragen & Antworten');
+    button.setAttribute('url', '/faq#kontakt');
+    button.setAttribute('text', 'Schau mal!');
+    expect(button.hidden).toBe(false);
     button.click();
+    const mail = new URL(location.href);
+    expect(mail.protocol).toBe('mailto:');
+    expect(mail.searchParams.get('subject')).toBe('Fragen & Antworten');
+    expect(mail.searchParams.get('body')).toBe('Schau mal!\r\n\r\nhttps://example.com/faq#kontakt');
     expect(share).not.toHaveBeenCalled();
   });
 

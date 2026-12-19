@@ -1,7 +1,7 @@
 # Inhalte teilen
 
 Die Beispiele öffnen den Teilen-Dialog des Geräts. Ohne Web Share bleiben die
-Aktionen ausgeblendet. Zum Testen HTTPS oder localhost verwenden.
+Buttons sichtbar und öffnen beim Klick einen E-Mail-Entwurf mit Titel und Link.
 
 ## Aktuelle Seite
 

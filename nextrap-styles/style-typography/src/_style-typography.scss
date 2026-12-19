@@ -19,7 +19,9 @@
   b, strong { @include t.strong(); }
   em { @include t.em(); }
   small, .small { @include t.small(); }
-  a { @include t.link(); }
+  a, .text-link { @include t.link(); }
+  .text-link { cursor: pointer; }
+  .text-link:hover { text-decoration-thickness: 2px; }
 
   // Begrenzt Links mit Bildern oder Picture-Elementen auf die Medienbreite, damit die klickbare Fläche nicht die gesamte Textzeile einnimmt.
   a:has(img),

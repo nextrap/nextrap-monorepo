@@ -19,25 +19,26 @@ export class NteShareBtn extends HTMLElement {
   }
 
   connectedCallback(): void {
-    if (typeof navigator.share !== 'function') {
-      // Eine .btn-Regel mit display: inline-flex kann das native hidden übersteuern.
-      this.hidden = true;
-      this.style.setProperty('display', 'none', 'important');
-      return;
-    }
+    if (this.classList.length === 0) this.classList.add('text-link');
     this.setAttribute('role', 'button');
     if (!this.hasAttribute('tabindex')) this.tabIndex = 0;
   }
 
   private async sharePage(): Promise<void> {
-    if (this.hidden || typeof navigator.share !== 'function') return;
+    if (this.hidden) return;
     try {
-      const url = this.getAttribute('url')?.trim();
-      await navigator.share({
-        url: url ? new URL(url, location.origin).href : location.href,
-        title: this.getAttribute('title') ?? document.title,
-        text: this.getAttribute('text') ?? 'Schau mal, ist das nicht etwas für dich?',
-      });
+      const target = this.getAttribute('url')?.trim();
+      const url = target ? new URL(target, location.origin).href : location.href;
+      const title = this.getAttribute('title') ?? document.title;
+      const text = this.getAttribute('text') ?? 'Schau mal, ist das nicht etwas für dich?';
+      if (!window.isSecureContext || typeof navigator.share !== 'function') {
+        const subject = encodeURIComponent(title);
+        const body = encodeURIComponent(text ? `${text}\r\n\r\n${url}` : url);
+        console.warn('nte-share-btn: Natives Teilen ist nicht verfügbar. Stattdessen wird ein E-Mail-Entwurf per mailto: geöffnet.');
+        window.location.href = `mailto:?subject=${subject}&body=${body}`;
+        return;
+      }
+      await navigator.share({ url, title, text });
     } catch (error) {
       // Abbruch und fehlende Freigabeziele sind normale Dialogausgänge.
       if (error instanceof DOMException && error.name === 'AbortError') return;

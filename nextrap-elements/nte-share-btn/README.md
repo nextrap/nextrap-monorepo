@@ -27,8 +27,11 @@ bleiben extern. Ein eigener Slot-Inhalt ändert nur die Beschriftung.
 Bei einem reinen Icon einen zugänglichen Namen per `aria-label` setzen.
 
 Web Share benötigt einen sicheren Kontext und eine Benutzeraktion.
-Das Gerät bietet die verfügbaren Apps an. Ohne API bleibt die Aktion
-verborgen. Abbrechen beendet den Dialog ohne Fehlermeldung. Für vertrauliche
+Das Gerät bietet die verfügbaren Apps an. Ohne API bleibt der Button sichtbar.
+Beim Klick öffnet `mailto:` einen E-Mail-Entwurf mit dem Titel als Betreff.
+Der Nachrichtentext enthält den Teilen-Text, gefolgt von einer Leerzeile und
+dem Link. Ein Mail-Handler muss eingerichtet sein.
+Abbrechen beendet den nativen Dialog ohne Fehlermeldung. Für vertrauliche
 Seiten eine öffentliche Ziel-URL ohne persönliche Parameter angeben.
 
 [Beispiele](demo/01-share.md) · [Web Share API](https://developer.mozilla.org/docs/Web/API/Navigator/share)
