@@ -1,0 +1,32 @@
+@use '@nextrap/style-flow' as flow;
+
+// Gemeinsame Layout- und Slot-Regeln für alle registrierten visuellen Styles.
+@mixin style-base($content-gap: var(--nt-spacing-text)) {
+  // Textregionen und Kartenraster haben getrennte Gap-Verantwortung.
+  @include flow.slot-flow(header, header, $content-gap);
+  @include flow.slot-flow(footer, footer, $content-gap);
+
+  &::part(header) {
+    text-align: center;
+  }
+
+  &::part(container) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--region-gap);
+    background: var(--container-background);
+    border: var(--container-border);
+    border-radius: var(--container-border-radius);
+    box-sizing: border-box;
+    padding: var(--row-inner-padding);
+  }
+
+  &[mode='mobile'] > nte-card {
+    box-sizing: border-box;
+    // No Padding here
+  }
+
+  &[mode='desktop'] > nte-card {
+    padding: 0;
+  }
+}

@@ -1,0 +1,32 @@
+// Setzt die Parameter eines Styles, ohne die gemeinsame Layout- und Modifier-Baseline.
+@mixin style-config(
+  $container-width: var(--nt-container-width, 100%),
+  $cols: null,
+  $gap: var(--nt-spacing-layout),
+  $inner-padding: 0,
+  $container-background: transparent,
+  $container-border: none,
+  $container-border-radius: 0,
+  $gap-mobile: null,
+  $region-gap: var(--nt-spacing-component)
+) {
+  --container-width: #{$container-width};
+  @if $gap == 0 { $gap: 0px; }
+  @if $gap-mobile == null {
+    $gap-mobile: $gap;
+    @if $gap == var(--nt-spacing-layout) { $gap-mobile: var(--nt-spacing-text); }
+  }
+  @if $gap-mobile == 0 { $gap-mobile: 0px; }
+  --gutter-x: #{$gap};
+  --gutter-y: #{$gap};
+  --region-gap: #{$region-gap};
+  &[mode='mobile'] { --gutter-y: #{$gap-mobile}; }
+  --row-inner-padding: #{$inner-padding};
+  --container-background: #{$container-background};
+  --container-border: #{$container-border};
+  --container-border-radius: #{$container-border-radius};
+
+  @if ($cols != null and $cols != none) {
+    --cols: #{$cols};
+  }
+}

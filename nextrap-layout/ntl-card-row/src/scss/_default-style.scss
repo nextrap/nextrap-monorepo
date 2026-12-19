@@ -1,6 +1,8 @@
-@use '@nextrap/style-flow' as flow;
+@use 'style-base';
+@use 'style-config';
 @use 'with-modifier-classes' as modifier-classes;
 
+// Vollständiger Einzelstyle; Themes mit mehreren Styles können die Baseline teilen.
 @mixin default-style(
   $container-width: var(--nt-container-width, 100%),
   $cols: null,
@@ -14,55 +16,20 @@
   $region-gap: var(--nt-spacing-component),
   $content-gap: var(--nt-spacing-text)
 ) {
-  --container-width: #{$container-width};
-  @if $gap == 0 { $gap: 0px; }
-  @if $gap-mobile == null {
-    $gap-mobile: $gap;
-    @if $gap == var(--nt-spacing-layout) { $gap-mobile: var(--nt-spacing-text); }
-  }
-  @if $gap-mobile == 0 { $gap-mobile: 0px; }
-  --gutter-x: #{$gap};
-  --gutter-y: #{$gap};
-  --region-gap: #{$region-gap};
-  &[mode='mobile'] { --gutter-y: #{$gap-mobile}; }
-  --row-inner-padding: #{$inner-padding};
-  --container-background: #{$container-background};
-  --container-border: #{$container-border};
-  --container-border-radius: #{$container-border-radius};
-
-  @if ($cols != null and $cols != none) {
-    --cols: #{$cols};
-  }
+  @include style-base.style-base($content-gap);
+  @include style-config.style-config(
+    $container-width: $container-width,
+    $cols: $cols,
+    $gap: $gap,
+    $inner-padding: $inner-padding,
+    $container-background: $container-background,
+    $container-border: $container-border,
+    $container-border-radius: $container-border-radius,
+    $gap-mobile: $gap-mobile,
+    $region-gap: $region-gap
+  );
 
   @if ($modifierClasses != false and $modifierClasses != none) {
     @include modifier-classes.with-modifier-classes();
-  }
-
-  // Textregionen und Kartenraster haben getrennte Gap-Verantwortung.
-  @include flow.slot-flow(header, header, $content-gap);
-  @include flow.slot-flow(footer, footer, $content-gap);
-
-  &::part(header) {
-    text-align: center;
-  }
-
-  &::part(container) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--region-gap);
-    background: var(--container-background);
-    border: var(--container-border);
-    border-radius: var(--container-border-radius);
-    box-sizing: border-box;
-    padding: var(--row-inner-padding);
-  }
-
-  &[mode='mobile'] > nte-card {
-    box-sizing: border-box;
-    // No Padding here
-  }
-
-  &[mode='desktop'] > nte-card {
-    padding: 0;
   }
 }
