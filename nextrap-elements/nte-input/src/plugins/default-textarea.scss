@@ -38,9 +38,17 @@
   grid-template-rows: minmax(0, 1fr);
 }
 
-// Das Grid-Feld darf bis zur verfügbaren Höhe schrumpfen.
-:where(#control-shell) {
+// Die gesamte Control-Kette muss in der Grid-Zeile schrumpfen können.
+// Die Border-Box schließt das Theme-Padding in die Höhenbegrenzung ein.
+:where(#control-shell),
+:where(#control),
+:where(#control-input) {
+  box-sizing: border-box;
   min-height: 0;
+  max-height: 100%;
+}
+
+:where(#control-shell) {
   align-self: stretch;
 }
 
@@ -48,6 +56,21 @@
 :where(#control-input) {
   align-self: stretch;
   flex-direction: column;
+}
+
+// Aktionen neben einer Textarea behalten ihre natürliche Größe und stehen oben.
+// Die Streckung der einzeiligen Controls gilt hier nicht.
+:where(#start),
+:where(#end) {
+  align-self: flex-start;
+  align-items: center;
+  max-height: 100%;
+}
+
+:where(#start)::slotted(*),
+:where(#end)::slotted(*) {
+  align-self: center;
+  height: auto;
 }
 
 // Die Textarea darf unabhängig von ihrer bevorzugten Größe schrumpfen oder wachsen.
@@ -69,6 +92,7 @@ textarea {
 // Theme-Grenzen bestimmen nur die natürliche Größe, nicht den verfügbaren Platz.
 @supports (field-sizing: content) and (flex-basis: calc-size(auto, size)) {
   textarea {
+    max-height: 100%;
     flex-basis: calc-size(auto, max(var(--_nte-input-textarea-min-height, 3lh), min(size, var(--_nte-input-textarea-max-height, size))));
   }
 }
