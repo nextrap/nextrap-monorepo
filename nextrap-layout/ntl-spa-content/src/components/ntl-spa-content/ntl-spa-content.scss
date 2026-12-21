@@ -32,16 +32,49 @@
   align-self: flex-start;
   block-size: 100vh;
   block-size: 100dvh;
-  max-inline-size: 35%;
   overflow: auto;
 }
 
-// Beide Sidebars lassen zusammen mindestens 30 Prozent der Breite für den Hauptinhalt frei.
+// Begrenze die Wunschbreiten vor der Flex-Verteilung. Bei Platzmangel
+// dürfen die Sidebars zugunsten der Mitte unter ihre Wunschgrenze schrumpfen.
 #sidebar-left {
   flex: 0 1 var(--sidebar-left-width, 16rem);
+  max-inline-size: var(--sidebar-left-max-width, 35%);
 }
+
 #sidebar-right {
   flex: 0 1 var(--sidebar-right-width, 18rem);
+  max-inline-size: var(--sidebar-right-max-width, 35%);
+}
+
+#sidebar-left:has(+ .resizer:not([hidden])) {
+  flex-basis: clamp(var(--sidebar-left-min-width, 8rem),
+    var(--sidebar-left-width, 16rem), var(--sidebar-left-max-width, 35%));
+}
+
+.resizer:not([hidden]) + #sidebar-right {
+  flex-basis: clamp(var(--sidebar-right-min-width, 8rem),
+    var(--sidebar-right-width, 18rem), var(--sidebar-right-max-width, 35%));
+}
+
+#main:has(~ .resizer:not([hidden])),
+.resizer:not([hidden]) ~ #main {
+  min-inline-size: min(100%, var(--content-min-width, 30%));
+}
+
+// Die Grifffläche überlappt den Rand und bleibt unabhängig vom Sidebar-Scrollport sticky.
+.resizer:not([hidden]) {
+  position: sticky;
+  inset-block-start: 0;
+  align-self: flex-start;
+  z-index: 2;
+  flex: 0 0 10px;
+  margin-inline: -5px;
+  block-size: 100vh;
+  block-size: 100dvh;
+  cursor: col-resize;
+  touch-action: none;
+  user-select: none;
 }
 
 // Slots bilden die Boxen im normalen Fluss; nur ganze Sidebars besitzen eigene Scrollports.

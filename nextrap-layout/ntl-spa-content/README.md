@@ -9,6 +9,28 @@ Scrollport. Sein Footer folgt im Dokumentfluss. Die Sidebars füllen die gesamte
 Fensterhöhe (`100dvh`, Fallback `100vh`) und scrollen nur bei überlangem Inhalt
 intern. View-Timelines und Scroll-Listener sind nicht erforderlich.
 
+## Sidebar-Breite ändern
+
+Setze `resizable` auf das direkte Kind mit `slot="sidebar-left"` oder
+`slot="sidebar-right"`. Eine eindeutige, stabile `id` speichert die Breite pro
+Tab in `sessionStorage`. Ohne ID oder bei gesperrtem Speicher bleibt der Trenner
+bedienbar. Ziehen mit Maus oder Touch und Pfeiltasten ändern die Breite.
+Doppelklick oder Enter stellt die Theme-Breite wieder her.
+
+```html
+<ntl-spa-content>
+  <section class="container-fluid">Galerie</section>
+  <h2 slot="sidebar-right-header">Details</h2>
+  <aside slot="sidebar-right" id="gallery-details" resizable aria-label="Details">
+    Datei auswählen
+  </aside>
+</ntl-spa-content>
+```
+
+Der Trenner bleibt beim Scrollen der Sidebar erreichbar. Die CSS-Grenzen
+greifen auch beim Wiederherstellen. Eine vorübergehend schmalere Ansicht
+überschreibt den gespeicherten Wert nicht.
+
 ## Container-Vertrag
 
 Header, Hauptinhalt (Default-Slot) und Footer haben kein horizontales Padding.
