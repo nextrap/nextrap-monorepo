@@ -1,7 +1,7 @@
 // Die Nextrap-Basis übernimmt Slot-Zustände und die Content-Pane-Zuordnung.
 import { nextrap_element } from '@nextrap/nt-core';
 import { html, unsafeCSS } from 'lit';
-import { customElement } from 'lit/decorators.js';
+import { customElement, property } from 'lit/decorators.js';
 import style from './ntl-spa-content.scss?inline';
 
 type Side = 'left' | 'right';
@@ -9,10 +9,14 @@ type Side = 'left' | 'right';
 @customElement('ntl-spa-content')
 export class NtlSpaContent extends nextrap_element({
   slotVisibility: true,
+  breakpoints: true,
   subLayoutApply: true,
   logging: false,
 }) {
   static override styles = unsafeCSS(style);
+
+  // Im Inspector bleibt die Werkzeugleiste über der gesamten Arbeitsfläche.
+  @property({ type: Boolean, reflect: true }) accessor inspector = false;
 
   // Der Trenner bleibt neben der scrollenden Spalte und erhält deren Namen.
   private separator(side: Side) {
@@ -37,6 +41,7 @@ export class NtlSpaContent extends nextrap_element({
 
   private observeWidths() {
     this.sizes ??= new ResizeObserver(() => {
+      this.alignInspector();
       for (const handle of this.handles()) {
         const width = this.panel(handle).getBoundingClientRect().width;
         if (!this.clientWidth) continue;
@@ -45,14 +50,29 @@ export class NtlSpaContent extends nextrap_element({
       }
     });
     this.sizes.observe(this);
+    const toolbar = this.renderRoot.querySelector('#toolbar');
+    if (toolbar) this.sizes.observe(toolbar, { box: 'border-box' });
     for (const handle of this.handles()) {
       this.sizes.observe(this.panel(handle), { box: 'border-box' });
     }
   }
 
+  // Der Header kann durch Filter umbrechen oder im Plugin-Modus ganz entfallen.
+  private alignInspector() {
+    const toolbar = this.renderRoot.querySelector<HTMLElement>('#toolbar');
+    if (!toolbar) return;
+    const top = toolbar.getBoundingClientRect().height;
+    const stacked = this.getAttribute('mode') === 'mobile';
+    const panels = this.renderRoot.querySelectorAll<HTMLElement>('#columns > :not(#main)');
+    panels.forEach(panel => {
+      panel.style.insetBlockStart = stacked ? '' : top + 'px';
+      panel.style.blockSize = stacked ? '' : 'calc(100dvh - ' + top + 'px)';
+    });
+  }
+
   override connectedCallback() {
     super.connectedCallback();
-    if (this.handles().length) this.observeWidths();
+    if (this.hasUpdated && (this.inspector || this.handles().length)) this.observeWidths();
   }
 
   override disconnectedCallback() {
@@ -62,9 +82,23 @@ export class NtlSpaContent extends nextrap_element({
     super.disconnectedCallback();
   }
 
+  // Initiale Slot-Belegung auch bei bereits gerenderten Light-DOM-Kindern übernehmen.
+  protected override updated(changes: Map<string, unknown>) {
+    super.updated(changes);
+    if (!changes.has('inspector')) return;
+    this.drag = undefined;
+    this.sizes?.disconnect();
+    this.renderRoot.querySelectorAll<HTMLSlotElement>('slot[name="sidebar-left"], slot[name="sidebar-right"]')
+      .forEach(slot => this.configureResize(slot));
+    if (this.inspector && this.isConnected) this.observeWidths();
+  }
+
   // Nur die Resize-Konfiguration hängt vom belegenden Element ab.
-  private configureResize(event: Event) {
-    const slot = event.currentTarget as HTMLSlotElement;
+  private onSidebarChange(event: Event) {
+    this.configureResize(event.currentTarget as HTMLSlotElement);
+  }
+
+  private configureResize(slot: HTMLSlotElement) {
     const panel = slot.parentElement!;
     const handle = this.renderRoot.querySelector<HTMLElement>(`[aria-controls="${panel.id}"]`)!;
     const owner = slot.assignedElements().find(element => element.hasAttribute('resizable'));
@@ -73,7 +107,7 @@ export class NtlSpaContent extends nextrap_element({
     handle.hidden = !owner;
     panel.style.removeProperty('--' + panel.id + '-width');
     if (!owner) {
-      if (!this.handles().length) this.sizes?.disconnect();
+      if (!this.inspector && !this.handles().length) this.sizes?.disconnect();
       return;
     }
 
@@ -179,25 +213,31 @@ export class NtlSpaContent extends nextrap_element({
 
   // Die beiden Griffzonen nehmen im Flex-Layout keinen zusätzlichen Platz ein.
   protected override render() {
-    return html`
-      ${super.render()}
+    const columns = html`
       <div id="sidebar-left" part="sidebar-left">
         <slot name="sidebar-left-header" part="sidebar-left-header"></slot>
-        <slot name="sidebar-left" part="sidebar-left-content" @slotchange=${this.configureResize}
+        <slot name="sidebar-left" part="sidebar-left-content" @slotchange=${this.onSidebarChange}
           tabindex="0" role="region" aria-label="Left sidebar"></slot>
       </div>
       ${this.separator('left')}
       <div id="main" part="main">
-        <slot name="header" part="header"></slot>
+        ${this.inspector ? null : html`<slot name="header" part="header"></slot>`}
         <slot part="content" tabindex="0" role="region" aria-label="Content"></slot>
         <slot name="footer" part="footer"></slot>
       </div>
       ${this.separator('right')}
       <div id="sidebar-right" part="sidebar-right">
         <slot name="sidebar-right-header" part="sidebar-right-header"></slot>
-        <slot name="sidebar-right" part="sidebar-right-content" @slotchange=${this.configureResize}
+        <slot name="sidebar-right" part="sidebar-right-content" @slotchange=${this.onSidebarChange}
           tabindex="0" role="region" aria-label="Right sidebar"></slot>
       </div>
+    `;
+    return html`
+      ${super.render()}
+      ${this.inspector ? html`
+        <slot id="toolbar" name="header" part="header"></slot>
+        <div id="columns">${columns}</div>
+      ` : columns}
     `;
   }
 }
