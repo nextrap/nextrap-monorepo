@@ -4,6 +4,19 @@
   background: var(--nt-surface);
   font-family: var(--nt-font-family);
 
+  // Ein Inspector bietet Platz für Formularfelder, ohne die Werkzeugleiste zu verengen.
+  &[inspector] {
+    --breakpoint: lg;
+    --sidebar-right-width: 24rem;
+    --sidebar-right-min-width: 18rem;
+    --sidebar-right-max-width: 45%;
+    --content-min-width: 20rem;
+
+    &[mode='mobile']::part(sidebar-right) {
+      border-inline-start: 0;
+    }
+  }
+
   // Die Sidebars erhalten im hellen Theme weiße Flächen über ihre gesamte Höhe.
   &::part(sidebar-left),
   &::part(sidebar-right) {
@@ -21,15 +34,16 @@
   // Die schmale Markierung liegt mittig in der breiteren Grifffläche.
   &::part(sidebar-left-resizer),
   &::part(sidebar-right-resizer) {
-    background: linear-gradient(var(--nt-border), var(--nt-border)) center / 1px 100% no-repeat;
+    background:
+      linear-gradient(var(--nt-primary), var(--nt-primary)) center / 4px 2.5rem no-repeat,
+      linear-gradient(var(--nt-border), var(--nt-border)) center / 1px 100% no-repeat;
   }
 
   @each $side in left, right {
     &::part(sidebar-#{$side}-resizer):hover,
     &::part(sidebar-#{$side}-resizer):active,
     &::part(sidebar-#{$side}-resizer):focus-visible {
-      background-image: linear-gradient(var(--nt-primary), var(--nt-primary));
-      background-size: 3px 100%;
+      background: linear-gradient(var(--nt-primary), var(--nt-primary)) center / 3px 100% no-repeat;
     }
   }
 

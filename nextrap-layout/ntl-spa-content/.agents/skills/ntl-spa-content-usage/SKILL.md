@@ -167,6 +167,14 @@ unbeabsichtigten `overflow: auto/hidden` an Vorfahren, wenn der Dokument-Viewpor
 maßgeblich sein soll. Der Host wächst mit seinem Inhalt und begrenzt den
 Sticky-Bereich seiner Spalten.
 
+## Inspector mit durchgehender Werkzeugleiste
+
+Mit `<ntl-spa-content inspector>` liegt der Slot `header` über allen Spalten.
+Die rechte Sidebar nutzt unterhalb der Leiste die freie Fensterhöhe. Setze
+`resizable` und eine stabile `id` am Kind mit `slot="sidebar-right"`.
+Das Default-Theme stapelt die Spalten unterhalb von `lg` ohne Trenner.
+Eigene Sticky-, Höhen- oder Breakpoint-Regeln in der Anwendung entfallen.
+
 ## Breiten
 
 Setze `--sidebar-left-width` und `--sidebar-right-width` am Host oder im Theme.

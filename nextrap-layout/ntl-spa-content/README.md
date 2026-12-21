@@ -9,6 +9,14 @@ Scrollport. Sein Footer folgt im Dokumentfluss. Die Sidebars füllen die gesamte
 Fensterhöhe (`100dvh`, Fallback `100vh`) und scrollen nur bei überlangem Inhalt
 intern. View-Timelines und Scroll-Listener sind nicht erforderlich.
 
+## Inspector
+
+Mit `<ntl-spa-content inspector>` liegt der Slot `header` über allen Spalten.
+Die rechte Sidebar nutzt unterhalb der Leiste die freie Fensterhöhe. Setze
+`resizable` und eine stabile `id` am Kind mit `slot="sidebar-right"`.
+Das Default-Theme stapelt die Spalten unterhalb von `lg` ohne Trenner.
+Eigene Sticky-, Höhen- oder Breakpoint-Regeln in der Anwendung entfallen.
+
 ## Sidebar-Breite ändern
 
 Setze `resizable` auf das direkte Kind mit `slot="sidebar-left"` oder

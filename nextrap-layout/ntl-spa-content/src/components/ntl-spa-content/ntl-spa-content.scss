@@ -106,3 +106,36 @@ slot[name='footer'] {
 slot[name].slot-empty {
   display: none !important;
 }
+
+// Der Inspector hält die Werkzeugleiste aus der Breitenverteilung heraus.
+:host([inspector]) {
+  display: block;
+}
+
+#toolbar {
+  z-index: 3;
+}
+
+#columns {
+  display: flex;
+  min-inline-size: 0;
+}
+
+// Nur im mobilen Inspector stapeln. Die gespeicherten Desktop-Breiten bleiben erhalten.
+:host([inspector][mode='mobile']) #columns {
+  display: block;
+
+  > #main,
+  > #sidebar-left,
+  > #sidebar-right {
+    position: static;
+    min-inline-size: 0;
+    max-inline-size: none;
+    block-size: auto;
+    overflow: visible;
+  }
+
+  > .resizer {
+    display: none;
+  }
+}
