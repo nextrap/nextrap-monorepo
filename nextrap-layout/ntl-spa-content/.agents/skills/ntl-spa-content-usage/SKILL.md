@@ -84,7 +84,7 @@ auf diese Parts setzen. Sidebar-Padding und vertikale Abstände bleiben erhalten
   </footer>
 
   <h2 slot="sidebar-right-header" class="h6 m-0">Inspector</h2>
-  <section slot="sidebar-right" aria-label="Dokumenteigenschaften">
+  <section slot="sidebar-right" id="editor-inspector" resizable aria-label="Dokumenteigenschaften">
     <p>README.md</p>
     <p>Projekt: Mein Workspace</p>
   </section>
@@ -133,7 +133,7 @@ Sidebar verschwinden soll. Native Slotwechsel aktualisieren die Darstellung.
 
 Die Komponente ergänzt automatisch `style-default`, solange keine andere
 `style-*` Klasse gesetzt ist. Sie exportiert `NtlSpaContent` und benötigt keine
-eigene Initialisierung, Properties, Attribute oder Events.
+eigene Initialisierung.
 
 ## Navbar und Scrollen
 
@@ -170,6 +170,14 @@ Sticky-Bereich seiner Spalten.
 ## Breiten
 
 Setze `--sidebar-left-width` und `--sidebar-right-width` am Host oder im Theme.
-Die Defaults sind `16rem` und `18rem`. Jede Sidebar ist auf 35% der Layoutbreite
-begrenzt, damit die Mitte auch in schmalen Ansichten sichtbar bleibt. Es gibt
-keinen automatischen Drawer, keine Media Queries und keine Resize-Logik.
+Die Defaults sind `16rem` und `18rem`. Standardmäßig beansprucht jede Sidebar
+höchstens 35% der Layoutbreite. Die Grenzen konfiguriert das Theme.
+
+Setze `resizable` auf das direkte Kind mit `slot="sidebar-left"` oder
+`slot="sidebar-right"`. Eine eindeutige, stabile `id` speichert die Breite pro
+Tab in `sessionStorage`. Ohne ID oder bei gesperrtem Speicher bleibt der Trenner
+bedienbar. Ziehen mit Maus oder Touch und Pfeiltasten ändern die Breite.
+Doppelklick oder Enter stellt die Theme-Breite wieder her.
+
+Verwende genau ein solches Element je Seite. Vergib die ID vor der
+Slot-Zuweisung. Der Speicherschlüssel lautet `ntl-spa-content:<id>:width`.

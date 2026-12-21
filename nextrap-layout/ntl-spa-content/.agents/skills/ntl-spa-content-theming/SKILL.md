@@ -57,11 +57,15 @@ Vertikale Layoutabstände und das vorhandene Sidebar-Padding bleiben erhalten.
 |---|---|---|
 | `--sidebar-left-width` | `16rem` | Gewünschte Breite links. |
 | `--sidebar-right-width` | `18rem` | Gewünschte Breite rechts. |
+| `--sidebar-left-min-width`, `--sidebar-right-min-width` | `8rem` | Untere Ziehgrenze. |
+| `--sidebar-left-max-width`, `--sidebar-right-max-width` | `35%` | Maximale Breite je Seite. |
+| `--content-min-width` | `30%` | Reservierte Mitte bei aktivem Trenner. |
 
-Beide Breiten sind funktional auf jeweils 35% des Hosts begrenzt. Diese Grenze
-kann ein bewusst angepasstes Theme über die Sidebar-Parts ändern. Prüfe dabei,
-dass für die Mitte Platz bleibt. Es gibt keinen Breakpoint-Zustand; die
-CSS-Begrenzung funktioniert ohne Media Queries oder zusätzliches Responsive-Element.
+Die Mitte hat bei Platzmangel Vorrang vor den Ziehgrenzen. Die Parts
+`sidebar-left-resizer` und `sidebar-right-resizer` sind nur bei `resizable`
+am jeweiligen Slot-Inhalt sichtbar. Gestalte ihre Linie per Hintergrund,
+damit die Grifffläche erhalten bleibt. Bei gestapelten Spalten den Trenner
+per `display: none` ausblenden und die Sidebar auf `flex: none` setzen.
 
 ## Layout-Vertrag
 

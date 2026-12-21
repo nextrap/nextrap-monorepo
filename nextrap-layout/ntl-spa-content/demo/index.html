@@ -60,7 +60,7 @@
       </div>
 
       <!-- Aufklappbare Ordner und viele Dateien machen den eigenen Sidebar-Scrollbereich sichtbar. -->
-      <nav slot="sidebar-left" class="small text-break" aria-label="Projektdateien">
+      <nav slot="sidebar-left" id="workspace-files" resizable class="small text-break" aria-label="Projektdateien">
         <p class="small fw-semibold text-body-secondary mb-2">nextrap-workspace</p>
         <details open>
           <summary class="py-2 fw-semibold">src</summary>
@@ -202,7 +202,7 @@ export default workspace;</textarea>
       </div>
 
       <!-- Längere Metadaten demonstrieren das Scrollen unter dem festen Inspector-Header. -->
-      <aside slot="sidebar-right" class="small text-break" aria-label="Dokumenteigenschaften">
+      <aside slot="sidebar-right" id="workspace-inspector" resizable class="small text-break" aria-label="Dokumenteigenschaften">
         <p class="small fw-semibold text-body-secondary mb-2">workspace.ts</p>
         <h2 class="h6 mb-3">Dokumenteigenschaften</h2>
         <dl class="list-group list-group-flush m-0">
@@ -222,8 +222,8 @@ export default workspace;</textarea>
           <div><dt class="small text-body-secondary">Footer</dt><dd class="m-0">Statusleiste</dd></div>
           <div><dt class="small text-body-secondary">Layout</dt><dd class="m-0">Drei Spalten</dd></div>
           <div><dt class="small text-body-secondary">Scrollbereiche</dt><dd class="m-0">Unabhängig</dd></div>
-          <div><dt class="small text-body-secondary">Linke Breite</dt><dd class="m-0">15 rem</dd></div>
-          <div><dt class="small text-body-secondary">Rechte Breite</dt><dd class="m-0">18 rem</dd></div>
+          <div><dt class="small text-body-secondary">Startbreite links</dt><dd class="m-0">15 rem</dd></div>
+          <div><dt class="small text-body-secondary">Startbreite rechts</dt><dd class="m-0">18 rem</dd></div>
           <div><dt class="small text-body-secondary">Dokumentation</dt><dd class="m-0">Im Editorbereich</dd></div>
           <div><dt class="small text-body-secondary">Hilfe</dt><dd class="m-0">Über die Header-Buttons</dd></div>
         </dl>
