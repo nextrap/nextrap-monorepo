@@ -7,13 +7,17 @@
   // Ein Inspector bietet Platz für Formularfelder, ohne die Werkzeugleiste zu verengen.
   &[inspector] {
     --breakpoint: lg;
-    --sidebar-right-width: 24rem;
-    --sidebar-right-min-width: 18rem;
-    --sidebar-right-max-width: 45%;
     --content-min-width: 20rem;
 
+    @each $side in left, right {
+      --sidebar-#{$side}-width: 24rem;
+      --sidebar-#{$side}-min-width: 18rem;
+      --sidebar-#{$side}-max-width: 45%;
+    }
+
+    &[mode='mobile']::part(sidebar-left),
     &[mode='mobile']::part(sidebar-right) {
-      border-inline-start: 0;
+      border-inline: 0;
     }
   }
 

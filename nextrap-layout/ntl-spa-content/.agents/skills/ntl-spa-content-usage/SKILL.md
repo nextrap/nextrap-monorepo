@@ -170,8 +170,9 @@ Sticky-Bereich seiner Spalten.
 ## Inspector mit durchgehender Werkzeugleiste
 
 Mit `<ntl-spa-content inspector>` liegt der Slot `header` über allen Spalten.
-Die rechte Sidebar nutzt unterhalb der Leiste die freie Fensterhöhe. Setze
-`resizable` und eine stabile `id` am Kind mit `slot="sidebar-right"`.
+Beide Sidebars nutzen die freie Fensterhöhe. Setze `resizable` je Seite
+unabhängig am Kind mit `slot="sidebar-left"` oder `slot="sidebar-right"`.
+Verwende unterschiedliche IDs, um beide Breiten getrennt zu speichern.
 Das Default-Theme stapelt die Spalten unterhalb von `lg` ohne Trenner.
 Eigene Sticky-, Höhen- oder Breakpoint-Regeln in der Anwendung entfallen.
 

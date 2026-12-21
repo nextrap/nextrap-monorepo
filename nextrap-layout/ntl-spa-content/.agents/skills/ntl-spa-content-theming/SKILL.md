@@ -69,7 +69,7 @@ per `display: none` ausblenden und die Sidebar auf `flex: none` setzen.
 
 ## Inspector
 
-Bei `inspector` definiert das Default-Mixin für rechts eine Startbreite von
+Bei `inspector` definiert das Default-Mixin für beide Seiten je eine Startbreite von
 24rem, eine Untergrenze von 18rem und eine Obergrenze von 45%. Die Mitte
 reserviert 20rem. `--breakpoint: lg` steuert über den TrunkJS BreakPointMixin
 den Wechsel zur gestapelten Ansicht. Die Leiste bleibt über alle Spalten
