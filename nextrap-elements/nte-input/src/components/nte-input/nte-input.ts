@@ -531,13 +531,11 @@ export class NteInput extends nextrap_element({
       return;
     }
 
-    if (
-      typeof CSSStyleSheet !== 'undefined' &&
-      styleSheet instanceof CSSStyleSheet &&
-      'adoptedStyleSheets' in renderRoot
-    ) {
-      renderRoot.adoptedStyleSheets = [...renderRoot.adoptedStyleSheets, styleSheet];
-      this.#pluginConstructableStyleSheet = styleSheet;
+    // Keep plugin rules after Lit's base styles in the same cascade order.
+    const pluginSheet = typeof styleSheet === 'string' ? unsafeCSS(styleSheet).styleSheet : styleSheet;
+    if (pluginSheet && 'adoptedStyleSheets' in renderRoot) {
+      renderRoot.adoptedStyleSheets = [...renderRoot.adoptedStyleSheets, pluginSheet];
+      this.#pluginConstructableStyleSheet = pluginSheet;
       return;
     }
 
