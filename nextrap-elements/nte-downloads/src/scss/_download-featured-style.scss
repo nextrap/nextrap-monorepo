@@ -1,8 +1,8 @@
 @use './download-base' as base;
 
 // Hervorgehobener Download mit großer seitlicher Vorschau.
-@mixin download-featured-style() {
-  @include base.download-base();
+@mixin download-featured-style($with-base: true) {
+  @if $with-base { @include base.download-base(); }
 
   > a.download-link,
   > p > a.download-link {

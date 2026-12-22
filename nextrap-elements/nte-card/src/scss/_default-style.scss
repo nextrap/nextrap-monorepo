@@ -12,7 +12,8 @@
   $overlay-background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent),
   $modifierClasses: true,
   $gap: var(--nt-spacing-text),
-  $content-gap: var(--nt-spacing-text)
+  $content-gap: var(--nt-spacing-text),
+  $with-base: true
 ) {
   --background-color: #{$background-color};
   --border: #{$border};
@@ -24,6 +25,13 @@
   @if $gap == 0 { $gap: 0px; }
   --gap: #{$gap};
 
+  @if $with-base {
+    @include style-base($content-gap, $modifierClasses);
+  }
+}
+
+// Bei gemeinsamer Registrierung die Einzelstyles mit $with-base: false einbinden.
+@mixin style-base($content-gap: var(--nt-spacing-text), $modifierClasses: true) {
   &::part(wrapper) {
     border: var(--border);
     border-radius: var(--border-radius);

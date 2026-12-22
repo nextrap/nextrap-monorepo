@@ -1,7 +1,7 @@
 @use './default-style' as gallery;
 
-@mixin bento-style() {
-  @include gallery.default-style();
+@mixin bento-style($with-base: true) {
+  @if $with-base { @include gallery.default-style(); }
 
   @include gallery.desktop() {
     &::part(gallery) {

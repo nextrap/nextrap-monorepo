@@ -1,8 +1,8 @@
 @use './download-base' as base;
 
 // Kompakte Karte mit Medienregion über Titel und Metadaten.
-@mixin download-card-style() {
-  @include base.download-base();
+@mixin download-card-style($with-base: true) {
+  @if $with-base { @include base.download-base(); }
 
   > a.download-link,
   > p > a.download-link {
