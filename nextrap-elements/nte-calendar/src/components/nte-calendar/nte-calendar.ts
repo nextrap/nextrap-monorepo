@@ -55,7 +55,12 @@ export class NteCalendar extends nextrap_element() {
     private toggle(date: string) {
         if (this.selected.includes(date)) this.value = this.selected.filter(d => d !== date);
         else if (this.selected.length < this.limit) this.value = [...this.selected, date];
-        else return;
+        else {
+            this.dispatchEvent(new CustomEvent('nte-calendar-limit', {
+                bubbles: true, composed: true, detail: { limit: this.limit },
+            }));
+            return;
+        }
         this.dispatchEvent(new Event('change', {bubbles: true, composed: true}));
     }
 
@@ -77,7 +82,7 @@ export class NteCalendar extends nextrap_element() {
                         const part = ms < start ? 'past unavailable' : selected ? 'selected' : open ? 'available' : 'unavailable';
                         return html`<button type="button" part=${'day ' + part}
                             aria-label=${label.format(ms)} aria-pressed=${selected}
-                            ?disabled=${!open || (!selected && this.selected.length >= this.limit)}
+                            ?disabled=${!open}
                             @click=${() => this.toggle(date)}>${new Date(ms).getUTCDate()}.</button>`;
                     })}
                 </section>

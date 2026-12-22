@@ -1,12 +1,14 @@
 // Farben und Abstände können im Theme einzeln überschrieben werden.
 @mixin default-style() {
-  --nte-calendar-weekday: #626e79;
-  --nte-calendar-weekday-bg: #fff;
-  --nte-calendar-on-available: #356457;
-  --nte-calendar-available: #def3e8;
-  --nte-calendar-unavailable: #eceff1;
-  --nte-calendar-muted: #646c73;
-  --nte-calendar-selected: #145b49;
+  --nte-calendar-weekday: currentColor;
+  --nte-calendar-weekday-bg: transparent;
+  --nte-calendar-on-available: #114b3b;
+  --nte-calendar-available: #b3e8cf;
+  --nte-calendar-unavailable: #eeeef0;
+  --nte-calendar-past: #b9b9c0;
+  --nte-calendar-outline: #489877;
+  --nte-calendar-muted: #696972;
+  --nte-calendar-selected: #095642;
   --nte-calendar-on-selected: white;
   --nte-calendar-radius: .35rem;
   --nte-calendar-gap: .3rem;
