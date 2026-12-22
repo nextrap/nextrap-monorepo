@@ -1,0 +1,22 @@
+@use '../index' as calendar;
+
+nte-calendar.style-default {
+  @include calendar.default-style();
+}
+
+nte-calendar.style-ocean {
+  @include calendar.default-style();
+  --nte-calendar-available: #dff4ff;
+  --nte-calendar-selected: #164779;
+  --nte-calendar-radius: 1.4rem;
+  --nte-calendar-gap: .4rem;
+
+  &::part(month) { color: #164779; }
+}
+
+.calendar-example {
+  max-width: 32rem;
+  margin-inline: auto;
+
+  output { display: block; margin-block: 1em; }
+}

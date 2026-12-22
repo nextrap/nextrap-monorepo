@@ -1,1 +1,1 @@
-export * from './src/nte-calendar';
+export * from './src/components/nte-calendar/nte-calendar';

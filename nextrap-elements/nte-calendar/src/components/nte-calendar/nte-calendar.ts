@@ -1,15 +1,11 @@
-import { LitElement, css, html, type PropertyValues } from 'lit';
+import { html, nextrap_element, unsafeCSS } from '@nextrap/nt-core';
+import { resetStyle } from '@nextrap/style-reset';
+import type { PropertyValues } from 'lit';
+import { DAY, iso, parse, label, month } from '../../lib/dates';
+import style from './nte-calendar.scss?inline';
 
-const DAY = 86400000;
-const iso = (ms: number) => new Date(ms).toISOString().slice(0, 10);
-const parse = (date: string) => {
-    const ms = Date.parse(date);
-    return Number.isFinite(ms) && iso(ms) === date ? ms : NaN;
-};
-const label = new Intl.DateTimeFormat('de-DE', {dateStyle: 'full', timeZone: 'UTC'});
-const month = new Intl.DateTimeFormat('de-DE', {month: 'long', year: 'numeric', timeZone: 'UTC'});
-
-export class NteCalendar extends LitElement {
+export class NteCalendar extends nextrap_element() {
+    static override styles = [unsafeCSS(resetStyle), unsafeCSS(style)];
     static override properties = {
         start: {}, end: {},
         maxSelections: {type: Number, attribute: 'max-selections'},
@@ -18,11 +14,21 @@ export class NteCalendar extends LitElement {
         weeks: {state: true}
     };
 
-    start = '';
-    end = '';
-    maxSelections = 3;
-    availableDates: string[] = [];
-    private weeks = 6;
+    declare start: string;
+    declare end: string;
+    declare maxSelections: number;
+    declare availableDates: string[];
+    private declare weeks: number;
+
+    constructor() {
+        super();
+        this.start = '';
+        this.end = '';
+        this.maxSelections = 3;
+        this.availableDates = [];
+        this.weeks = 6;
+    }
+
     private selected: string[] = [];
 
     get value(): string[] { return [...this.selected]; }
@@ -50,7 +56,7 @@ export class NteCalendar extends LitElement {
         this.dispatchEvent(new Event('change', {bubbles: true, composed: true}));
     }
 
-    protected override render() {
+    override render() {
         const start = parse(this.start), end = parse(this.end);
         if (!(start <= end)) return html``;
         // Die erste Zeile beginnt immer montags.
@@ -63,10 +69,12 @@ export class NteCalendar extends LitElement {
                 ${Array.from({ length: count }, (_, w) => {
                     const monday = first + w * 7 * DAY;
                     const last = Math.min(end, monday + 6 * DAY);
+                    const firstMonth = month.format(Math.max(start, monday));
+                    const lastMonth = month.format(last);
+                    const heading = firstMonth !== lastMonth ? firstMonth + ' / ' + lastMonth : firstMonth;
+                    const showMonth = w === 0 || firstMonth !== lastMonth || month.format(monday - 7 * DAY) !== firstMonth;
                     return html`
-                        <div class="month" part="month">${month.format(Math.max(start, monday))}
-                            ${month.format(last) !== month.format(Math.max(start, monday)) ? ' / ' + month.format(last) : ''}
-                        </div>
+                        ${showMonth ? html`<div class="month" part="month">${heading}</div>` : ''}
                         ${Array.from({length: 7}, (_, i) => {
                             const ms = monday + i * DAY;
                             if (ms < start || ms > end) return html`<span></span>`;
@@ -80,24 +88,11 @@ export class NteCalendar extends LitElement {
                     `;
                 })}
             </div>
-            <div role="status">${this.selected.length} von ${this.limit} ausgewählt</div>
+            <div role="status" part="status">${this.selected.length} von ${this.limit} ausgewählt</div>
             ${first + count * 7 * DAY <= end ? html`<button type="button" part="more"
                 @click=${() => this.weeks += 4}>Später</button>` : ''}
         `;
     }
-
-    static override styles = css`
-        :host { display:block }
-        .grid { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:var(--nte-calendar-gap,.25rem); text-align:center }
-        .month { grid-column:1/-1; text-align:left; font-size:.85em; margin-top:.4em }
-        button { border:0; border-radius:var(--nte-calendar-radius,.3rem); color:inherit; font:inherit;
-            padding:.5em 0; cursor:pointer; background:var(--nte-calendar-available,#def3e8) }
-        button:disabled { background:var(--nte-calendar-unavailable,#eceff1); color:var(--nte-calendar-muted,#666); cursor:default }
-        button[aria-pressed=true] { background:var(--nte-calendar-selected,#145b49); color:var(--nte-calendar-on-selected,white); font-weight:bold }
-        button:enabled:hover,button:focus-visible { outline:2px solid currentColor; outline-offset:-3px }
-        [part=more] { width:100% }
-        [role=status] { margin:.5em 0 }
-    `;
 }
 
 if (!customElements.get('nte-calendar')) customElements.define('nte-calendar', NteCalendar);

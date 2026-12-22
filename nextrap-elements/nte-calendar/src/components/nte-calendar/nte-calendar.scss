@@ -1,0 +1,42 @@
+:host { display: block; }
+.grid {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: var(--nte-calendar-gap, .25rem);
+  text-align: center;
+}
+.month {
+  grid-column: 1 / -1;
+  text-align: left;
+  font-weight: 600;
+  margin-block-start: .65em;
+}
+button {
+  border: 0;
+  border-radius: var(--nte-calendar-radius, .3rem);
+  color: inherit;
+  font: inherit;
+  min-height: 2.75rem;
+  padding: .5em 0;
+  cursor: pointer;
+  background: var(--nte-calendar-available, #def3e8);
+
+  &:disabled {
+    background: var(--nte-calendar-unavailable, #eceff1);
+    color: var(--nte-calendar-muted, #59646a);
+    cursor: default;
+  }
+
+  &[aria-pressed=true] {
+    background: var(--nte-calendar-selected, #145b49);
+    color: var(--nte-calendar-on-selected, white);
+    font-weight: bold;
+  }
+
+  &:enabled:hover, &:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -3px;
+  }
+}
+[part=more] { width: 100%; }
+[role=status] { margin-block: .5em; }
