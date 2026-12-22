@@ -2,7 +2,34 @@
   display: block;
 }
 
-// Optionaler Inline-Modus: Host-Breite folgt dem intrinsischen Control-Inhalt.
+// Nur der Wert schrumpft. Aktionen dürfen auf schmalen Flächen umbrechen.
+#inline-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  min-inline-size: 0;
+}
+
+#preview,
+#editor {
+  flex: 1 1 0;
+  min-inline-size: 0;
+}
+
+#preview {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+// Das ausgeblendete Plugin bleibt für die native Validierung verfügbar.
+#editor[hidden],
+#label-area:not(:has(#label)):has(#description-slot.slot-empty) {
+  display: none;
+}
+
+#editor:not([hidden]) {
+  flex-basis: min(100%, 12ch);
+}
 
 :where(#wrapper),
 :where(#field) {

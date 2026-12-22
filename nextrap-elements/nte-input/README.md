@@ -139,6 +139,58 @@ label immediately to the right of the switch. The outer `label` stays fixed
 in the left form column. If only one state text is supplied, the status
 text is omitted for the other state.
 
+## Inline editing
+
+```html
+<nte-input inline-edit name="altText" label="Alt-Text" maxlength="255">
+  <span slot="empty">Kein Alt-Text</span>
+  <span slot="edit">Bearbeiten</span>
+  <span slot="description">Beschreibe kurz das Bildmotiv.</span>
+</nte-input>
+```
+
+For `text` and `textarea`, `inline-edit` (`inlineEdit`) shows the confirmed
+value first. The `empty` slot defaults to “Nicht gesetzt” for null, undefined
+or an empty string. The `edit` slot defaults to “Ändern”. Supply text or
+non-interactive markup inside the button. Use `save-label` and `cancel-label`
+to replace “Speichern” and “Abbrechen”. The description stays available in
+both views. Read-only and disabled fields omit the edit action.
+
+Save or Enter confirms a valid change. Enter inserts a newline in a textarea.
+Blur keeps the editor open. Escape or Cancel discards the draft. Typing leaves
+`value` and FormData unchanged. An unchanged draft emits no event.
+
+For local edits listen to `change` or the surrounding `tj-form`'s `update`.
+For remote persistence register the request synchronously on the field's
+non-bubbling `update` event. Use one save path per field.
+
+```ts
+import type { NteInput, NteInputUpdateDetail } from '@nextrap/nte-input';
+
+function bindSave(field: NteInput, save: (value: string) => Promise<void>) {
+  field.addEventListener('update', event => {
+    const { value, waitUntil } = (event as CustomEvent<NteInputUpdateDetail>).detail;
+    waitUntil(save(value));
+  });
+}
+```
+
+The event also carries `detail.previousValue`. Report errors in the application
+and let the promise reject to keep the draft open. While pending, repeated
+confirmation is blocked. With no promise or after success, the host updates its
+value and emits one bubbling, composed `change`. Key fields by record ID when
+switching records during a request.
+
+Use parts `edit`, `save` and `cancel` for actions. Only truncate the preview:
+
+```css
+.sidebar nte-input::part(preview) {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+```
+
 ## Label layout and description
 
 By default the label is placed on the left. Without a `label` attribute the label area disappears and the control takes the full row. Explicit `label=""` or whitespace-only labels retain the empty label element and reserve the left column; in `.is-compact` an empty string reserves no vertical space. Use `aria-label` when the visible label is empty. Textareas, select-radio groups and token inputs align labels at the top. Set `--nte-input-label-columns`
