@@ -27,6 +27,10 @@
                         {
                             "name": "max-selections",
                             "description": "Maximum number of selected dates (default 3)."
+                        },
+                        {
+                            "name": "past-days",
+                            "description": "Days before start in the first month: muted (default) or hidden."
                         }
                     ],
                     "events": [

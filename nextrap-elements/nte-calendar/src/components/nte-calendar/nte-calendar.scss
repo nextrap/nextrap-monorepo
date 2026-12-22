@@ -5,6 +5,14 @@
   gap: var(--nte-calendar-gap, .25rem);
   text-align: center;
 }
+.grid + .grid { margin-block-start: 1.25rem; }
+[part=weekday] {
+  color: var(--nte-calendar-weekday, #626e79);
+  background: var(--nte-calendar-weekday-bg, #fff);
+  font-size: .9em;
+  font-weight: 500;
+  padding-block: .25em;
+}
 .month {
   grid-column: 1 / -1;
   text-align: left;
@@ -14,7 +22,7 @@
 button {
   border: 0;
   border-radius: var(--nte-calendar-radius, .3rem);
-  color: inherit;
+  color: var(--nte-calendar-on-available, #356457);
   font: inherit;
   min-height: 2.75rem;
   padding: .5em 0;
@@ -23,7 +31,8 @@ button {
 
   &:disabled {
     background: var(--nte-calendar-unavailable, #eceff1);
-    color: var(--nte-calendar-muted, #59646a);
+    color: var(--nte-calendar-muted, #646c73);
+    opacity: 1;
     cursor: default;
   }
 

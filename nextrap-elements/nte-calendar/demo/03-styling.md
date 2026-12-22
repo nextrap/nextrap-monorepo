@@ -1,11 +1,11 @@
 # Ein einzelner Wunschtag
 
-Ein Klick wählt den Tag aus, ein zweiter gibt ihn wieder frei. Die Klasse `style-ocean` legt die Farben und den Radius für diese Instanz fest.
+Mit `past-days="hidden"` beginnt der März erst am Mittwoch, dem 24. Ein Klick wählt den Tag aus, ein zweiter gibt ihn wieder frei. Die Klasse `style-ocean` legt die Farben und den Radius für diese Instanz fest.
 
 <div class="calendar-example">
-<nte-calendar class="style-ocean" start="2027-03-22" end="2027-04-04"
+<nte-calendar class="style-ocean" past-days="hidden" start="2027-03-24" end="2027-04-04"
   max-selections="1"
-  available-dates='["2027-03-22","2027-03-24","2027-03-25","2027-03-30","2027-04-01"]'>
+  available-dates='["2027-03-24","2027-03-25","2027-03-30","2027-04-01"]'>
 </nte-calendar>
 </div>
 
