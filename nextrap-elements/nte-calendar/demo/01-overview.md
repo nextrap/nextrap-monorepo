@@ -19,3 +19,8 @@ Der 24. März ist vorausgewählt. Wählen Sie einen zweiten Tag aus. Sobald beid
 ```
 
 Der Zeitraum umfasst beide Grenzen. Nur Tage aus `available-dates` lassen sich wählen. Das Attribut `value` setzt die Vorauswahl. Die aktuelle Auswahl steht als Array in der JavaScript-Eigenschaft `value`.
+
+## Weitere Demos
+
+- **Auswahl lesen und setzen** zeigt die aktuelle Liste für 90 Tage ab heute. Mit den beiden Schaltflächen lässt sich die Auswahl ersetzen oder leeren.
+- **Einzelauswahl und Styling** zeigt ein Limit von einem Tag, eigene Farben und den Shadow Part für Monatsüberschriften.
