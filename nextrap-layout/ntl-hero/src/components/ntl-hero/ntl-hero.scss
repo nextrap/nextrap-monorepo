@@ -1,7 +1,7 @@
 // Stellt den Layout-Host und den bestehenden Responsive-Breakpoint bereit.
 :host {
   --height-offset: 0px;
-  --breakpoint: xl;
+  --breakpoint: lg;
 
   display: block;
 }
