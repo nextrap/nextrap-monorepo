@@ -25,6 +25,7 @@
             "@nextrap/nt-scope": ["nextrap-base/nt-scope/src/index.ts"],
             "@nextrap/nte-accordion": ["nextrap-elements/nte-accordion/src/index.ts"],
             "@nextrap/nte-burger": ["nextrap-elements/nte-burger/src/index.ts"],
+            "@nextrap/nte-calendar": ["nextrap-elements/nte-calendar/index.ts"],
             "@nextrap/nte-card": ["nextrap-elements/nte-card/src/index.ts"],
             "@nextrap/nte-code-editor": ["nextrap-elements/nte-code-editor/index.ts"],
             "@nextrap/nte-consent-blocker": ["nextrap-elements/nte-consent-blocker/src/index.ts"],

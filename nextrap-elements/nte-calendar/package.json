@@ -1,0 +1,30 @@
+{
+    "name": "@nextrap/nte-calendar",
+    "version": "1.0.0",
+    "description": "Accessible date selection with an expandable week grid.",
+    "license": "MIT",
+    "type": "module",
+    "main": "./index.js",
+    "types": "./index.d.ts",
+    "exports": {
+        ".": {
+            "types": "./index.d.ts",
+            "import": "./index.js",
+            "default": "./index.js"
+        },
+        "./package.json": "./package.json"
+    },
+    "files": [
+        "*.*",
+        "src",
+        ".agents"
+    ],
+    "repository": {
+        "directory": "nextrap-elements/nte-calendar",
+        "type": "git",
+        "url": "https://github.com/nextrap/nextrap-monorepo"
+    },
+    "peerDependencies": {
+        "lit": "^3.3.2"
+    }
+}
