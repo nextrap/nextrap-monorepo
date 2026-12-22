@@ -7,7 +7,8 @@
   $min-height: 600px,
   $max-height: 1800px,
   $top-offset: 0px,
-  $content-gap: var(--nt-spacing-text)
+  $content-gap: var(--nt-spacing-text),
+  $with-base: true
 ) {
   --bg-color: #{$background};
   --container-width: #{$container-width};
@@ -15,6 +16,13 @@
   --max-height: #{$max-height};
   --top-offset: #{$top-offset};
 
+  @if $with-base {
+    @include style-base($content-gap);
+  }
+}
+
+// Bei gemeinsamer Registrierung die Einzelstyles mit $with-base: false einbinden.
+@mixin style-base($content-gap: var(--nt-spacing-text)) {
   // Hält die bisherige Viewport-Höhe mit dem von der Komponente ermittelten Offset.
   &::part(root) {
     min-height: var(--min-height);

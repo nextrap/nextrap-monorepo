@@ -7,3 +7,7 @@
 @forward 'src/scss/download-card-style';
 @forward 'src/scss/download-preview-style';
 @forward 'src/scss/download-featured-style';
+
+// Gemeinsame Regeln für Gruppen und Einzel-Downloads vor den Style-Overrides.
+@forward 'src/scss/group-base' show group-base;
+@forward 'src/scss/download-base' show download-base;

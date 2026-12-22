@@ -3,11 +3,11 @@
 @use './group-grid' as grid;
 
 // Vollständige Baseline der Gruppe und ihrer style-parent Downloads.
-@mixin preview-style() {
-  @include base.group-base();
+@mixin preview-style($with-base: true) {
+  @if $with-base { @include base.group-base(); }
   @include grid.group-grid();
 
   > nte-download.style-parent {
-    @include download.download-preview-style();
+    @include download.download-preview-style($with-base: $with-base);
   }
 }

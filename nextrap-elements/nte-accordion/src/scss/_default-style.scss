@@ -14,7 +14,8 @@
   $marker-size: 1.25rem,
   $marker-color: currentColor,
   $focus-outline: 2px solid var(--nt-focus-ring-color, var(--nt-primary)),
-  $modifierClasses: true
+  $modifierClasses: true,
+  $with-base: true
 ) {
   --item-gap: #{$item-gap};
   --border: #{$border};
@@ -29,26 +30,13 @@
   --marker-color: #{$marker-color};
   --focus-outline: #{$focus-outline};
 
-  --marker-icon-closed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
-  --marker-icon-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'/%3E%3C/svg%3E");
-  --marker-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
-  --marker-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
-
-  @if ($modifierClasses != false and $modifierClasses != none) {
-    @include modifier-classes.with-modifier-classes();
+  @if $with-base {
+    @include style-base($modifierClasses);
   }
 
-  &::part(accordion) {
-    display: flex;
-    flex-direction: column;
-    gap: var(--item-gap);
-  }
-
+  // Die Rundung hängt vom jeweiligen Abstand der Einträge ab.
   nte-accordion-item {
     &::part(details) {
-      border: var(--border);
-      overflow: hidden;
-
       @if ($item-gap == 0) {
         border-radius: 0;
       } @else {
@@ -70,6 +58,31 @@
       & + nte-accordion-item::part(details) {
         border-block-start: 0;
       }
+    }
+  }
+}
+
+// Bei gemeinsamer Registrierung die Einzelstyles mit $with-base: false einbinden.
+@mixin style-base($modifierClasses: true) {
+  --marker-icon-closed: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  --marker-icon-open: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='18 15 12 9 6 15'/%3E%3C/svg%3E");
+  --marker-icon-plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  --marker-icon-minus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14'/%3E%3C/svg%3E");
+
+  @if ($modifierClasses != false and $modifierClasses != none) {
+    @include modifier-classes.with-modifier-classes();
+  }
+
+  &::part(accordion) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--item-gap);
+  }
+
+  nte-accordion-item {
+    &::part(details) {
+      border: var(--border);
+      overflow: hidden;
     }
 
     &::part(summary) {

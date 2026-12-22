@@ -2,15 +2,15 @@
 @use './download-default-style' as download;
 
 // Bündige Downloadliste mit gemeinsamen Trennlinien und äußeren Rundungen.
-@mixin default-style() {
-  @include base.group-base();
+@mixin default-style($with-base: true) {
+  @if $with-base { @include base.group-base(); }
 
   &::part(wrapper) {
     gap: 0;
   }
 
   > nte-download.style-parent {
-    @include download.download-default-style();
+    @if $with-base { @include download.download-default-style(); }
 
     // Der Fokus bleibt innerhalb der bündigen Zeile sichtbar.
     > a.download-link:focus-visible,

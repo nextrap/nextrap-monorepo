@@ -2,10 +2,10 @@
 @use './download-featured-style' as download;
 
 // Vollständige Baseline der Gruppe und ihrer style-parent Downloads.
-@mixin featured-style() {
-  @include base.group-base();
+@mixin featured-style($with-base: true) {
+  @if $with-base { @include base.group-base(); }
 
   > nte-download.style-parent {
-    @include download.download-featured-style();
+    @include download.download-featured-style($with-base: $with-base);
   }
 }
