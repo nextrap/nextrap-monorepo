@@ -2,18 +2,11 @@
   display: block;
 }
 
-// Nur der Wert schrumpft. Aktionen dürfen auf schmalen Flächen umbrechen.
+// Wert und Edit-Button fließen gemeinsam über die gesamte Zeile.
 #inline-field {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
   min-inline-size: 0;
-}
-
-#preview,
-#editor {
-  flex: 1 1 0;
-  min-inline-size: 0;
+  min-block-size: 0;
+  align-self: stretch;
 }
 
 #preview {
@@ -27,8 +20,65 @@
   display: none;
 }
 
-#editor:not([hidden]) {
-  flex-basis: min(100%, 12ch);
+// Feste Host-Höhen bis zur scrollbaren Textarea durchreichen.
+#editor:not([hidden]),
+#editor > #control-shell {
+  block-size: 100%;
+}
+
+// Die tatsächliche Aktionsbreite bleibt für Text und Caret ausgespart.
+#actions {
+  display: flex;
+  align-self: center;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  max-inline-size: 100%;
+}
+
+#actions:has(> #end.slot-empty:only-child) {
+  display: none;
+}
+
+// Slot-Buttons bleiben auch neben hohen Controls kompakt.
+#actions > #end:not(.slot-empty) {
+  align-self: center;
+  flex-wrap: wrap;
+  max-inline-size: 100%;
+}
+
+#actions > #end::slotted(button) {
+  align-self: center;
+  height: auto;
+}
+
+// Bei sehr schmalen Feldern wechselt die Aktionsgruppe geschlossen nach unten.
+#control-shell:has(#control-input > input):has(#save, #actions > #end:not(.slot-empty)) {
+  flex-wrap: wrap;
+  justify-content: flex-end;
+
+  // Die native Standardbreite des Inputs darf den Umbruch nicht vorwegnehmen.
+  > #control {
+    flex-basis: min(100%, 8ch);
+  }
+}
+
+// Unter der Textarea bleibt die letzte Zeile auch beim Scrollen sichtbar.
+#control-shell:has(#control-input > textarea):has(#save, #actions > #end:not(.slot-empty)) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) auto;
+  row-gap: 0;
+
+  // Nur ein belegter Start-Slot benötigt eine zusätzliche Spalte.
+  &:has(#start:not(.slot-empty)) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+#control-shell:has(textarea) > #actions {
+  grid-column: 1 / -1;
+  justify-self: end;
 }
 
 :where(#wrapper),

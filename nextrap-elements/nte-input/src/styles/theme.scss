@@ -114,7 +114,8 @@ $themeCarbon: map.merge(
   --nte-input-hoverlabel-background: #{map.get($theme, hoverlabel-background)};
 
   // Die normale Feldanordnung verwendet ein konfigurierbares Zwölfer-Raster ohne eigene Breakpoints.
-  &[label]:not(.is-compact):not(.with-hoverlabel):not([type='checkbox'])::part(field) {
+  &[label]:not(.is-compact, .with-hoverlabel, [type='checkbox'],
+      [inline-edit]:is([type='text'], [type='textarea'], :not([type])))::part(field) {
     grid-template-columns:
       minmax(0, calc((100% - #{map.get($theme, gap)}) * var(--nte-input-label-columns, 4) / 12))
       minmax(0, 1fr);
@@ -187,21 +188,61 @@ $themeCarbon: map.merge(
     color: map.get($theme, border-color-invalid);
   }
 
-  // Inline-Aktionen teilen die Theme-Abstände, das Control behält seine Geometrie.
-  &::part(inline-field) {
-    gap: calc(#{map.get($theme, gap)} * #{$spacing-scale});
+  // Inline-Edit zeigt das Label über dem vollständigen Absatz.
+  &[inline-edit]:is([type='text'], [type='textarea'], :not([type]))::part(field) {
+    grid-template-columns: minmax(0, 1fr);
   }
 
+  // Der Edit-Button bleibt Teil der letzten Textzeile und kann als Ganzes umbrechen.
   &::part(edit),
   &::part(save),
   &::part(cancel) {
     font: inherit;
-    color: var(--nt-primary, currentColor);
+    color: var(--nt-primary, #0d6efd);
     background: transparent;
     border: 0;
     padding: 0;
-    text-decoration: underline;
     cursor: pointer;
+  }
+
+  &::part(edit) {
+    text-decoration: underline;
+    text-underline-offset: 0.15em;
+    vertical-align: baseline;
+  }
+
+  // Kompakte Klickflächen skalieren mit dem Feld und bleiben per Tab erkennbar.
+  &::part(save),
+  &::part(cancel) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: calc(1.125em * #{$input-scale});
+    inline-size: max(2rem, 1.8em);
+    block-size: max(2rem, 1.8em);
+    border-radius: map.get($theme, border-radius);
+  }
+
+  &::part(cancel) {
+    color: map.get($theme, border-color-invalid);
+  }
+
+  &::part(save):hover,
+  &::part(cancel):hover {
+    background: color-mix(in srgb, currentColor 12%, transparent);
+  }
+
+  &::part(edit):focus-visible,
+  &::part(save):focus-visible,
+  &::part(cancel):focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: -2px;
+  }
+
+  &::part(save):disabled,
+  &::part(cancel):disabled {
+    cursor: default;
+    opacity: 0.55;
   }
 
   &::part(preview-label),
@@ -305,7 +346,7 @@ $themeCarbon: map.merge(
   }
 
   // Bei seitlicher Label-Spalte teilen Label und Textarea die verfügbare Höhe.
-  &[type='textarea'][label]:not(.is-compact):not(.with-hoverlabel)::part(field) {
+  &[type='textarea'][label]:not(.is-compact):not(.with-hoverlabel):not([inline-edit])::part(field) {
     grid-template-rows: minmax(0, 1fr);
   }
 

@@ -190,8 +190,13 @@ export class NteInput extends nextrap_element({
   }
 
   // Nur die beiden Text-Plugins haben einen einzelnen editierbaren String.
+  get #textField() {
+    return ['text', 'textarea'].includes(this.#normalizedType);
+  }
+
+  // Der Inline-Modus bleibt für andere Plugins ohne Wirkung.
   get #inline() {
-    return this.inlineEdit && ['text', 'textarea'].includes(this.#normalizedType);
+    return this.inlineEdit && this.#textField;
   }
 
   // Das native Control hält den Entwurf. Lit bindet weiterhin den bestätigten
@@ -219,12 +224,6 @@ export class NteInput extends nextrap_element({
              @input=${this.#onDraftInput} @change=${(e: Event) => e.stopPropagation()}>
           ${control}
         </div>
-        ${this.editing ? html`
-          <button type="button" part="save" id="save" aria-labelledby="save label"
-                  ?disabled=${this.saving} @click=${this.#saveEdit}>${this.saveLabel}</button>
-          <button type="button" part="cancel" id="cancel" aria-labelledby="cancel label"
-                  ?disabled=${this.saving} @click=${this.#closeEdit}>${this.cancelLabel}</button>
-        ` : nothing}
       </div>
     `;
   }
@@ -326,6 +325,8 @@ export class NteInput extends nextrap_element({
       </label>
     `;
 
+    // Slot und Edit-Aktionen teilen den Platz innerhalb des Feldrahmens.
+    const end = html`<slot id="end" name="end" part="end"></slot>`;
     const control = html`
       <div id="control-shell" part="control">
         <slot id="start" name="start" part="start"></slot>
@@ -333,7 +334,29 @@ export class NteInput extends nextrap_element({
           ${isHoverLabel ? labelTemplate : nothing}
           <div id="control-input" part="control-input">${pluginHtml ?? nothing}</div>
         </div>
-        <slot id="end" name="end" part="end"></slot>
+        ${this.#textField ? html`
+          <div id="actions" part="actions">
+            ${end}
+            ${this.inlineEdit && this.editing ? html`
+              <button type="button" part="save" id="save" aria-labelledby="save label"
+                      aria-label=${this.saveLabel} title=${this.saveLabel}
+                      ?disabled=${this.saving || this.disabled || this.readOnly} @click=${this.#saveEdit}>
+                <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <path d="M4 12l5 5L20 6"/>
+                </svg>
+              </button>
+              <button type="button" part="cancel" id="cancel" aria-labelledby="cancel label"
+                      aria-label=${this.cancelLabel} title=${this.cancelLabel}
+                      ?disabled=${this.saving} @click=${this.#closeEdit}>
+                <svg aria-hidden="true" width="1em" height="1em" viewBox="0 0 24 24"
+                     fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                  <path d="M5 5l14 14M19 5L5 19"/>
+                </svg>
+              </button>
+            ` : nothing}
+          </div>
+        ` : end}
       </div>
     `;
 
