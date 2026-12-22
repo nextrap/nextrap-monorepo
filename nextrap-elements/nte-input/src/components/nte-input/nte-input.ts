@@ -13,6 +13,13 @@ import {
 } from '../../lib/types';
 import style from './nte-input.scss?inline';
 
+// Ein Listener kann die Übernahme bis zum Abschluss der Persistenz verzögern.
+export interface NteInputUpdateDetail {
+  value: string;
+  previousValue: NteInputValue;
+  waitUntil(promise: PromiseLike<unknown>): void;
+}
+
 @customElement('nte-input')
 export class NteInput extends nextrap_element({
   eventBinding: true,
@@ -30,6 +37,13 @@ export class NteInput extends nextrap_element({
   @property({ type: String, attribute: 'on-text' }) accessor onText = '';
   @property({ type: String, attribute: 'off-text' }) accessor offText = '';
   @property({ type: String }) accessor placeholder = '';
+  // Inline-Bearbeitung ist opt-in. Den Edit-Button beschriftet der Slot.
+  @property({ type: Boolean, attribute: 'inline-edit', reflect: true }) accessor inlineEdit = false;
+  @property({ type: String, attribute: 'save-label', useDefault: true }) accessor saveLabel = 'Speichern';
+  @property({ type: String, attribute: 'cancel-label', useDefault: true }) accessor cancelLabel = 'Abbrechen';
+  @state() private accessor editing = false;
+  @state() private accessor saving = false;
+
   // Native Längenattribute lösen auch beim nachträglichen Setzen oder Entfernen ein Plugin-Rendern aus.
   @property({ type: String, attribute: 'minlength' }) protected accessor _minLength: string | null = null;
   @property({ type: String, attribute: 'maxlength' }) protected accessor _maxLength: string | null = null;
@@ -121,6 +135,7 @@ export class NteInput extends nextrap_element({
   }
 
   override disconnectedCallback() {
+    if (this.editing) this.#discardDraft();
     super.disconnectedCallback();
     this.#plugin?.disconnected();
   }
@@ -154,6 +169,13 @@ export class NteInput extends nextrap_element({
     this.syncPluginState();
     this.#syncLengthIndicators();
 
+    // In der Vorschau muss auch ein Pflichtfeld ohne Längengrenze
+    // den bestätigten Wert validieren, selbst wenn kein input-Event eintrat.
+    if (this.#inline && !this.editing && !this.disabled && !this.readOnly &&
+        (changedProperties.has('_value') || changedProperties.has('inlineEdit'))) {
+      this.#revalidate(this.#readLengthIndicators(), false);
+    }
+
     // Entfernt veraltete Fehler beim Sperren und prüft entsperrte Pflichtfelder und Längengrenzen erneut.
     if (changedProperties.has('disabled') || changedProperties.has('readOnly')) {
       if (this.disabled || this.readOnly) {
@@ -167,25 +189,162 @@ export class NteInput extends nextrap_element({
     }
   }
 
+  // Nur die beiden Text-Plugins haben einen einzelnen editierbaren String.
+  get #inline() {
+    return this.inlineEdit && ['text', 'textarea'].includes(this.#normalizedType);
+  }
+
+  // Das native Control hält den Entwurf. Lit bindet weiterhin den bestätigten
+  // Wert und lässt die DOM-Property bei unverändertem Binding unangetastet.
+  get #editor() {
+    const field = this.#plugin?.getFormElement();
+    return field instanceof HTMLInputElement || field instanceof HTMLTextAreaElement ? field : null;
+  }
+
+  // Vorschau und Editor teilen das Label samt Info-Popover. Das ausgeblendete
+  // Control bleibt für Plugin-Validierung und Form-Association verfügbar.
+  #renderInline(control: unknown) {
+    const locked = this.disabled || this.readOnly;
+    const value = String(this.value ?? '');
+    return html`
+      <div id="inline-field" part="inline-field" @keydown=${this.#onInlineKey}>
+        ${this.editing ? nothing : html`
+          <span part="preview" id="preview">${value || html`<slot name="empty">Nicht gesetzt</slot>`}</span>
+          ${locked ? nothing : html`
+            <button type="button" part="edit" id="edit" aria-labelledby="edit label"
+                    @click=${this.#startEdit}><slot name="edit">Ändern</slot></button>
+          `}
+        `}
+        <div id="editor" ?hidden=${!this.editing} ?inert=${this.saving}
+             @input=${this.#onDraftInput} @change=${(e: Event) => e.stopPropagation()}>
+          ${control}
+        </div>
+        ${this.editing ? html`
+          <button type="button" part="save" id="save" aria-labelledby="save label"
+                  ?disabled=${this.saving} @click=${this.#saveEdit}>${this.saveLabel}</button>
+          <button type="button" part="cancel" id="cancel" aria-labelledby="cancel label"
+                  ?disabled=${this.saving} @click=${this.#closeEdit}>${this.cancelLabel}</button>
+        ` : nothing}
+      </div>
+    `;
+  }
+
+  // Erst nach dem Rendern ist das native Feld fokussierbar.
+  async #startEdit() {
+    if (this.disabled || this.readOnly || this.saving) return;
+    this.editing = true;
+    await this.updateComplete;
+    this.#editor?.focus();
+  }
+
+  // Der Host-Capture überspringt das Plugin. Erst hier endet die Weitergabe,
+  // damit native Listener am Eingabefeld weiterhin laufen.
+  #onDraftInput(event: Event) {
+    event.stopPropagation();
+    this.requestUpdate();
+    this.onMustRevalidateInternal();
+  }
+
+  // Enter im mehrzeiligen Feld und IME-Bestätigungen bleiben beim Browser.
+  #onInlineKey(event: KeyboardEvent) {
+    if (!this.editing || event.isComposing) return;
+    const save = event.key === 'Enter' && event.target === this.#editor &&
+      event.target instanceof HTMLInputElement;
+    if (!save && event.key !== 'Escape') return;
+    event.preventDefault();
+    event.stopPropagation();
+    if (event.repeat || this.saving) return;
+    if (save) void this.#saveEdit();
+    else void this.#closeEdit();
+  }
+
+  // Abbruch muss auch den DOM-Wert zurücksetzen, weil sich das Binding nicht ändert.
+  #discardDraft() {
+    const editor = this.#editor;
+    if (editor) editor.value = String(this.value ?? '');
+    this.editing = false;
+    this.#lengthFeedbackActive = false;
+    if (this.#inline) this.#revalidate(this.#readLengthIndicators(), false);
+    this.invalid = false;
+    this.valid = false;
+  }
+
+  // Den Fokus nach Abbruch und erfolgreichem Speichern zum Auslöser zurückgeben.
+  async #closeEdit() {
+    if (this.saving) return;
+    this.#discardDraft();
+    await this.updateComplete;
+    this.renderRoot.querySelector<HTMLButtonElement>('#edit')?.focus();
+  }
+
+  // Nur ein erfolgreich bestätigter Entwurf erreicht FormData und tj-form.
+  async #saveEdit() {
+    const editor = this.#editor;
+    if (!editor || !this.editing || this.saving || this.disabled || this.readOnly) return;
+    this.onMustRevalidateInternal();
+    if (!editor.reportValidity() || this.#getLengthError()) {
+      editor.focus();
+      return;
+    }
+    const value = editor.value;
+    const previousValue = this.value;
+    if (value === String(previousValue ?? '')) return this.#closeEdit();
+
+    const pending: PromiseLike<unknown>[] = [];
+    this.saving = true;
+    try {
+      this.dispatchEvent(new CustomEvent<NteInputUpdateDetail>('update', {
+        detail: { value, previousValue, waitUntil: promise => { pending.push(promise); } },
+      }));
+      if (pending.length) await Promise.all(pending);
+    } catch {
+      // Der Aufrufer meldet den API-Fehler. Den Entwurf für den Retry erhalten.
+      this.saving = false;
+      await this.updateComplete;
+      if (this.editing) editor.focus();
+      return;
+    }
+    this.saving = false;
+    if (!this.isConnected || !this.editing || this.disabled || this.readOnly || !this.#inline) return;
+    if (this.value !== previousValue && this.value !== value) return this.#closeEdit();
+    this.editing = false;
+    this.value = value;
+    const closed = this.#closeEdit();
+    this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
+    await closed;
+  }
+
   override render() {
     const plugin = this.#plugin;
-    const isHoverLabel = this.classList.contains('with-hoverlabel');
+    const preview = this.#inline && !this.editing;
+    const isHoverLabel = !preview && this.classList.contains('with-hoverlabel');
 
     const pluginHtml = plugin?.render(this.renderContext);
     const labelTemplate = html`
-      <label id="label" part="label" for=${this._labelFor} ?hidden=${(!this.label && !this.hasAttribute('label')) || Boolean(plugin?.isLabelHidden())}>
+      <label id="label" part=${preview ? 'preview-label' : 'label'} for=${preview ? nothing : this._labelFor} ?hidden=${(!this.label && !this.hasAttribute('label')) || Boolean(plugin?.isLabelHidden())}>
         ${this.label}
       </label>
+    `;
+
+    const control = html`
+      <div id="control-shell" part="control">
+        <slot id="start" name="start" part="start"></slot>
+        <div id="control" part="control-inner">
+          ${isHoverLabel ? labelTemplate : nothing}
+          <div id="control-input" part="control-input">${pluginHtml ?? nothing}</div>
+        </div>
+        <slot id="end" name="end" part="end"></slot>
+      </div>
     `;
 
     return html`
       <div id="wrapper" part="wrapper">
         <div id="field" part="field">
-          ${isHoverLabel || Boolean(plugin?.isLabelHidden())
+          ${(isHoverLabel && !this.#inline) || Boolean(plugin?.isLabelHidden())
             ? nothing
             : html`
                 <div id="label-area" part="label-area" ?hidden=${!this.label && !this.hasAttribute("label")}>
-                  ${labelTemplate}
+                  ${isHoverLabel ? nothing : labelTemplate}
                   <button
                     id="description-trigger"
                     part="description-trigger"
@@ -209,17 +368,10 @@ export class NteInput extends nextrap_element({
                 </div>
               `}
 
-          <div id="control-shell" part="control">
-            <slot id="start" name="start" part="start"></slot>
-            <div id="control" part="control-inner">
-              ${isHoverLabel ? labelTemplate : nothing}
-              <div id="control-input" part="control-input">${pluginHtml ?? nothing}</div>
-            </div>
-            <slot id="end" name="end" part="end"></slot>
-          </div>
+          ${this.#inline ? this.#renderInline(control) : control}
         </div>
 
-        ${this.#renderLengthIndicators()}
+        ${preview ? nothing : this.#renderLengthIndicators()}
 
         <div id="validation" part="validation" aria-live="polite">
           <div id="validation-inner" part="validation-inner">
@@ -344,6 +496,7 @@ export class NteInput extends nextrap_element({
     if (changedProperties.has('readOnly')) {
       this.toggleAttribute('readonly', this.readOnly);
     }
+    if (this.editing && (!this.#inline || this.disabled || this.readOnly)) this.#discardDraft();
     super.update(changedProperties);
   }
 
@@ -367,7 +520,9 @@ export class NteInput extends nextrap_element({
   }
 
   set value(value: NteInputValue) {
+    const reset = this.editing && !this.saving && this._value !== value;
     this._value = value;
+    if (reset) this.#discardDraft();
     this.syncPluginState();
   }
 
@@ -386,6 +541,7 @@ export class NteInput extends nextrap_element({
   }
 
   formResetCallback() {
+    if (this.editing) this.#discardDraft();
     this.#plugin?.formResetCallback();
     if (this.#normalizedType === 'textarea' && this.#readLengthIndicators()) {
       this.#lengthFeedbackActive = false;
@@ -410,6 +566,11 @@ export class NteInput extends nextrap_element({
       return;
     }
 
+    // Das Text-Plugin liest sonst direkt den noch unbestätigten DOM-Wert.
+    if (this.#inline) {
+      this.#internals.setFormValue(this.value == null ? null : String(this.value));
+      return;
+    }
     this.#internals.setFormValue(this.#plugin?.getFormValue() ?? null);
   }
 
@@ -475,7 +636,7 @@ export class NteInput extends nextrap_element({
 
   @Listen('click')
   onClick(e: Event) {
-    if (this.hasAttribute('disabled')) {
+    if (this.#inline || this.hasAttribute('disabled')) {
       return;
     }
     this.#plugin?.onClick(e);
@@ -485,7 +646,7 @@ export class NteInput extends nextrap_element({
   // Native change-Events verlassen den Shadow DOM nicht; bereits composed Events bleiben unverändert.
   @Listen('change', { target: 'shadowRoot' })
   onShadowChange(e: Event) {
-    if (e.composed || this.disabled || this.readOnly) return;
+    if (this.#inline || e.composed || this.disabled || this.readOnly) return;
     this.dispatchEvent(new Event('change', { bubbles: true, composed: true }));
   }
 
@@ -501,7 +662,7 @@ export class NteInput extends nextrap_element({
   onInput(e: Event) {
     // Programmatische value-Zuweisungen bleiben auch bei gesperrter Benutzereingabe möglich.
     if (this.disabled || this.readOnly) return;
-    this.#plugin?.onInput(e);
+    if (!this.#inline) this.#plugin?.onInput(e);
   }
 
   #willValidate(limits = this.#readLengthIndicators()) {

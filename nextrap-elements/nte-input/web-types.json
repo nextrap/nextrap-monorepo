@@ -11,9 +11,26 @@
                         {
                             "name": "validation",
                             "description": "Custom validation content rendered below the control."
+                        },
+                        {
+                            "name": "empty",
+                            "description": "Empty preview content. Defaults to Nicht gesetzt."
+                        },
+                        {
+                            "name": "edit",
+                            "description": "Content inside the edit button. Defaults to Ändern."
+                        },
+                        {
+                            "name": "description",
+                            "description": "Help popover next to the label."
                         }
                     ],
-                    "events": [],
+                    "events": [
+                        {
+                            "name": "update",
+                            "description": "Local inline confirmation with detail.value, previousValue and waitUntil(promise)."
+                        }
+                    ],
                     "attributes": [
                         {
                             "name": "type",
@@ -59,6 +76,21 @@
                             "name": "invalid",
                             "type": "boolean",
                             "description": "Marks the frame as invalid and switches the border styling to the invalid color."
+                        },
+                        {
+                            "name": "inline-edit",
+                            "type": "boolean",
+                            "description": "Show text or textarea as a preview until editing starts."
+                        },
+                        {
+                            "name": "save-label",
+                            "type": "string",
+                            "description": "Inline save button text."
+                        },
+                        {
+                            "name": "cancel-label",
+                            "type": "string",
+                            "description": "Inline cancel button text."
                         }
                     ]
                 }

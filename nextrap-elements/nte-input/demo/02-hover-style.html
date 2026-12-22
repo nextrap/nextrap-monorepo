@@ -11,6 +11,22 @@
       <p>Überblick über Themes, Größen, Slots und die wichtigsten eingebauten Input-Typen.</p>
 
       <section>
+        <h2>Inline Edit</h2>
+        <p>Enter bestätigt den Alt-Text. Escape verwirft den Entwurf.</p>
+        <nte-input inline-edit class="style-default is-compact" name="altText"
+                   label="Alt-Text" maxlength="255" placeholder="Bildinhalt beschreiben">
+          <span slot="empty">Kein Alt-Text</span>
+          <span slot="edit">Bearbeiten</span>
+          <span slot="description">Beschreibe kurz das Bildmotiv.</span>
+        </nte-input>
+        <nte-input inline-edit class="style-carbon with-hoverlabel" type="textarea"
+                   label="Beschreibung" value="Enter fügt hier eine neue Zeile ein.">
+          <span slot="description">Mit Speichern übernehmen.</span>
+        </nte-input>
+        <nte-input inline-edit label="Titel" class="style-default"></nte-input>
+      </section>
+
+      <section>
         <h3>Themes</h3>
         <p>This is the way the elements look with no styling applied</p>
         <nte-input

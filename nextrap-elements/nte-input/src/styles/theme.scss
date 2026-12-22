@@ -187,6 +187,24 @@ $themeCarbon: map.merge(
     color: map.get($theme, border-color-invalid);
   }
 
+  // Inline-Aktionen teilen die Theme-Abstände, das Control behält seine Geometrie.
+  &::part(inline-field) {
+    gap: calc(#{map.get($theme, gap)} * #{$spacing-scale});
+  }
+
+  &::part(edit),
+  &::part(save),
+  &::part(cancel) {
+    font: inherit;
+    color: var(--nt-primary, currentColor);
+    background: transparent;
+    border: 0;
+    padding: 0;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  &::part(preview-label),
   &::part(label) {
     margin: 0;
     color: map.get($theme, label-color);
