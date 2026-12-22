@@ -1,0 +1,46 @@
+{
+    "name": "nte-calendar",
+    "version": "1.0.0",
+    "contributions": {
+        "html": {
+            "elements": [
+                {
+                    "name": "nte-calendar",
+                    "description": "Accessible date selection with an expandable week grid.",
+                    "attributes": [
+                        {
+                            "name": "start",
+                            "description": "First day, YYYY-MM-DD (inclusive)."
+                        },
+                        {
+                            "name": "end",
+                            "description": "Last day, YYYY-MM-DD (inclusive)."
+                        },
+                        {
+                            "name": "available-dates",
+                            "description": "Selectable ISO dates as JSON array."
+                        },
+                        {
+                            "name": "value",
+                            "description": "Preselected ISO dates as JSON array. Read live selection via the value property."
+                        },
+                        {
+                            "name": "max-selections",
+                            "description": "Maximum number of selected dates (default 3)."
+                        },
+                        {
+                            "name": "past-days",
+                            "description": "Days before start in the first month: muted (default) or hidden."
+                        }
+                    ],
+                    "events": [
+                        {
+                            "name": "change",
+                            "description": "Read the updated selection from event.target.value."
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}
