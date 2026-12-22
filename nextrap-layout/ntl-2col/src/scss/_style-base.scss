@@ -1,0 +1,41 @@
+@use 'modes';
+@use '@nextrap/style-flow' as flow;
+
+// Gemeinsame Layout- und Slot-Regeln für alle registrierten visuellen Styles.
+@mixin style-base($content-gap: var(--nt-spacing-text)) {
+  // Die Richtungsfaktoren werden pro Instanz zurückgesetzt, auch bei verschachtelten Layouts.
+  --_ntl-2col-row-direction: 1;
+  --_ntl-2col-column-order: 1;
+  &#{modes.$mobile} { --gap: var(--gap-mobile); }
+
+  // Header und Footer besitzen den gleichen Anschlussabstand wie die sichtbaren Regionen.
+  &::part(container) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--gap);
+  }
+
+  @include flow.slot-flow(header, header, $content-gap);
+  @include flow.slot-flow(top, top, $content-gap);
+  @include flow.slot-flow(main, null, $content-gap);
+  @include flow.slot-flow(aside, aside, $content-gap);
+  @include flow.slot-flow(bottom, bottom, $content-gap);
+  @include flow.slot-flow(footer, footer, $content-gap);
+
+  // Der Wrapper trägt den Randabstand genau einmal; zwischen sichtbaren Regionen wirkt nur der Gap.
+  &::part(wrapper) {
+    border: var(--border);
+    border-radius: var(--border-radius);
+    overflow: hidden;
+    padding: var(--inner-padding);
+    gap: var(--gap);
+  }
+
+  // Regionsabstände bleiben unabhängig von Belegung, Bildautomatik und visueller Reihenfolge.
+  &::part(top),
+  &::part(main),
+  &::part(aside),
+  &::part(bottom) {
+    padding: 0;
+  }
+}
