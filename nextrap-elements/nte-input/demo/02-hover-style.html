@@ -11,6 +11,7 @@
       <p>Überblick über Themes, Größen, Slots und die wichtigsten eingebauten Input-Typen.</p>
 
       <section>
+        <!-- Die schmale Spalte zeigt den Umbruch direkt vor der Aktion. -->
         <h2>Inline Edit</h2>
         <p>Enter bestätigt den Alt-Text. Escape verwirft den Entwurf.</p>
         <nte-input inline-edit class="style-default is-compact" name="altText"
@@ -20,10 +21,29 @@
           <span slot="description">Beschreibe kurz das Bildmotiv.</span>
         </nte-input>
         <nte-input inline-edit class="style-carbon with-hoverlabel" type="textarea"
-                   label="Beschreibung" value="Enter fügt hier eine neue Zeile ein.">
-          <span slot="description">Mit Speichern übernehmen.</span>
+                   label="Beschreibung" maxlength="500" style="max-inline-size: 24rem"
+                   value="Das Praxisteam am Empfang begrüßt die ersten Gäste des Tages. Im Hintergrund sieht man den Eingang zum Wartezimmer.&#10;Rechts führt eine Tür in den Innenhof.">
+          <span slot="description">Enter fügt eine Zeile ein. Mit dem Häkchen speichern.</span>
         </nte-input>
-        <nte-input inline-edit label="Titel" class="style-default"></nte-input>
+        <nte-input inline-edit label="Titel" class="style-default"
+                   value="Ein Blick in die Praxis am Stadtgarten"></nte-input>
+      </section>
+
+      <!-- Der end-Slot nimmt eigene Aktionen ohne zusätzliche Bibliothek auf. -->
+      <section>
+        <h2>Inhalt löschen</h2>
+        <nte-input id="search-field" label="Suche" class="style-default is-compact"
+                   value="Sprechzeiten am Freitag" placeholder="Suchbegriff">
+          <button type="button" slot="end" aria-label="Suche leeren" title="Suche leeren"
+                  style="border: 0; background: transparent; cursor: pointer; font-size: 1.25rem; width: 2rem; min-height: 2rem">×</button>
+        </nte-input>
+        <script type="module">
+          // Der Benutzer löscht den Wert über die öffentliche API des Feldes.
+          const field = document.getElementById('search-field');
+          field.querySelector('button').addEventListener('click', () => {
+            field.value = '';
+          });
+        </script>
       </section>
 
       <section>
